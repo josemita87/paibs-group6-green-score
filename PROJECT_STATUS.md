@@ -15,7 +15,8 @@ reviewer export is in the repository. Step 4 also has two pair sets sampled
 inside the frozen partitions: 300 pairs (`pairs-v1`) and 364 pairs around 96
 anchor products (`anchored-pairs-v1`). The 300 pairs have model-drafted labels
 that one person reports having checked; they are not independent human labels
-and allow one triplet. The 364 anchored pairs are unlabeled.
+and allow one triplet. The 364 anchored pairs have provisional model-drafted
+labels that no person has reviewed; they would allow 264 triplets.
 Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
@@ -32,7 +33,7 @@ it is **step 2**. Use the document's 1–13 numbering from now on; do not rename
 | 1 | User input | Done — minimal flow | `basket/` Pydantic models and catalog lookup, `app/streamlit_app.py`, `tests/test_basket.py`. Preferences and nutritional constraints are declared fields only (`declared_not_checked`); enforcement belongs to steps 9–10. |
 | 2 | Acquire and version the product catalog | Done — raw sample + family expansion | `scripts/fetch_data.py --catalog` (base snapshot) and `scripts/expand_catalog.py` (1,678 candidate rows of the three families from the same revision), each with a manifest and audit/tests. |
 | 3 | Build a comparable, usable catalog | Done — rebuilt with expansion | `basket/comparable.py`, `scripts/build_catalog.py`, `data/catalog.parquet` + report + manifest, `tests/test_comparable.py`. 1,684 eligible products in 1,556 groups across three families; CI verifies the committed outputs against a rebuild. |
-| 4 | Create the substitution dataset | In progress — model-drafted labels on 300 pairs, independent human labels pending | 36 calibration pairs, guidelines, Label Studio form and `scripts/review_agreement.py` to validate two exports and report agreement. Model-drafted labels for the 36 pairs are in `data/pilot_review_model.json`; a human review agreeing with them is reported but no reviewer export is in the repository. `scripts/build_pairs.py` and `data/pairs.json` add 300 unlabeled pairs inside the train, validation and test partitions, in three sampling strategies, verified in CI. `data/pairs_review_model.json` holds a model's draft label for each of the 300 pairs and `data/pairs_review_record.json` the reported review by one person. `scripts/build_anchored_pairs.py` and `data/anchored_pairs.json` add 364 unlabeled pairs around 96 anchors so that labels can form triplets. No pair has labels from two independent people. |
+| 4 | Create the substitution dataset | In progress — model-drafted labels on both pair sets, independent human labels pending | 36 calibration pairs, guidelines, Label Studio form and `scripts/review_agreement.py` to validate two exports and report agreement. Model-drafted labels for the 36 pairs are in `data/pilot_review_model.json`; a human review agreeing with them is reported but no reviewer export is in the repository. `scripts/build_pairs.py` and `data/pairs.json` add 300 unlabeled pairs inside the train, validation and test partitions, in three sampling strategies, verified in CI. `data/pairs_review_model.json` holds a model's draft label for each of the 300 pairs and `data/pairs_review_record.json` the reported review by one person. `scripts/build_anchored_pairs.py` and `data/anchored_pairs.json` add 364 unlabeled pairs around 96 anchors so that labels can form triplets; `data/anchored_review_model.json` holds a provisional model draft of their labels, not reviewed by a person. No pair has labels from two independent people. |
 | 5 | Split the data before training | In progress — product partitions frozen | `scripts/freeze_partitions.py`, `data/partitions.json` (`partitions-v1`), `tests/test_partitions.py`: 72 calibration, 936 train, 200 validation and 200 test units from 1,556 eligible groups. The alias links behind the units are unreviewed. Within-partition pairs exist in `data/pairs.json`; triplets need step-4 labels. |
 | 6 | Establish the baselines | In progress — three baselines ranked, evaluation needs labels | `basket/baselines.py`, `scripts/run_baselines.py`, `data/baseline_report.json` (`baselines-v2`), `tests/test_baselines.py`: `category_rules`, `tfidf_char`, `frozen_encoder` and a seeded `random_control` rank the recorded candidate of all 336 pairs inside its family and partition pool. `scripts/encode_frozen.py`, `basket/embeddings.py`, `data/frozen_embeddings.npy` + manifest and `tests/test_frozen_encoder.py` hold the frozen encoder. Without labels these are rank statistics against the sampling strategy, not accuracy. |
 | 7 | Fine-tune the substitution encoder | Not started | Training and comparison with frozen embeddings. |
@@ -126,6 +127,21 @@ Record any other dependency-driven change of order here before proceeding.
   their family's comparison unit: yogurts 92 of 751, plant-based milks 48 of 308, cereals 16 of 404. Cereals have
   two flagged groups in validation and two in test, so each of those cells holds
   6 `other_format` pairs instead of 16. 143 of the 364 pairs join two languages.
+- Provisional label draft for the anchored pairs (`data/anchored_review_model.json`,
+  drafted by Claude Fable 5.2 through the Cursor agent, no human review): 174
+  acceptable, 139 unacceptable, 51 ambiguous. Acceptable / unacceptable /
+  ambiguous: train 92 / 75 / 25, validation 39 / 29 / 18, test 43 / 35 / 8;
+  yogurts 56 / 52 / 20, cereals 54 / 35 / 19, plant-based milks 64 / 52 / 12.
+  They would allow 264 triplets (150 train, 52 validation, 62 test) from 82 of
+  the 96 anchors, against the ceiling of 348. No triplet has been built.
+- That draft against the sampling strategy, which was hidden while labeling: 171
+  of 192 `same_format` pairs are acceptable (20 ambiguous, 1 unacceptable) and
+  138 of 172 `other_format` pairs are unacceptable (31 ambiguous, 3 acceptable).
+  The same model wrote the format rules, so the agreement does not validate them.
+- The draft marks all four pairs of five anchors ambiguous because the anchor
+  itself does not fit its use: Petits Filous Tub's (squeeze tubes), Rice Krispies
+  Squares and Trésor Break (bars), precooked quinoa flakes and a soy fruit shake.
+  The format rules did not flag them.
 - Known issue in `pairs-v1`: 7 of its plant-based pairs hold a product recorded in
   `g` although the pair states `ml`, because that sampler does not filter on the
   comparison unit. The anchored set filters on it. `pairs-v1` is unchanged.
@@ -166,11 +182,22 @@ Record any other dependency-driven change of order here before proceeding.
 ## Next action
 
 Label `data/anchored_pairs.json` first: two people, independently, with the step-4
-form. It is the set that can yield triplets (ceiling 348, against 45 for
-`pairs-v1`, where 216 of 255 originals have one pair). Import its `tasks` list
-into Label Studio and compare the exports with
+form and without opening `data/anchored_review_model.json`. It is the set that can
+yield triplets (ceiling 348, against 45 for `pairs-v1`, where 216 of 255
+originals have one pair). Import its `tasks` list into Label Studio and compare
+the exports with
 `python scripts/review_agreement.py <first>.json <second>.json --tasks data/anchored_pairs.json`.
-No human export of that set is in the repository.
+No human export of that set is in the repository. Each human export can also be
+compared with the model draft by passing `data/anchored_review_model.json` as the
+second file. The 86 test pairs need human labels before any evaluation; the
+model draft cannot stand in for them.
+
+Decide as a team the cases the guideline leaves open, which the draft marked
+ambiguous: squeeze pouches, Danacol entries without a stated format, spoonable
+desserts without cultures, plain barley, quinoa, buckwheat and wheat flakes, and
+coconut milk without a stated proportion. Add rules to `basket/formats.py` for
+tubes, “Squares” and “Break” bars under a new pair version if the anchored set is
+rebuilt.
 
 `data/pairs.json` has a model draft checked by one person
 (`data/pairs_review_model.json`, `data/pairs_review_record.json`). Decide as a
@@ -198,6 +225,43 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-11-28 — Provisional model-drafted labels for the anchored pairs (step 4)
+
+- Added `data/anchored_review_model.json`: one label and reason for each of the
+  364 pairs of `anchored-pairs-v1`, written by an AI model (Claude Fable 5.2
+  through the Cursor agent) at Joan's request. Each annotation records that
+  provenance, `is_human_review: false` and `review_status: provisional`.
+- Method: the model read the context, names, brand entries and ingredient texts
+  (the first 300 characters of each, and the full text for 17 products) with
+  the `strategy` and `candidate_format_evidence` fields hidden.
+- Conventions applied: drinking yogurts, Actimel and “à boire” products are
+  unacceptable for spooning; pouches, Danacol without a stated format and
+  desserts without cultures are ambiguous. Porridge, instant oats, a patty mix,
+  bars and crispbread are unacceptable for a bowl with cold milk; plain oat
+  flakes are acceptable; plain barley, quinoa, buckwheat and wheat flakes are
+  ambiguous. Coconut milk with 50 % coconut or more, coconut cream and cooking
+  creams are unacceptable for pouring over cereal; coconut milk without a stated
+  proportion is ambiguous.
+- Result: 174 acceptable, 139 unacceptable, 51 ambiguous; 264 possible triplets
+  (150 train, 52 validation, 62 test). Details under “Available evidence and
+  limitations”.
+- Validation: 3 new tests (the file parses against `data/anchored_pairs.json`
+  with one label and reason per pair; every annotation declares the model, no
+  human review and provisional status; label counts per partition and the
+  possible triplets equal a recount) pass with the other 133. Every `--verify`
+  command and both raw audits pass locally. Remote CI was observed passing for
+  the earlier commit `f251ebc` (run 46140552249); the result for this commit is
+  not known at commit time.
+- Limitations: no person has reviewed these labels and no agreement figure
+  exists. The model that drafted them also wrote the format rules that sampled
+  the candidates, and the labels follow the strategy on 309 of 364 pairs, so a
+  model trained on them would mostly learn those keyword rules. Ingredient
+  texts longer than 300 characters were read in part. The test labels are a
+  model's and cannot serve as the held-out human-labeled set. Publishing the
+  draft means later reviewers can see it; they should label before opening it.
+  No triplet was built, no baseline was scored and no model was trained. Step 4
+  stays in progress; no runtime code changed.
 
 ### 2026-11-28 — Model-drafted labels for the 300 sampled pairs and reported review (step 4)
 

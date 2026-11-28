@@ -64,6 +64,9 @@ drafted every label and reason. `data/pairs_review_record.json` records that one
 person reports having checked the draft and that nothing changed. A second
 reviewer who wants a measurable agreement figure should label the 300 pairs
 without opening that file, then run the command above against it.
+`data/anchored_review_model.json` is the same kind of file for the 364 anchored
+pairs: a provisional model draft that no person has reviewed. Reviewers of the
+anchored pairs should not open it before finishing their own labels.
 
 It refuses to compute anything unless both exports hold all 36 pairs with exactly
 one submitted annotation, one label and a nonempty reason each, and unless the

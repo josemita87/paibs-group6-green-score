@@ -135,7 +135,9 @@ within one partition. Two pair sets exist: `data/pairs.json` (300 pairs, at most
 348 triplets). The first has model-drafted labels in
 `data/pairs_review_model.json`, which one person reports having checked without
 changing any (`data/pairs_review_record.json`); they allow one triplet. The
-second is unlabeled. No pair has labels from two independent people.
+second has provisional model-drafted labels in `data/anchored_review_model.json`
+that no person has reviewed; they would allow 264 triplets. No pair has labels
+from two independent people.
 
 **Output:** annotated pairs and annotation guidelines.
 
@@ -187,7 +189,7 @@ instead of scikit-learn. The frozen encoder is
 revision; its embeddings are stored in `data/frozen_embeddings.npy`. Evaluation
 metrics against human labels do not exist yet because no independent human label
 does; the baselines have not been scored against the model-drafted labels of the
-300 pairs.
+300 pairs or of the 364 anchored pairs.
 
 **Output:** baseline rankings and evaluation metrics.
 

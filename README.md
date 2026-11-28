@@ -128,7 +128,7 @@ python scripts/review_agreement.py ana.json ben.json --tasks data/pairs.json   #
 
 `review_agreement.py` validates both exports against the task file and reports
 agreement before discussion. It has been tested with synthetic exports and with
-the two model-drafted label files; no two independent human reviews exist yet.
+the three model-drafted label files; no two independent human reviews exist yet.
 
 ## Inspect near-duplicate groups (input to step 5)
 
@@ -219,6 +219,16 @@ have two flagged groups in validation and two in test, so those two cells hold 6
 If labels fell evenly the set would allow 348 triplets (192 train, 78 validation,
 78 test). That is a ceiling, not a count. The format evidence is a sampling
 signal that misses some products and flags others wrongly; it is not a label.
+
+`data/anchored_review_model.json` holds a provisional label and reason for each of
+the 364 pairs, drafted by an AI model (Claude Fable 5.2 through the Cursor agent)
+with the strategy and the format evidence hidden: 174 acceptable, 139
+unacceptable and 51 ambiguous. No person has reviewed them. They would allow 264
+triplets (150 train, 52 validation, 62 test). The draft follows the sampling
+strategy closely: 171 of the 192 `same_format` pairs are acceptable and 138 of
+the 172 `other_format` pairs are unacceptable. The same model wrote the format
+rules, so this is not an independent check of them, and a model trained on these
+labels would mostly learn those keyword rules. Test labels must come from people.
 
 ## Baseline rankings (step 6)
 

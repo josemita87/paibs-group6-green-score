@@ -1,7 +1,7 @@
 """Checks for the pilot review validation and agreement report (pipeline step 4).
 
 Every export here is synthetic and built in memory from the unlabeled pilot tasks,
-except the two committed label files, which a model drafted. No independent human
+except the three committed label files, which a model drafted. No independent human
 reviewer's decision is stored in the repository.
 """
 from collections import Counter
@@ -22,6 +22,8 @@ PAIRS = ROOT / 'data/pairs.json'
 MODEL_PILOT_REVIEW = ROOT / 'data/pilot_review_model.json'
 MODEL_PAIRS_REVIEW = ROOT / 'data/pairs_review_model.json'
 REVIEW_RECORD = ROOT / 'data/pairs_review_record.json'
+ANCHORED_PAIRS = ROOT / 'data/anchored_pairs.json'
+MODEL_ANCHORED_REVIEW = ROOT / 'data/anchored_review_model.json'
 
 DECISION, REASON, LABELS = form_fields()
 TASKS = load_tasks()
@@ -282,6 +284,48 @@ class SampledPairDraftChecks(unittest.TestCase):
                           for partition, found in by_partition.items()})
         self.assertEqual(counts['triplets_possible'],
                          {partition: triplets[partition] for partition in by_partition})
+
+
+class AnchoredDraftChecks(unittest.TestCase):
+    """The 364 provisional model-drafted labels of ``anchored-pairs-v1``."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tasks = load_tasks(ANCHORED_PAIRS)
+        cls.items = json.loads(MODEL_ANCHORED_REVIEW.read_text())
+        cls.reviews, cls.errors = parse_review(cls.items, cls.tasks, DECISION, REASON, LABELS)
+
+    def test_the_draft_labels_every_anchored_pair_once(self):
+        self.assertEqual(self.errors, [])
+        self.assertEqual(list(self.reviews), list(self.tasks))
+        self.assertEqual(len(self.reviews), 364)
+
+    def test_every_annotation_declares_the_model_and_no_human_review(self):
+        self.assertEqual(source_of(self.items), {'tasks_declaring_a_model': 364,
+                                                 'declared_source': 'model'})
+        sources = {json.dumps(item['annotations'][0]['completed_by'], sort_keys=True)
+                   for item in self.items}
+        self.assertEqual(len(sources), 1)
+        source = json.loads(sources.pop())
+        self.assertEqual((source['type'], source['is_human_review'], source['review_status']),
+                         ('ai_model', False, 'provisional'))
+        self.assertIn('hidden while labeling', source['evidence_used'])
+
+    def test_label_counts_and_possible_triplets(self):
+        by_partition, by_anchor = {}, {}
+        for pair_id, review in self.reviews.items():
+            task = self.tasks[pair_id]
+            by_partition.setdefault(task['partition'], Counter())[review['label']] += 1
+            by_anchor.setdefault((task['partition'], task['original_group_id']),
+                                 Counter())[review['label']] += 1
+        self.assertEqual({partition: [found[label] for label in LABELS]
+                          for partition, found in by_partition.items()},
+                         {'train': [92, 75, 25], 'validation': [39, 29, 18], 'test': [43, 35, 8]})
+        triplets = Counter()
+        for (partition, _), labels in by_anchor.items():
+            triplets[partition] += labels['acceptable'] * labels['unacceptable']
+        self.assertEqual(dict(triplets), {'train': 150, 'validation': 52, 'test': 62})
+        self.assertEqual(len(by_anchor), 96)
 
 
 if __name__ == '__main__':
