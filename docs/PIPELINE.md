@@ -9,8 +9,10 @@ changes for the complete basket. Both can run locally without a chat API.
 preference and constraint fields, validation) and the comparable catalog (step 3:
 `data/catalog.parquet` with cleaned text, per-100 nutrients, fixed score context,
 product groups and recorded exclusion reasons) are implemented. The step-4 calibration tasks and review form are ready. Human labels are pending.
-The training pipeline, recommender, optimizer and recommendation interface
-below are proposed work, not implemented features or measured results.
+The Session 4 [showcase](../output/Session2/showcase/README.md) implements a restricted
+three-slot comparison using frozen embeddings, format checks and enumeration. The
+general basket pipeline and fine-tuned model below are proposed. A 30-request
+held-out pilot now has two methods' predictions ready for independent review.
 
 ## 1. User input
 

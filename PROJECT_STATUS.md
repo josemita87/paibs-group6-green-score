@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-11-28
+Last updated: 2026-12-01
 
 This is the shared handoff for contributors and AI assistants. Read
 [AGENTS.md](AGENTS.md) before editing and update this file in every commit.
@@ -20,8 +20,8 @@ labels that no person has reviewed; they would allow 264 triplets.
 Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
-evaluated against a human label. No substitution model has been fine-tuned, and
-no optimizer or recommendation interface has been implemented.
+evaluated against a human label. The expo now has a restricted three-slot retrieval, selection and comparison UI.
+The general optimizer and fine-tuned substitution model are pending.
 
 Earlier conversation called raw acquisition “step 1.” In the canonical pipeline
 it is **step 2**. Use the document's 1–13 numbering from now on; do not rename steps.
@@ -37,11 +37,11 @@ it is **step 2**. Use the document's 1–13 numbering from now on; do not rename
 | 5 | Split the data before training | In progress — product partitions frozen | `scripts/freeze_partitions.py`, `data/partitions.json` (`partitions-v1`), `tests/test_partitions.py`: 72 calibration, 936 train, 200 validation and 200 test units from 1,556 eligible groups. The alias links behind the units are unreviewed. Within-partition pairs exist in `data/pairs.json`; triplets need step-4 labels. |
 | 6 | Establish the baselines | In progress — three baselines ranked, evaluation needs labels | `basket/baselines.py`, `scripts/run_baselines.py`, `data/baseline_report.json` (`baselines-v2`), `tests/test_baselines.py`: `category_rules`, `tfidf_char`, `frozen_encoder` and a seeded `random_control` rank the recorded candidate of all 336 pairs inside its family and partition pool. `scripts/encode_frozen.py`, `basket/embeddings.py`, `data/frozen_embeddings.npy` + manifest and `tests/test_frozen_encoder.py` hold the frozen encoder. Without labels these are rank statistics against the sampling strategy, not accuracy. |
 | 7 | Fine-tune the substitution encoder | Not started | Training and comparison with frozen embeddings. |
-| 8 | Encode and index the catalog | Not started | Versioned embeddings and retrieval. |
-| 9 | Filter and accept candidates | Not started | Eligibility, preference filters and abstention. |
-| 10 | Optimize the complete basket | Not started | Constraints, objective and solver outcome handling. |
-| 11 | Present the recommendation | Not started | Comparison interface and explanations. |
-| 12 | Evaluate model and optimizer | Not started | Held-out results, ablations and user acceptance. |
+| 8 | Encode and index the catalog | Partial — expo | Exact frozen-cosine search across eligible training representatives. |
+| 9 | Filter and accept candidates | Partial — expo | Format, family, basis, version and strict score improvement; dietary suitability pending. |
+| 10 | Optimize the complete basket | Partial — expo | Three slots, exhaustive shortlist search, change limit, locks and nutrient bounds. |
+| 11 | Present the recommendation | Partial — expo | Interactive before/after comparison, source flags and infeasible outcome. |
+| 12 | Evaluate model and optimizer | Partial — expo | 30 held-out requests; two methods, independent reviewer scores pending. |
 | 13 | Reproducibility and delivery | Partial — ongoing | Snapshot manifests and data CI exist; model artifacts and final delivery remain pending. |
 
 Follow the steps in order, skipping completed work. Reproducibility applies to
@@ -51,6 +51,8 @@ Order exception (2026-11-27): the product partitions of step 5 were frozen while
 step 4 is still in progress, because every further annotation pair must be built
 inside one partition and the remaining step-4 work depends on human reviewers.
 Record any other dependency-driven change of order here before proceeding.
+
+Order exception (2026-12-01): the expo requires a usable demonstration while independent labels are pending. Steps 8–12 use the frozen baseline and restricted search. Step 7 remains open.
 
 ## Available evidence and limitations
 
@@ -225,6 +227,13 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-01 — Cycle 1 expo and pilot (steps 8–13, partial)
+
+- Added the three-slot comparison page, a narrated walkthrough, host and feedback materials, a pre-expo report draft and blinded pilot files. The six source course PDFs remain outside the public repository.
+- Froze 30 test requests; each method suggests 29 changes and abstains once. The 54 distinct proposed pairs await two independent reviews. No success rate claimed.
+- Checked the live app in Chromium for a swap, a lock, zero swaps and infeasibility. Rendered the three-page Word draft and checked the MP4 streams. Ran the unit suite locally. Remote CI is separate.
+- Next: collect expo observations and independent judgments; transfer the draft into the instructor template before submission. The general system, model training and personalized dietary screening remain unfinished.
 
 ### 2026-11-28 — Provisional model-drafted labels for the anchored pairs (step 4)
 

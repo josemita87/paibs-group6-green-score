@@ -3,13 +3,8 @@
 A research prototype for improving a shopping basket through acceptable product
 substitutions while respecting preferences and a maximum number of changes.
 
-**Status:** raw catalog acquisition, the basket input flow (selection, quantities,
-locks, change limit and validation) and the comparable catalog (cleaned text,
-per-100 nutrients, fixed score context, product groups, eligibility with recorded
-exclusion reasons) are implemented. A 36-pair calibration set is ready for independent
-review. Human labels are pending. The recommender, training
-pipeline, optimizer and recommendation interface are not implemented yet; declared
-preferences and nutritional constraints are recorded but not checked.
+**2 December expo:** [Run the interactive breakfast demo, watch the video and open the report draft](output/Session2/showcase/README.md).
+The demo uses real published scores and frozen embeddings. It searches a three-product basket under locks, change limits and nutrient bounds. The original free-form basket screen remains available for input and JSON export. Independent substitution labels, fine-tuning and a general-purpose optimizer remain open.
 
 Intended use: “Improve my basket's environmental indicator, maintain a minimum
 protein level and change at most three products.”

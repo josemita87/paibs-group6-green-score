@@ -134,7 +134,8 @@ def basket_table(catalog: Catalog) -> None:
 def main() -> None:
     st.set_page_config(page_title='Basket Optimizer — basket input')
     st.title('Basket Optimizer: basket input (step 1)')
-    st.caption(NOT_IMPLEMENTED)
+    st.caption("Use this screen for free-form basket input, or open the three-product breakfast demo.")
+    st.page_link("pages/1_Breakfast_demo.py", label="Open breakfast comparison")
     if 'entries' not in st.session_state:
         st.session_state.entries = []
 
