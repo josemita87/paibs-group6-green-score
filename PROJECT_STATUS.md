@@ -228,12 +228,17 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-01 — Official report template and one-product smoke test (step 13)
+
+- Filled the instructor’s nine numbered sections and seven tables, including the current five-member roster, architecture sketch, benchmark coverage, contributors graph and two screenshots. Peer experiences, team reflections and the outside-team launch are explicitly pending.
+- Added and ran the one-product smoke check. Rendered and inspected the completed Word draft. The local suite passed 139 tests on the underlying showcase. GitHub publishing was blocked by connector write access at packaging time.
+
 ### 2026-12-01 — Cycle 1 expo and pilot (steps 8–13, partial)
 
 - Added the three-slot comparison page, a narrated walkthrough, host and feedback materials, a pre-expo report draft and blinded pilot files. The six source course PDFs remain outside the public repository.
 - Froze 30 test requests; each method suggests 29 changes and abstains once. The 54 distinct proposed pairs await two independent reviews. No success rate claimed.
 - Checked the live app in Chromium for a swap, a lock, zero swaps and infeasibility. Rendered the three-page Word draft and checked the MP4 streams. Ran the unit suite locally. Remote CI is separate.
-- Next: collect expo observations and independent judgments; transfer the draft into the instructor template before submission. The general system, model training and personalized dietary screening remain unfinished.
+- Next: collect expo observations and independent judgments; complete the firsthand sections before submission. The general system, model training and personalized dietary screening remain unfinished.
 
 ### 2026-11-28 — Provisional model-drafted labels for the anchored pairs (step 4)
 
