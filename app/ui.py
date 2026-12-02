@@ -220,6 +220,17 @@ div[class*="st-key-card_"]:hover { transform: translateY(-2px); box-shadow: 0 2p
   font-weight:800; display:grid; place-items:center; }
 .nbh .picks span { font-size:12.5px; font-weight:650; line-height:1.25; }
 .nbh .picks em { grid-column:2; font-style:normal; font-size:11.5px; color:var(--muted); font-weight:600; }
+/* ---------- product codes for the expo ---------- */
+.qr-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:10px; }
+.qr { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px;
+  box-shadow: var(--shadow); text-align:center; min-width:0; }
+.qr img { display:block; width:100%; height:auto; max-width:120px; margin:0 auto;
+  image-rendering: pixelated; border-radius:6px; }
+.qr b, .qr .name, .qr span { display:block; font-size:11.5px; font-weight:700; color:var(--ink);
+  margin-top:7px; line-height:1.25; overflow-wrap:anywhere; }
+.qr small, .qr .code { display:block; font-size:11px; color:var(--muted); font-variant-numeric: tabular-nums;
+  margin-top:2px; }
+
 [data-testid="stExpander"] details { background: var(--card); border-radius:14px; border-color: var(--line); }
 </style>
 """

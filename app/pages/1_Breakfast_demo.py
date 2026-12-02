@@ -10,8 +10,13 @@ for path in (APP.parent, APP):
 
 import streamlit as st  # noqa: E402
 
+import galaxy_view  # noqa: E402
+import qr_view  # noqa: E402
 import ui  # noqa: E402
+import world_view  # noqa: E402
+from basket import places  # noqa: E402
 from basket.images import load_images  # noqa: E402
+from basket.neighbourhood import family_neighbour_rate, galaxy  # noqa: E402
 from basket.neighbourhood import better_than, disc, score_band  # noqa: E402
 from basket.showcase import (  # noqa: E402
     BOUND_NAMES, FAMILIES, UNITS, DemoCatalog, best_option, enumerate_options,
@@ -40,6 +45,21 @@ def display_rows() -> dict:
 def neighbourhood(_catalog, group_id: int) -> list:
     """The family of one product, placed around it; cached per product."""
     return disc(_catalog, group_id)
+
+
+@st.cache_resource(show_spinner=False)
+def catalog_galaxy(_catalog) -> tuple:
+    """Every displayed product on the family plane, and the neighbour rate."""
+    return galaxy(_catalog), family_neighbour_rate(_catalog)
+
+
+@st.cache_resource(show_spinner=False)
+def selling_countries(_catalog) -> tuple:
+    """Where every displayed product is sold: markers, and the coverage counts."""
+    tags = places.load()
+    codes = [row['code'] for row in _catalog.rows.values()]
+    by_country, unresolved, listed = places.counts(tags, codes)
+    return places.points(by_country), unresolved, listed, len(codes), tags
 
 
 @st.cache_data(show_spinner=False)
@@ -199,6 +219,28 @@ else:
                                           rows, gid, shortlist, reason))
     ui.html('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'
             + ''.join(maps) + '</div>')
+
+    points, rate = catalog_galaxy(catalog)
+    moves = [(a, b) for a, b in zip(ids, result) if a != b]
+    ui.section('5. The whole catalog, as the encoder sees it',
+               'One dot per product, placed by the stored vectors')
+    ui.html(galaxy_view.card(points, galaxy_view.FAMILY_STYLE, rate, moves))
+
+    marks, unresolved, listed, total, tags = selling_countries(catalog)
+    chosen = {place for row in after
+              for place in map(places.country_of, (tags.get(str(row['code'])) or {}).get('countries') or [])
+              if place}
+    ui.section('6. Where it comes from, and how to take it with you',
+               'Open Food Facts place tags, and a code per product for a phone')
+    world, codes = st.columns((2, 1), gap='medium')
+    with world:
+        ui.html(world_view.card(marks, unresolved, listed, total, highlight=chosen))
+    with codes:
+        base = st.text_input('Address visitors can reach', value='http://localhost:8512',
+                             help='Shown inside each code. Use the laptop address on the '
+                                  'expo network so a phone can open the product.')
+        ui.html(qr_view.strip([row['code'] for row in after], base,
+                              labels=[row['name'] for row in after], size=104))
 
     with st.expander('Product evidence and source flags', icon='🔎'):
         for a, b in zip(before, after):

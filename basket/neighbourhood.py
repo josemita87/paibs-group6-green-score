@@ -108,3 +108,57 @@ def score_band(catalog, family, buckets=24):
     for value in scores:
         counts[min(int((value - low) / width), buckets - 1)] += 1
     return low, high, counts
+
+
+def _family_plane(vectors, families):
+    """Orthonormal axes of the plane through the average vector of each family.
+
+    The first axis runs from the last family's average to the first; the second
+    is what remains of the run to the second family after removing the first
+    axis. Both come from the sorted family names, so the plane is the same on
+    every machine and carries no arbitrary sign.
+    """
+    names = sorted(set(families))
+    means = np.array([vectors[families == name].mean(axis=0) for name in names])
+    first = means[0] - means[-1]
+    first = first / np.linalg.norm(first)
+    second = means[1] - means[-1]
+    second = second - (second @ first) * first
+    return first, second / np.linalg.norm(second)
+
+
+def galaxy(catalog):
+    """Every displayed product on the plane through the three family averages.
+
+    Returns a list of dictionaries with ``group_id``, ``family``, ``x`` and
+    ``y``. Both coordinates lie in [-1, 1]. The plane is the one that holds the
+    three family averages, so what separates on screen is what separates those
+    averages in the full 384 dimensions. It is a projection: two products drawn
+    close together may still be far apart along the directions it drops.
+    """
+    members = sorted(catalog.rows)
+    rows_of = catalog.encoder.row_of
+    vectors = _unit_rows(catalog.encoder.matrix, (rows_of[gid] for gid in members))
+    families = np.array([catalog.rows[gid]['family'] for gid in members])
+    first, second = _family_plane(vectors, families)
+    plane = np.column_stack([vectors @ first, vectors @ second])
+    plane -= plane.mean(axis=0)
+    plane /= np.abs(plane).max() or 1.0
+    return [{'group_id': gid, 'family': family, 'x': float(x), 'y': float(y)}
+            for gid, family, (x, y) in zip(members, families, plane)]
+
+
+def family_neighbour_rate(catalog):
+    """Share of displayed products whose nearest other product shares its family.
+
+    The encoder read a product name and its ingredient text. It was never given
+    the family, so this measures how far that text alone carries the grouping.
+    """
+    members = sorted(catalog.rows)
+    rows_of = catalog.encoder.row_of
+    vectors = _unit_rows(catalog.encoder.matrix, (rows_of[gid] for gid in members))
+    families = np.array([catalog.rows[gid]['family'] for gid in members])
+    similarity = vectors @ vectors.T
+    np.fill_diagonal(similarity, -2.0)
+    nearest = similarity.argmax(axis=1)
+    return float((families[nearest] == families).mean())

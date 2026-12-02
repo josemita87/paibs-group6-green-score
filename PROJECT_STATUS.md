@@ -228,6 +228,38 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — A catalog map, a world map and a code per product (step 12)
+
+Three additions to the expo demo, each reading committed data.
+
+- Added `galaxy` and `family_neighbour_rate` to `basket/neighbourhood.py`, and
+  `app/galaxy_view.py` to draw them. Section 5 places all 924 displayed products
+  on the plane through the three family averages, one dot each, and draws an
+  arrow from the original product to the suggested one. 96.32% of products have
+  their nearest neighbour in the same family. The encoder read the product name
+  and the ingredient text only; it was never given the family, and the figure is
+  what that text alone carries. It is a projection of 384 dimensions onto two,
+  so two dots close together may still be far apart along the directions it drops.
+- Added `scripts/build_places.py`, `data/product_places.json` and
+  `basket/places.py`. The file copies the `countries_tags` and `origins_tags` of
+  every product in the pinned snapshot, unchanged; `--verify` rebuilds it and CI
+  runs that. `app/world_view.py` draws the countries on an equirectangular map in
+  section 6 and highlights the basket's own. Coverage, stated on the map: 923 of
+  924 displayed products carry a selling-country tag across 58 countries, led by
+  France with 793. Only 310 carry an origin tag, and 83 of those name a region or
+  free text rather than a country, so origins stay too sparse to map.
+- Added `app/qr_view.py` and `segno==1.6.6`. Section 6 prints one QR code per
+  product in the basket. `app/streamlit_app.py` now reads `?barcode=<code>` once
+  per session and opens that product, so a visitor's phone reaches it from the
+  screen. The app had no deep link before; the barcode only ever arrived through
+  the header field.
+- Validation: the local suite passes 207 tests, 13 of them new in
+  `tests/test_places.py` for tag resolution, the committed file against a
+  rebuild, the markers and the galaxy layout. Drove the running app and confirmed
+  section 5 redraws its arrow when the swap changes, that France is highlighted
+  on the map for this basket, and that opening `/?barcode=20979485` selects
+  Muesli bio nature with no error. Remote CI not yet observed.
+
 ### 2026-12-02 — Showing the retrieval and the basket result on screen (step 12)
 
 The expo demo stated its result as five numbers and a list of swaps. Two additions

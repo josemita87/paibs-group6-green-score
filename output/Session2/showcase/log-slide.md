@@ -63,6 +63,14 @@ numbered. Visitors can decline a swap, and the map then drops it. The map is wha
 makes the retrieval visible; the distance is the ranking quantity and the
 direction only spreads the dots apart.
 
+Section 5 widens that to the whole catalog: all 924 displayed products as one
+dot each, on the plane through the three family averages, with an arrow from the
+original product to the suggested one. 96.32% of products have their nearest
+neighbour in the same family, though the encoder was given only the product name
+and the ingredient text. Section 6 maps the countries the products are tagged
+with and prints a code per product, so a visitor's phone opens it from the
+screen.
+
 ## Milestones
 
 | Date | Done when |
@@ -75,6 +83,6 @@ direction only spreads the dots apart.
 
 `python scripts/smoke_showcase.py` looks up the demo rice drink, compares a 200 ml
 portion, confirms the score rises and confirms that a lock keeps the original. The
-full suite runs 194 tests. Both passed on the merged code on 2 December. An
+full suite runs 207 tests. Both passed on the merged code on 2 December. An
 outside-team launch from a clean checkout has not been observed; ask a visitor to
 do it today and record the first blocker.

@@ -58,7 +58,7 @@ def record_for(code: str, catalog: Catalog) -> dict:
 def init_state() -> None:
     defaults = {'entries': [], 'selected': None, 'query': None, 'shown': PAGE, 'flash': None,
                 'add_errors': [], 'barcode_error': None, 'detail_for': None, 'item_errors': {},
-                'dept': 'All'}
+                'dept': 'All', 'opened_from_link': False}
     for name, value in defaults.items():
         st.session_state.setdefault(name, value)
 
@@ -363,6 +363,12 @@ def main() -> None:
         state.dept = state.pop('nav_dept')
     if 'nav_barcode' in state:  # a barcode typed in the header of another page
         state.barcode = state.pop('nav_barcode')
+        on_barcode()
+    if not state.opened_from_link and 'barcode' in st.query_params:
+        # ?barcode=<code> opens one product, so a phone can follow a printed code.
+        # It runs once per session: a visitor who then browses is not pulled back.
+        state.opened_from_link = True
+        state.barcode = str(st.query_params['barcode']).strip()
         on_barcode()
     dept = ui.header('shop', on_department=clear_query, on_barcode=on_barcode)
     if st.session_state.barcode_error:
