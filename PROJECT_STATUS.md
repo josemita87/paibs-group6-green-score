@@ -228,6 +228,10 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Validate completed benchmark review sheets (step 12)
+
+Checked all 54 frozen review IDs and source fields against the published draft. One regression test passed, including incomplete, duplicated and altered input cases. Human labels remain pending.
+
 ### 2026-12-02 — Add AI-drafted benchmark review (step 12)
 
 Added `Group6-Final-AI-Review.csv` to the showcase benchmark folder.
