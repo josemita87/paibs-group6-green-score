@@ -194,7 +194,6 @@ class StreamlitFlowChecks(unittest.TestCase):
         app = self.AppTest.from_file(str(APP_PATH), default_timeout=60)
         app.run()
         self.assertFalse(app.exception)
-        app.radio[0].set_value('Enter barcode').run()
         return app
 
     def test_unknown_barcode_is_reported(self):
@@ -206,20 +205,20 @@ class StreamlitFlowChecks(unittest.TestCase):
     def test_invalid_quantity_and_incompatible_unit_are_rejected(self):
         app = self.start()
         app.text_input(key='barcode').input(KNOWN_MASS_CODE).run()
-        app.number_input[0].set_value(0.0)
-        app.button[0].click().run()
+        app.number_input(key='add_quantity').set_value(0.0)
+        app.button(key='add_to_basket').click().run()
         self.assertTrue(any('greater than 0' in e.value for e in app.error))
-        app.number_input[0].set_value(100.0)
-        app.selectbox[0].select('ml')
-        app.button[0].click().run()
+        app.number_input(key='add_quantity').set_value(100.0)
+        app.selectbox(key='add_unit').select('ml')
+        app.button(key='add_to_basket').click().run()
         self.assertTrue(any('recorded in g' in e.value for e in app.error))
         self.assertEqual(app.session_state['entries'], [])
 
     def test_valid_item_builds_structured_basket(self):
         app = self.start()
         app.text_input(key='barcode').input(KNOWN_UNITLESS_CODE).run()
-        app.number_input[0].set_value(250.0)
-        app.button[0].click().run()
+        app.number_input(key='add_quantity').set_value(250.0)
+        app.button(key='add_to_basket').click().run()
         self.assertEqual(len(app.session_state['entries']), 1)
         build = next(b for b in app.button if b.label == 'Build basket')
         build.click().run()

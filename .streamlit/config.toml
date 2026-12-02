@@ -1,0 +1,17 @@
+# Read when Streamlit is started from the repository root (see README).
+[server]
+# Serves app/static/, where the app writes the type-ahead search index once.
+enableStaticServing = true
+
+[client]
+# The pages draw their own navigation in the top bar.
+showSidebarNavigation = false
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#12824C"
+backgroundColor = "#F5F7F4"
+secondaryBackgroundColor = "#EEF3EF"
+textColor = "#17251D"
+baseRadius = "medium"

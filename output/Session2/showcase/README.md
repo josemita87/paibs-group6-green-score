@@ -7,7 +7,7 @@ python -m pip install -r requirements-app.txt
 python -m streamlit run app/streamlit_app.py
 ```
 
-Open **Open breakfast comparison**. The first screen also supports free-form barcode and basket entry. The comparison page uses its own editable three-slot basket. After installation, the demo uses local catalog data and stored embeddings. The [narrated video](demo.mp4) reproduces the default walkthrough.
+Open **Open breakfast comparison** below the green banner, or **Breakfast** in the top bar. The laptop needs internet for product photos. The first screen also supports free-form barcode and basket entry. The comparison page uses its own editable three-slot basket. After installation, the demo uses local catalog data and stored embeddings. The [narrated video](demo.mp4) reproduces the default walkthrough.
 
 ## A ten-minute turn
 

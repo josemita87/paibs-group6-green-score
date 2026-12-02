@@ -80,6 +80,14 @@ python -m unittest discover -s tests -v
 streamlit run app/streamlit_app.py
 ```
 
+Start Streamlit from the repository root so `.streamlit/config.toml` (theme, top
+navigation, static search index) is read. The shop page offers type-ahead search
+over every named catalog product, department browsing with product photos and a
+basket panel; the breakfast page runs the three-slot comparison. Photos come from
+`data/product_images.json` (rebuild with `python scripts/fetch_images.py`, which
+needs `requirements-data.txt`) and load from Open Food Facts at view time;
+products without one show a generated illustration.
+
 The screen selects real products from the pinned catalog by name/brand search or
 exact barcode, takes a positive quantity in `g`, `kg`, `ml` or `l`, a lock flag and a
 maximum number of substitutions, and produces a JSON `Basket`. The catalog records

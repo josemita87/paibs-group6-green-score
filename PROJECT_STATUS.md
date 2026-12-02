@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 This is the shared handoff for contributors and AI assistants. Read
 [AGENTS.md](AGENTS.md) before editing and update this file in every commit.
@@ -227,6 +227,15 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-02 — Shop-style interface, type-ahead search and product photos (steps 1 and 11, presentation only)
+
+- Restyled both Streamlit pages around a shared `app/ui.py`: top bar with logo, search and navigation; department band; product cards with photos and eco-grade badges; a sticky basket panel; and numbered slot, limit and result sections on the breakfast page. `.streamlit/config.toml` sets the theme, hides the default sidebar and enables static serving for the search index (`app/static/`, generated at run time, git-ignored). Layout takes cues from a supermarket home page; no retailer name or branding is used.
+- Added a type-ahead search (`st.components.v2`). It filters as the user types: name prefix first, then a word in the name, the brand, a barcode prefix, then any substring; matching ignores case and accents. `basket/storefront.py` applies the same ranking in Python for the full results grid.
+- Added `scripts/fetch_images.py` and `data/product_images.json`: one image reference per barcode, read from the `images` column of the same pinned OFF revision and row groups as the catalog. 12,286 of 13,966 products have one (11,943 selected front images, 343 earliest raw uploads used as a heuristic front); 919 of the 924 breakfast-demo products do. Photos load from images.openfoodfacts.org at view time, so the browser needs internet; products without a reference, or whose photo fails to load, show a generated family illustration.
+- Basket validation, `compare()` and the selection rules are unchanged. The barcode flow, quantity and unit validation and the JSON export behave as before; the three app tests now address widgets by key. The step-1 sidebar settings moved into the basket panel.
+- Validation: the local suite passed 145 tests, 6 of them new (`tests/test_storefront.py`). Ran the live app in headless Chromium: typed “yo” and saw ranked Yop/Yopa/Yoplait suggestions with photos, opened the results grid, picked a product, added it, and on the breakfast page reproduced the +9.3 point one-swap preset and a slot search. Headless AppTest reproduced the lock and zero-swap cases. 25 sampled photo URLs returned HTTP 200. Remote CI not run.
+- Limitation: the expo machine needs internet for photos and the Inter web font, and must start Streamlit from the repository root so the config is read. Without it the app still works but shows the default sidebar and sends the search index inline.
 
 ### 2026-12-01 — Official report template and one-product smoke test (step 13)
 

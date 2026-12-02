@@ -1,20 +1,24 @@
-"""Minimal basket input flow (pipeline step 1).
+"""Shop-style basket input flow (pipeline step 1).
 
 Run from the repository root: ``streamlit run app/streamlit_app.py``.
-Only input and validation are implemented; recommendations, nutritional checks
-and optimization are later steps and are not available in this interface.
+Only input and validation are implemented here; recommendations, nutritional
+checks and optimization are later steps. The breakfast optimizer page holds the
+restricted three-slot comparison prepared for the expo.
 """
-import html
 import sys
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for path in (ROOT, Path(__file__).resolve().parent):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
 import streamlit as st  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
+import ui  # noqa: E402
+from basket import storefront  # noqa: E402
 from basket.catalog import Catalog  # noqa: E402
 from basket.models import (  # noqa: E402
     PREFERENCE_EVIDENCE, BasketInputError, BasketItem, DietaryPreference, ItemRequest,
@@ -23,6 +27,9 @@ from basket.models import (  # noqa: E402
 
 NOT_IMPLEMENTED = ('Recommendations, nutritional constraint checks, preference filtering and '
                    'optimization are not implemented. This screen only validates inputs.')
+PAGE = 12
+DEPARTMENTS = {'All': None, **{label: family for family, label in storefront.FAMILY_LABELS.items()}}
+UNITS = [u.value for u in Unit]
 
 
 @st.cache_resource(show_spinner='Loading the pinned catalog...')
@@ -30,147 +37,367 @@ def load_catalog() -> Catalog:
     return Catalog.load(ROOT)
 
 
-def label(product) -> str:
-    name = html.unescape(product.name) if product.name else '(no name in source)'
-    brands = f' — {html.unescape(product.brands)}' if product.brands else ''
-    basis = product.catalog_unit or 'unit unknown'
-    return f'{name}{brands} [{product.code}] · {basis}'
+@st.cache_resource(show_spinner='Preparing product photos and search...')
+def load_products() -> dict:
+    return storefront.products()
 
 
-def show_product(product) -> None:
-    st.markdown(f'**{html.unescape(product.name) if product.name else "(no name in source)"}**')
-    st.write({
-        'barcode': product.code,
-        'brands': html.unescape(product.brands) if product.brands else None,
-        'catalog unit basis': product.catalog_unit or 'not recorded in source (compatibility cannot be verified)',
-        'raw 100g value present': {k: ('yes' if v else 'missing')
-                                   for k, v in product.nutrient_100g_available.items()},
-        'exported environmental score present': 'yes' if product.environmental_score_available else 'missing',
-    })
-    st.caption('Presence of a raw value is not a validated or comparable value.')
+@st.cache_data(show_spinner=False)
+def shop_index() -> list:
+    return storefront.search_index(load_products().items())
 
 
-def sidebar() -> tuple[int, Preferences, NutritionalConstraints]:
-    st.sidebar.header('Basket settings')
-    max_substitutions = int(st.sidebar.number_input(
-        'Maximum number of substitutions', min_value=0, value=3, step=1))
-    st.sidebar.subheader('Dietary preferences')
-    st.sidebar.caption('Declared only. Filtering by preference is planned for step 9.')
-    dietary = st.sidebar.multiselect(
-        'Preferences', [p.value for p in DietaryPreference],
-        format_func=lambda v: f'{v} (evidence: {PREFERENCE_EVIDENCE[DietaryPreference(v)]})')
-    st.sidebar.subheader('Nutritional constraints (whole basket)')
-    st.sidebar.caption('Declared only. Nothing checks these totals yet (planned for steps 9-10).')
-    values = {}
-    for field, text in (('min_total_proteins_g', 'Minimum total proteins (g)'),
-                        ('max_total_sugars_g', 'Maximum total sugars (g)'),
-                        ('max_total_salt_g', 'Maximum total salt (g)')):
-        if st.sidebar.checkbox(f'Set {text.lower()}', key=f'enable_{field}'):
-            values[field] = st.sidebar.number_input(text, min_value=0.0, value=0.0, step=1.0,
-                                                    key=f'value_{field}')
-    return (max_substitutions,
-            Preferences(dietary=[DietaryPreference(v) for v in dietary]),
-            NutritionalConstraints(**values))
+def record_for(code: str, catalog: Catalog) -> dict:
+    """Display record; products without a name in the comparable catalog still show."""
+    record = load_products().get(code)
+    if record is not None:
+        return record
+    product = catalog.get(code)
+    return {'code': code, 'name': (product.name if product and product.name else '(no name in source)'),
+            'brands': product.brands if product else None, 'family': None, 'grade': None,
+            'environmental_score': None, 'image': None, 'product_quantity': None,
+            'comparison_unit': product.catalog_unit if product else None}
 
 
-def select_product(catalog: Catalog):
-    mode = st.radio('Find a product', ('Search by name or brand', 'Enter barcode'), horizontal=True)
-    if mode == 'Enter barcode':
-        code = st.text_input('Barcode', key='barcode')
-        if not code.strip():
-            return None
-        product = catalog.get(code)
-        if product is None:
-            st.error(f'Unknown barcode {code.strip()!r}: not in the pinned catalog '
-                     f'({len(catalog):,} products, revision {catalog.revision[:8]}).')
-        return product
-    query = st.text_input('Search', key='query', placeholder='e.g. yogurt')
-    if not query.strip():
-        return None
-    results = catalog.search(query, limit=25)
-    if not results:
-        st.warning(f'No product name or brand contains {query.strip()!r}.')
-        return None
-    return st.selectbox(f'Matching products (first {len(results)})', results, format_func=label)
+# ---------------------------------------------------------------- state and callbacks
+
+def init_state() -> None:
+    defaults = {'entries': [], 'selected': None, 'query': None, 'shown': PAGE, 'flash': None,
+                'add_errors': [], 'barcode_error': None, 'detail_for': None, 'item_errors': {},
+                'dept': 'All'}
+    for name, value in defaults.items():
+        st.session_state.setdefault(name, value)
 
 
-def add_item_form(product) -> None:
-    columns = st.columns(3)
-    quantity = columns[0].number_input('Quantity', min_value=0.0, value=100.0, step=10.0)
-    unit = columns[1].selectbox('Unit', [u.value for u in Unit],
-                                help='Only g, kg, ml and l are supported; the catalog records g or ml.')
-    locked = columns[2].checkbox('Lock (never substitute)')
-    if st.button('Add to basket', disabled=product is None):
-        try:
-            BasketItem(product=product, quantity=quantity, unit=Unit(unit), locked=locked)
-        except ValidationError as exc:
-            for message in format_errors(exc):
-                st.error(message)
-            return
-        st.session_state.entries.append(
-            ItemRequest(code=product.code, quantity=quantity, unit=Unit(unit), locked=locked))
-        st.success(f'Added {label(product)}')
+def select(code: str) -> None:
+    st.session_state.selected = code
+    st.session_state.add_errors = []
+    st.session_state.barcode_error = None
 
 
-def basket_table(catalog: Catalog) -> None:
-    st.subheader('Basket')
-    entries: list[ItemRequest] = st.session_state.entries
-    if not entries:
-        st.info('The basket is empty. Add at least one product.')
+def on_barcode() -> None:
+    code = st.session_state.barcode.strip()
+    st.session_state.barcode_error = None
+    if not code:
         return
-    for index, entry in enumerate(entries):
-        product = catalog.get(entry.code)
-        columns = st.columns((5, 2, 2, 1))
-        columns[0].write(label(product) if product else f'unknown barcode {entry.code}')
-        columns[1].write(f'{entry.quantity:g} {entry.unit.value}')
-        locked = columns[2].checkbox('Locked', value=entry.locked, key=f'locked_{index}_{entry.code}')
-        if locked != entry.locked:
-            entries[index] = entry.model_copy(update={'locked': locked})
-        if columns[3].button('Remove', key=f'remove_{index}_{entry.code}'):
-            entries.pop(index)
+    catalog = load_catalog()
+    if catalog.get(code) is None:
+        st.session_state.selected = None
+        st.session_state.barcode_error = (
+            f'Unknown barcode {code!r}: not in the pinned catalog '
+            f'({len(catalog):,} products, revision {catalog.revision[:8]}).')
+    else:
+        select(code)
+
+
+def try_add(code: str, quantity: float, unit: str, locked: bool) -> list[str]:
+    product = load_catalog().get(code)
+    try:
+        BasketItem(product=product, quantity=quantity, unit=Unit(unit), locked=locked)
+    except ValidationError as exc:
+        return format_errors(exc)
+    st.session_state.entries.append(ItemRequest(code=code, quantity=quantity, unit=Unit(unit), locked=locked))
+    name = record_for(code, load_catalog())['name']
+    st.session_state.flash = f'Added {quantity:g} {unit} of {name} to your basket.'
+    return []
+
+
+def add_selected() -> None:
+    state = st.session_state
+    state.add_errors = try_add(state.selected, state.add_quantity, state.add_unit, state.add_lock)
+
+
+def quick_add(code: str) -> None:
+    quantity, unit = storefront.default_portion(record_for(code, load_catalog()))
+    errors = try_add(code, quantity, unit, False)
+    if errors:
+        select(code)
+        st.session_state.add_errors = errors
+
+
+def remove(index: int) -> None:
+    st.session_state.entries.pop(index)
+    st.session_state.item_errors = {}
+
+
+def update_item(index: int, key: str) -> None:
+    entry = st.session_state.entries[index]
+    errors = dict(st.session_state.item_errors)
+    errors.pop(index, None)
+    quantity = st.session_state[key]
+    try:
+        BasketItem(product=load_catalog().get(entry.code), quantity=quantity, unit=entry.unit, locked=entry.locked)
+    except ValidationError as exc:
+        errors[index] = format_errors(exc)
+    else:
+        st.session_state.entries[index] = entry.model_copy(update={'quantity': quantity})
+    st.session_state.item_errors = errors
+
+
+def toggle_lock(index: int, key: str) -> None:
+    entry = st.session_state.entries[index]
+    st.session_state.entries[index] = entry.model_copy(update={'locked': st.session_state[key]})
+
+
+def set_department(name: str) -> None:
+    st.session_state.dept = name
+    st.session_state.query = None
+    st.session_state.shown = PAGE
+
+
+def clear_query() -> None:
+    st.session_state.query = None
+    st.session_state.shown = PAGE
+
+
+# ---------------------------------------------------------------- layout pieces
+
+def search_box() -> None:
+    result = ui.typeahead('shop_search', shop_index(), index_key='shop', allow_submit=True, static=True,
+                          placeholder='Search products, brands or barcodes')
+    if result.selected:
+        select(result.selected)
+        st.session_state.scroll_to_detail = True
+    if result.submitted:
+        st.session_state.query = result.submitted
+        st.session_state.shown = PAGE
+        st.session_state.selected = None
+
+
+def department_bar() -> str:
+    with st.container(key='deptbar'):
+        left, right = st.columns((3.2, 1), vertical_alignment='center')
+        dept = left.pills('Departments', list(DEPARTMENTS), key='dept', required=True,
+                          format_func=lambda d: {'All': '🏠 All', 'Yogurts': '🍦 Yogurts',
+                                                 'Breakfast cereals': '🌾 Breakfast cereals',
+                                                 'Plant drinks': '🥛 Plant drinks'}[d],
+                          on_change=clear_query)
+        right.text_input('Barcode', key='barcode', placeholder='Have a barcode? Type it + Enter',
+                         label_visibility='collapsed', on_change=on_barcode)
+    return dept or 'All'
+
+
+def hero() -> None:
+    with st.container(key='hero_box'):
+        ui.html('<div class="hero"><span class="eyebrow">Expo demo · breakfast</span>'
+                '<h1>Make your breakfast basket greener</h1>'
+                '<p>Pick a cereal, a plant drink and a yogurt. We look for similar products with a better '
+                'published environmental score, within the number of swaps and nutrient limits you set.</p>'
+                '<div class="steps"><span><b>1</b>Choose three products</span><span><b>2</b>Set your limits</span>'
+                '<span><b>3</b>Compare before and after</span></div><div class="art">🥣</div></div>')
+        st.page_link('pages/1_Breakfast_demo.py', label='Open breakfast comparison', icon='➡️')
+
+
+def nutrient_grid(record: dict) -> str:
+    unit = record.get('nutrition_data_per') or '100g'
+    unit = '100 ml' if 'ml' in unit else '100 g'
+    cells = []
+    for field, label, suffix in (('energy_kcal_per_100', 'Energy', 'kcal'), ('fat_g_per_100', 'Fat', 'g'),
+                                 ('sugars_g_per_100', 'Sugars', 'g'), ('proteins_g_per_100', 'Protein', 'g'),
+                                 ('salt_g_per_100', 'Salt', 'g'), ('fiber_g_per_100', 'Fibre', 'g')):
+        value = record.get(field)
+        shown = f'{value:.1f} {suffix}' if value is not None else '—'
+        cells.append(f'<div><span>{label}</span><b>{shown}</b></div>')
+    return ('<style>.nut{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}'
+            '.nut div{background:#f5f7f4;border-radius:10px;padding:8px 10px}.nut span{display:block;font-size:11.5px;'
+            'color:#5b6b62;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.nut b{font-size:15px}</style>'
+            f'<div class="pbrand" style="margin-top:14px">Nutrition per {unit}</div><div class="nut">{"".join(cells)}</div>')
+
+
+def detail_panel(catalog: Catalog) -> None:
+    code = st.session_state.selected
+    product = catalog.get(code)
+    if product is None:
+        return
+    record = record_for(code, catalog)
+    state = st.session_state
+    if state.detail_for != code:
+        quantity, unit = storefront.default_portion(record)
+        unit = product.catalog_unit or unit
+        state.add_quantity = float(quantity)
+        state.add_unit = unit if unit in UNITS else 'g'
+        state.add_lock = False
+        state.detail_for = code
+    with st.container(key='detail', border=True):
+        image, info = st.columns((1, 1.7), gap='large')
+        with image:
+            ui.html(ui.img_tag(code, record.get('image'), record.get('family'), record['name'], 'pimg big'))
+        with info:
+            ui.html(f'<div class="pbrand">{escape(record.get("brands") or "Brand not recorded")}</div>'
+                    f'<div class="pname lg">{escape(record["name"])}</div>'
+                    f'<div class="pmeta">{ui.eco_badge(record.get("grade"), record.get("environmental_score"))}'
+                    f'{ui.family_chip(record.get("family"))}<span class="pack">Barcode {escape(code)}</span></div>'
+                    + (nutrient_grid(record) if record.get('family') or record.get('energy_kcal_per_100') is not None else ''))
+            qty, unit, lock = st.columns((1.2, 1, 1), vertical_alignment='bottom')
+            qty.number_input('Quantity', min_value=0.0, step=10.0, key='add_quantity', format='%g')
+            unit.selectbox('Unit', UNITS, key='add_unit',
+                           help='Only g, kg, ml and l are supported; the catalog records g or ml.')
+            lock.checkbox('Lock item', key='add_lock', help='Locked products are never substituted.')
+            add, close = st.columns((2, 1))
+            add.button('Add to basket', key='add_to_basket', type='primary', icon='🛒',
+                       on_click=add_selected, width='stretch')
+            close.button('Close', key='close_detail', on_click=select, args=(None,), width='stretch')
+            for message in state.add_errors:
+                st.error(message)
+            with st.expander('Source data for this product', icon=':material/database:'):
+                st.write({
+                    'barcode': product.code,
+                    'catalog unit basis': product.catalog_unit or 'not recorded in source (compatibility cannot be verified)',
+                    'raw 100g value present': {k: ('yes' if v else 'missing')
+                                               for k, v in product.nutrient_100g_available.items()},
+                    'exported environmental score present': 'yes' if product.environmental_score_available else 'missing',
+                    'photo': 'Open Food Facts' if record.get('image') else 'none recorded (illustration shown)',
+                })
+                st.caption('Presence of a raw value is not a validated or comparable value.')
+    if state.pop('scroll_to_detail', False):
+        ui.html('<script>setTimeout(()=>document.querySelector(".st-key-detail")?.scrollIntoView({behavior:"smooth",block:"center"}),150)</script>')
+
+
+def product_grid(rows: list[dict], prefix: str, columns: int = 4) -> None:
+    for start in range(0, len(rows), columns):
+        cols = st.columns(columns)
+        for col, row in zip(cols, rows[start:start + columns]):
+            with col, st.container(key=f'card_{prefix}_{row["code"]}', border=True):
+                ui.html(ui.product_card(row))
+                add, view = st.columns((1.2, 1))
+                add.button('Add', key=f'quick_{prefix}_{row["code"]}', type='primary', icon=':material/add:',
+                           on_click=quick_add, args=(row['code'],), width='stretch')
+                view.button('View', key=f'view_{prefix}_{row["code"]}', on_click=select,
+                            args=(row['code'],), width='stretch')
+
+
+def family_rows(family: str) -> list[dict]:
+    rows = [r for r in load_products().values() if r['family'] == family]
+    return sorted(rows, key=lambda r: (not r['eligible'], r['image'] is None,
+                                       -(r['environmental_score'] or -1), r['name'].casefold()))
+
+
+def browse(dept: str) -> None:
+    query = st.session_state.query
+    family = DEPARTMENTS[dept]
+    if query:
+        rows = storefront.search(query, family=family)
+        where = f' in {dept}' if family else ''
+        head, clear = st.columns((5, 1), vertical_alignment='bottom')
+        with head:
+            ui.section(f'Results for “{query}”{where}', f'{len(rows):,} products')
+        clear.button('Clear search', on_click=clear_query, width='stretch')
+        if not rows:
+            st.info(f'No product name, brand or barcode matches {query!r}. Try a shorter word.')
+            return
+    elif family:
+        rows = family_rows(family)
+        ui.section(dept, f'{len(rows):,} products · best published environmental score first')
+    else:
+        for family_id, label in storefront.FAMILY_LABELS.items():
+            head, more = st.columns((5, 1), vertical_alignment='bottom')
+            with head:
+                ui.section(label, 'Best published environmental scores')
+            more.button('See all →', key=f'more_{family_id}', on_click=set_department,
+                        args=(label,), width='stretch')
+            product_grid(family_rows(family_id)[:4], prefix=family_id)
+        return
+    shown = st.session_state.shown
+    product_grid(rows[:shown], prefix='grid')
+    if len(rows) > shown:
+        if st.button(f'Show more ({len(rows) - shown:,} left)', key='show_more', width='stretch'):
+            st.session_state.shown += PAGE
             st.rerun()
 
 
+def basket_settings() -> tuple[int, Preferences, NutritionalConstraints]:
+    with st.expander('Basket settings', icon=':material/tune:'):
+        max_substitutions = int(st.number_input('Maximum number of substitutions', min_value=0, value=3,
+                                                step=1, key='max_substitutions'))
+        st.caption('Dietary preferences and nutrient limits are declared only. Filtering is planned for steps 9–10.')
+        dietary = st.multiselect('Dietary preferences', [p.value for p in DietaryPreference],
+                                 format_func=lambda v: v.replace('_', ' '), key='dietary',
+                                 help='Evidence each would use: ' + '; '.join(
+                                     f'{p.value}: {e}' for p, e in PREFERENCE_EVIDENCE.items()))
+        values = {}
+        for field, text in (('min_total_proteins_g', 'Minimum total proteins (g)'),
+                            ('max_total_sugars_g', 'Maximum total sugars (g)'),
+                            ('max_total_salt_g', 'Maximum total salt (g)')):
+            if st.checkbox(f'Set {text.lower()}', key=f'enable_{field}'):
+                values[field] = st.number_input(text, min_value=0.0, value=0.0, step=1.0, key=f'value_{field}')
+    return (max_substitutions, Preferences(dietary=[DietaryPreference(v) for v in dietary]),
+            NutritionalConstraints(**values))
+
+
+def basket_panel(catalog: Catalog) -> None:
+    entries: list[ItemRequest] = st.session_state.entries
+    with st.container(key='basket_panel', border=True):
+        ui.html(f'<div class="bk-head"><h3>🛒 Your basket</h3><span class="bk-count">'
+                f'{len(entries)} item{"s" if len(entries) != 1 else ""}</span></div>')
+        if not entries:
+            ui.html('<div class="empty"><div class="e">🧺</div><b>Your basket is empty</b><br>'
+                    'Search above or press <b>Add</b> on a product.</div>')
+        for index, entry in enumerate(entries):
+            record = record_for(entry.code, catalog)
+            with st.container(border=True, key=f'item_{index}_{entry.code}'):
+                ui.html(f'<div class="bk-item">{ui.img_tag(entry.code, record.get("image"), record.get("family"), record["name"])}'
+                        f'<div class="t"><div class="n">{escape(record["name"])}</div>'
+                        f'<div class="s">{escape(record.get("brands") or "Brand not recorded")}</div></div></div>')
+                qty, drop = st.columns((1.6, 1), vertical_alignment='bottom')
+                qty_key = f'qty_{index}_{entry.code}'
+                qty.number_input(f'Quantity ({entry.unit.value})', value=float(entry.quantity), min_value=0.0,
+                                 step=10.0, key=qty_key, on_change=update_item, args=(index, qty_key), format='%g')
+                drop.button('Remove', key=f'remove_{index}_{entry.code}', on_click=remove, args=(index,),
+                            icon=':material/delete:', type='tertiary')
+                lock_key = f'locked_{index}_{entry.code}'
+                st.toggle('Locked (never substitute)' if entry.locked else 'Lock (never substitute)',
+                          value=entry.locked, key=lock_key, on_change=toggle_lock, args=(index, lock_key))
+                for message in st.session_state.item_errors.get(index, []):
+                    st.error(message)
+        max_substitutions, preferences, constraints = basket_settings()
+        if st.button('Build basket', key='build_basket', type='primary', disabled=not entries,
+                     width='stretch'):
+            try:
+                basket = build_basket(catalog, entries, max_substitutions, preferences, constraints)
+            except BasketInputError as exc:
+                for message in exc.errors:
+                    st.error(message)
+            else:
+                unverified = [item.product.code for item in basket.items if item.unit_basis == 'unverified']
+                if unverified:
+                    st.warning('Unit compatibility could not be verified for: ' + ', '.join(unverified)
+                               + '. The source records no unit for these products; none was inferred.')
+                st.success(f'Basket is valid: {len(basket.items)} item(s), '
+                           f'{basket.substitutable_positions} substitutable, '
+                           f'up to {basket.effective_max_substitutions} change(s).')
+                st.caption('Preferences and nutritional constraints are declared, not checked. ' + NOT_IMPLEMENTED)
+                payload = basket.model_dump_json(indent=2)
+                st.download_button('Download basket JSON', payload, 'basket.json', 'application/json',
+                                   width='stretch')
+                with st.expander('Basket JSON', expanded=False):
+                    st.json(payload)
+        st.page_link('pages/1_Breakfast_demo.py', label='Try the breakfast optimizer', icon='🥣')
+
+
 def main() -> None:
-    st.set_page_config(page_title='Basket Optimizer — basket input')
-    st.title('Basket Optimizer: basket input (step 1)')
-    st.caption("Use this screen for free-form basket input, or open the three-product breakfast demo.")
-    st.page_link("pages/1_Breakfast_demo.py", label="Open breakfast comparison")
-    if 'entries' not in st.session_state:
-        st.session_state.entries = []
-
+    ui.setup('Basket Optimizer — Shop')
+    init_state()
     catalog = load_catalog()
-    max_substitutions, preferences, constraints = sidebar()
+    ui.top_bar('shop', len(st.session_state.entries), search=search_box)
+    dept = department_bar()
+    if st.session_state.barcode_error:
+        st.error(st.session_state.barcode_error)
+    if st.session_state.flash:
+        st.toast(st.session_state.flash, icon='✅')
+        st.session_state.flash = None
 
-    st.subheader('Add a product')
-    product = select_product(catalog)
-    if product is not None:
-        show_product(product)
-    add_item_form(product)
-
-    basket_table(catalog)
-
-    st.subheader('Validated basket')
-    if st.button('Build basket', disabled=not st.session_state.entries):
-        try:
-            basket = build_basket(catalog, st.session_state.entries, max_substitutions,
-                                  preferences, constraints)
-        except BasketInputError as exc:
-            for message in exc.errors:
-                st.error(message)
-        else:
-            unverified = [item.product.code for item in basket.items if item.unit_basis == 'unverified']
-            if unverified:
-                st.warning('Unit compatibility could not be verified for: ' + ', '.join(unverified)
-                           + '. The source records no unit for these products; none was inferred.')
-            st.success(f'Basket is valid: {len(basket.items)} item(s), '
-                       f'{basket.substitutable_positions} substitutable, '
-                       f'up to {basket.effective_max_substitutions} change(s).')
-            st.caption('Preferences and nutritional constraints are declared, not checked. '
-                       + NOT_IMPLEMENTED)
-            payload = basket.model_dump_json(indent=2)
-            st.json(payload)
-            st.download_button('Download basket JSON', payload, 'basket.json', 'application/json')
+    main_col, side_col = st.columns((3.1, 1.25), gap='large')
+    with main_col:
+        if st.session_state.selected:
+            detail_panel(catalog)
+        if not st.session_state.query and dept == 'All':
+            hero()
+        browse(dept)
+    with side_col:
+        basket_panel(catalog)
+    ui.html('<div class="foot">Prototype for ESADE Perspectives on AI · Group 6. Product data and photos: '
+            'Open Food Facts contributors (ODbL; images CC BY-SA). Environmental scores are the published '
+            'France-context index and do not measure emissions. Products without a recorded photo show an illustration.</div>')
 
 
 if __name__ == '__main__':
