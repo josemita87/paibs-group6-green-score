@@ -183,7 +183,7 @@ def setup(title: str) -> None:
 def top_bar(active: str, basket_count: Optional[int] = None, search=None) -> None:
     """Logo, optional search slot and page navigation, in one white bar."""
     with st.container(key='topbar'):
-        widths = (1.2, 2.35, 2.05) if search else (2.5, 1.6)
+        widths = (1.2, 2.35, 2.05) if search else (3.2, 1.3)
         cols = st.columns(widths, vertical_alignment='center')
         cols[0].html('<div class="brand"><div class="brand-mark">🌿</div><div>'
                      '<div class="brand-name">Basket Optimizer</div>'
@@ -192,7 +192,7 @@ def top_bar(active: str, basket_count: Optional[int] = None, search=None) -> Non
             with cols[1]:
                 search()
         with cols[-1]:
-            nav = st.columns((0.8, 1.55, 0.95) if basket_count is not None else (0.8, 1.55),
+            nav = st.columns((0.8, 1.55, 0.95) if basket_count is not None else (1, 1),
                              vertical_alignment='center', gap='small')
             nav[0].page_link('streamlit_app.py', label='Shop', icon='🛒')
             nav[1].page_link('pages/1_Breakfast_demo.py', label='Breakfast', icon='🥣')
