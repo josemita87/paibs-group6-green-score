@@ -29,6 +29,10 @@ with st.expander('Whole-basket nutrient limits'):
     bounds = []
     for col, title in zip(st.columns(3), ('Maximum sugars', 'Minimum protein', 'Maximum salt')):
         bounds.append(col.number_input(title + ' (g)', min_value=0., value=None, step=0.1))
+    keep_protein = st.checkbox('Keep at least the original basket protein', value=False,
+                               help='Uses the current basket total as the protein minimum when none is entered.')
+if keep_protein and bounds[1] is None:
+    bounds[1] = nutrient_totals([catalog.rows[i] for i in ids], amounts)['proteins']
 result = compare(catalog, ids, amounts, locks, limit, *bounds)
 if result is None:
     st.warning('No feasible basket among the shortlisted swaps. Check the nutrient limits, locks or change budget.')
