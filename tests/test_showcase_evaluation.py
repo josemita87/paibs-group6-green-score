@@ -32,3 +32,12 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(results['rules'], results['encoder'])
         with self.assertRaises(ValueError):
             score([self.prediction]*2, {'a': 'acceptable'})
+
+    def test_review_agreement_matches_by_id(self):
+        from scripts.compare_benchmark_reviews import agreement
+        second = dict(self.review, review_id='b')
+        report = agreement([self.review, second], [second, dict(self.review, label='ambiguous')],
+                           [self.blind, dict(self.blind, review_id='b')])
+        self.assertEqual((report['agree'], report['pairs']), (1, 2))
+        self.assertEqual(report['first_by_second']['acceptable']['ambiguous'], 1)
+        self.assertEqual(report['disagreements'][0]['review_id'], 'a')

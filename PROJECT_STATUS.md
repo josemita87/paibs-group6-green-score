@@ -228,6 +228,10 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Compare independent reviewer decisions before adjudication (step 12)
+
+Added an ID-matched confusion matrix and disagreement list. A synthetic reordered two-row fixture verified agreement and disagreement handling; all four evaluation tests passed. Real two-reviewer evidence remains pending.
+
 ### 2026-12-02 — Score first suggestions with abstentions in the denominator (step 12)
 
 Verified both methods on 30 requests each and tested the numeric gates, duplicate requests and shared suggestions. Three regression tests passed. Scores from the committed sheet use AI judgments.
