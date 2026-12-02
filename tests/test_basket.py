@@ -223,6 +223,15 @@ class StreamlitFlowChecks(unittest.TestCase):
         self.assertEqual(app.session_state['dept'], 'Yogurts')
         self.assertFalse(app.exception)
 
+    def test_breakfast_header_barcode_opens_the_product_in_the_shop(self):
+        app = self.start()
+        app.switch_page('pages/1_Breakfast_demo.py').run()
+        self.assertFalse(app.exception)
+        app.text_input(key='barcode_nav').input(KNOWN_MASS_CODE).run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['selected'], KNOWN_MASS_CODE)
+        self.assertTrue(any(b.key == 'add_to_basket' for b in app.button))
+
     def test_valid_item_builds_structured_basket(self):
         app = self.start()
         app.text_input(key='barcode').input(KNOWN_UNITLESS_CODE).run()

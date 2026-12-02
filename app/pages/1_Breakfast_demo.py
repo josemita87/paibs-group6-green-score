@@ -39,9 +39,9 @@ def family_index(family: str) -> list:
 
 
 rows = display_rows()
-ui.top_bar('breakfast', len(st.session_state['entries']) if 'entries' in st.session_state else None)
+ui.header('breakfast')
 
-ui.html('<div class="hero" style="margin-top:14px"><span class="eyebrow">Breakfast optimizer</span>'
+ui.html('<div class="hero"><span class="eyebrow">Breakfast optimizer</span>'
         '<h1>Compare a breakfast basket</h1>'
         '<p>Choose three products and see which swaps raise the published France-context environmental '
         'score within your limits.</p><div class="steps"><span><b>1</b>Pick a cereal, a plant drink and a yogurt</span>'

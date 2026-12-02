@@ -27,8 +27,8 @@ from basket.models import (  # noqa: E402
 
 NOT_IMPLEMENTED = ('Recommendations, nutritional constraint checks, preference filtering and '
                    'optimization are not implemented. This screen only validates inputs.')
-PAGE = 12
-DEPARTMENTS = {'All': None, **{label: family for family, label in storefront.FAMILY_LABELS.items()}}
+PAGE = ui.PAGE
+DEPARTMENTS = ui.DEPARTMENTS
 UNITS = [u.value for u in Unit]
 
 
@@ -37,14 +37,7 @@ def load_catalog() -> Catalog:
     return Catalog.load(ROOT)
 
 
-@st.cache_resource(show_spinner='Preparing product photos and search...')
-def load_products() -> dict:
-    return storefront.products()
-
-
-@st.cache_data(show_spinner=False)
-def shop_index() -> list:
-    return storefront.search_index(load_products().items())
+load_products = ui.load_products
 
 
 def record_for(code: str, catalog: Catalog) -> dict:
@@ -153,31 +146,6 @@ def clear_query() -> None:
 
 
 # ---------------------------------------------------------------- layout pieces
-
-def search_box() -> None:
-    result = ui.typeahead('shop_search', shop_index(), index_key='shop', allow_submit=True, static=True,
-                          placeholder='Search products, brands or barcodes')
-    if result.selected:
-        select(result.selected)
-        st.session_state.scroll_to_detail = True
-    if result.submitted:
-        st.session_state.query = result.submitted
-        st.session_state.shown = PAGE
-        st.session_state.selected = None
-
-
-def department_bar() -> str:
-    with st.container(key='deptbar'):
-        left, right = st.columns((3.2, 1), vertical_alignment='center')
-        dept = left.pills('Departments', list(DEPARTMENTS), key='dept', required=True,
-                          format_func=lambda d: {'All': '🏠 All', 'Yogurts': '🍦 Yogurts',
-                                                 'Breakfast cereals': '🌾 Breakfast cereals',
-                                                 'Plant drinks': '🥛 Plant drinks'}[d],
-                          on_change=clear_query)
-        right.text_input('Barcode', key='barcode', placeholder='Have a barcode? Type it + Enter',
-                         label_visibility='collapsed', on_change=on_barcode)
-    return dept or 'All'
-
 
 def hero() -> None:
     with st.container(key='hero_box'):
@@ -377,8 +345,13 @@ def main() -> None:
     ui.setup('Basket Optimizer — Shop')
     init_state()
     catalog = load_catalog()
-    ui.top_bar('shop', len(st.session_state.entries), search=search_box)
-    dept = department_bar()
+    state = st.session_state
+    if 'nav_dept' in state:  # a department chosen in the header of another page
+        state.dept = state.pop('nav_dept')
+    if 'nav_barcode' in state:  # a barcode typed in the header of another page
+        state.barcode = state.pop('nav_barcode')
+        on_barcode()
+    dept = ui.header('shop', on_department=clear_query, on_barcode=on_barcode)
     if st.session_state.barcode_error:
         st.error(st.session_state.barcode_error)
     if st.session_state.flash:

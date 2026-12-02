@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from basket.images import image_url, placeholder_url  # noqa: E402
+from basket import storefront  # noqa: E402
 from basket.storefront import FAMILY_LABELS  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / 'static'
@@ -181,24 +182,93 @@ def setup(title: str) -> None:
     st.html(CSS)
 
 
-def top_bar(active: str, basket_count: Optional[int] = None, search=None) -> None:
-    """Logo, optional search slot and page navigation, in one white bar."""
+PAGE = 12
+DEPARTMENTS = {'All': None, **{label: family for family, label in FAMILY_LABELS.items()}}
+DEPARTMENT_TEXT = {'All': '🏠 All', 'Yogurts': '🍦 Yogurts', 'Breakfast cereals': '🌾 Breakfast cereals',
+                   'Plant drinks': '🥛 Plant drinks'}
+
+
+@st.cache_resource(show_spinner='Preparing product photos and search...')
+def load_products() -> dict:
+    return storefront.products()
+
+
+@st.cache_data(show_spinner=False)
+def shop_index() -> list:
+    return storefront.search_index(load_products().items())
+
+
+def _open_shop() -> None:
+    """Ask the next run to switch to the shop; callbacks cannot switch pages themselves."""
+    st.session_state.go_to_shop = True
+
+
+def _department_from_other_page() -> None:
+    st.session_state.nav_dept = st.session_state.dept_nav or 'All'
+    st.session_state.query = None
+    st.session_state.selected = None
+    st.session_state.shown = PAGE
+    _open_shop()
+
+
+def _barcode_from_other_page() -> None:
+    if st.session_state.barcode_nav.strip():
+        st.session_state.nav_barcode = st.session_state.barcode_nav
+        _open_shop()
+
+
+def _search(on_shop: bool) -> None:
+    result = typeahead('shop_search', shop_index(), index_key='shop', allow_submit=True, static=True,
+                       placeholder='Search products, brands or barcodes')
+    if result.selected:
+        st.session_state.selected = result.selected
+        st.session_state.add_errors = []
+        st.session_state.barcode_error = None
+        st.session_state.scroll_to_detail = True
+    if result.submitted:
+        st.session_state.query = result.submitted
+        st.session_state.shown = PAGE
+        st.session_state.selected = None
+    if not on_shop and (result.selected or result.submitted):
+        _open_shop()
+
+
+def header(page: str, on_department=None, on_barcode=None) -> Optional[str]:
+    """The same top bar and department band on every page.
+
+    On the shop the band filters the product list. On other pages the search,
+    departments and barcode box take the user to the shop with that request.
+    Returns the selected department on the shop, otherwise None.
+    """
+    on_shop = page == 'shop'
+    count = len(st.session_state.get('entries', []))
     with st.container(key='topbar'):
-        widths = (1.2, 2.35, 2.05) if search else (3.2, 1.3)
-        cols = st.columns(widths, vertical_alignment='center')
-        cols[0].html('<div class="brand"><div class="brand-mark">🌿</div><div>'
-                     '<div class="brand-name">Basket Optimizer</div>'
-                     '<div class="brand-tag">Greener grocery swaps</div></div></div>')
-        if search:
-            with cols[1]:
-                search()
-        with cols[-1]:
-            nav = st.columns((0.8, 1.55, 0.95) if basket_count is not None else (1, 1),
-                             vertical_alignment='center', gap='small')
-            nav[0].page_link('streamlit_app.py', label='Shop', icon='🛒')
-            nav[1].page_link('pages/1_Breakfast_demo.py', label='Breakfast', icon='🥣')
-            if basket_count is not None:
-                nav[2].html(f'<span class="cart-pill">Basket <b>{basket_count}</b></span>')
+        brand, search, links = st.columns((1.2, 2.35, 2.05), vertical_alignment='center')
+        brand.html('<div class="brand"><div class="brand-mark">🌿</div><div>'
+                   '<div class="brand-name">Basket Optimizer</div>'
+                   '<div class="brand-tag">Greener grocery swaps</div></div></div>')
+        with search:
+            _search(on_shop)
+        nav = links.columns((0.8, 1.55, 0.95), vertical_alignment='center', gap='small')
+        nav[0].page_link('streamlit_app.py', label='Shop', icon='🛒')
+        nav[1].page_link('pages/1_Breakfast_demo.py', label='Breakfast', icon='🥣')
+        nav[2].html(f'<span class="cart-pill">Basket <b>{count}</b></span>')
+    department = None
+    with st.container(key='deptbar'):
+        left, right = st.columns((3.2, 1), vertical_alignment='center')
+        if on_shop:
+            department = left.pills('Departments', list(DEPARTMENTS), key='dept', required=True,
+                                    format_func=DEPARTMENT_TEXT.get, on_change=on_department)
+            right.text_input('Barcode', key='barcode', placeholder='Have a barcode? Type it + Enter',
+                             label_visibility='collapsed', on_change=on_barcode)
+        else:
+            left.pills('Departments', list(DEPARTMENTS), key='dept_nav', default=None,
+                       format_func=DEPARTMENT_TEXT.get, on_change=_department_from_other_page)
+            right.text_input('Barcode', key='barcode_nav', placeholder='Have a barcode? Type it + Enter',
+                             label_visibility='collapsed', on_change=_barcode_from_other_page)
+    if st.session_state.pop('go_to_shop', False):
+        st.switch_page('streamlit_app.py')
+    return (department or 'All') if on_shop else None
 
 
 def photo_src(code: str, stem: Optional[str], family: Optional[str], name: str) -> tuple[str, str]:
