@@ -1,0 +1,18 @@
+{
+  "labels": {
+    "acceptable": 47,
+    "ambiguous": 7
+  },
+  "methods": {
+    "category_score": {
+      "requests": 30,
+      "abstentions": 1,
+      "successes": 26
+    },
+    "frozen_cosine": {
+      "requests": 30,
+      "abstentions": 1,
+      "successes": 25
+    }
+  }
+}

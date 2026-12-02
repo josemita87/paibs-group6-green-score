@@ -228,6 +228,22 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Reproduce the published pilot dry run in CI (step 12)
+
+Verified the committed JSON matches the scorer output byte for byte and documented the coordinator workflow. The 26/30 and 25/30 results use model-drafted labels. Remote CI has not yet run on this branch.
+
+### 2026-12-02 — Compare independent reviewer decisions before adjudication (step 12)
+
+Added an ID-matched confusion matrix and disagreement list. A synthetic reordered two-row fixture verified agreement and disagreement handling; all four evaluation tests passed. Real two-reviewer evidence remains pending.
+
+### 2026-12-02 — Score first suggestions with abstentions in the denominator (step 12)
+
+Verified both methods on 30 requests each and tested the numeric gates, duplicate requests and shared suggestions. Three regression tests passed. Scores from the committed sheet use AI judgments.
+
+### 2026-12-02 — Validate completed benchmark review sheets (step 12)
+
+Checked all 54 frozen review IDs and source fields against the published draft. One regression test passed, including incomplete, duplicated and altered input cases. Human labels remain pending.
+
 ### 2026-12-02 — Add AI-drafted benchmark review (step 12)
 
 Added `Group6-Final-AI-Review.csv` to the showcase benchmark folder.
