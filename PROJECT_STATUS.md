@@ -231,6 +231,7 @@ new partition version, which is cheap now and costly once labels exist.
 ### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
+- Fixed: the selected department pill showed green text on the dark band while it kept focus after a click; it now stays white in every state. Checked in headless Chromium.
 - Both pages now draw the same header (`ui.header`): top bar with search, links and basket count, and the department band. On the breakfast page the search, departments and barcode box open the shop with that request. New app test for the barcode path; local suite run and both headers checked in headless Chromium.
 - Fixed: changing department, "See all" or "Clear search" now closes an open product panel, which previously stayed on top of the new list. Covered by a new app test; local suite run.
 - Hid the banner illustration below 900 px, where it overlapped the banner text. No behavior change; local suite run.

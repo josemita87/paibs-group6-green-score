@@ -66,8 +66,9 @@ h1, h2, h3 { letter-spacing: -.02em; color: var(--ink); }
 .st-key-deptbar [data-testid="stButtonGroup"] button { background: transparent; color: #e5f3ea; border: 1px solid transparent;
   border-radius: 999px; font-weight: 600; }
 .st-key-deptbar [data-testid="stButtonGroup"] button:hover { background: rgba(255,255,255,.08); color:#fff; }
-.st-key-deptbar [data-testid="stButtonGroup"] button[kind$="Active"], .st-key-deptbar [data-testid="stButtonGroup"] button[aria-checked="true"] {
-  background: #fff; color: var(--g900); }
+.st-key-deptbar [data-testid="stButtonGroup"] button[aria-checked="true"],
+.st-key-deptbar [data-testid="stButtonGroup"] button[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) {
+  background: #fff !important; color: var(--g900) !important; border-color: #fff !important; }
 .st-key-deptbar [data-testid="stButtonGroup"] button p { color: inherit; }
 .st-key-deptbar [data-testid="stTextInput"] input { border-radius: 999px; }
 
