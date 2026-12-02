@@ -1,4 +1,5 @@
 """Small, exhaustive breakfast-basket comparison for the Cycle 1 expo."""
+from dataclasses import dataclass
 import hashlib
 import itertools
 import json
@@ -46,28 +47,96 @@ class DemoCatalog:
                 if self.rows[i]['environmental_score'] > original['environmental_score']]
 
 
+@dataclass
+class Option:
+    ids: tuple
+    changes: int
+    score: float
+    totals: dict
+
+
+def enumerate_options(catalog, ids, amounts, locks, rejected=()):
+    choices = []
+    for gid, locked in zip(ids, locks):
+        swaps = [] if locked else [other for other in catalog.alternatives(gid)
+                                   if (gid, other) not in rejected]
+        choices.append([gid, *swaps])
+    options = []
+    for selected in itertools.product(*choices):
+        rows = [catalog.rows[i] for i in selected]
+        options.append(Option(selected, sum(a != b for a, b in zip(ids, selected)),
+                              sum(r['environmental_score'] for r in rows),
+                              nutrient_totals(rows, amounts)))
+    return options
+
+
+BOUND_NAMES = ('sugars', 'proteins', 'salt')
+
+
+def meets_bounds(option, bounds):
+    for nutrient, bound in zip(BOUND_NAMES, bounds):
+        if bound is None:
+            continue
+        value = option.totals[nutrient]
+        if nutrient == 'proteins' and value < bound - 1e-9:
+            return False
+        if nutrient != 'proteins' and value > bound + 1e-9:
+            return False
+    return True
+
+
+def best_option(options, limit, bounds):
+    feasible = (o for o in options if o.changes <= limit and meets_bounds(o, bounds))
+    return max(feasible, key=lambda o: (o.score, -o.changes), default=None)
+
+
+def reachable_bounds(options, limit, bounds):
+    """Single-bound changes proven feasible with all other requirements intact."""
+    result = {}
+    for index, (name, bound) in enumerate(zip(BOUND_NAMES, bounds)):
+        if bound is None:
+            continue
+        reduced = list(bounds)
+        reduced[index] = None
+        values = [o.totals[name] for o in options if o.changes <= limit and meets_bounds(o, reduced)]
+        if values:
+            result[name] = max(values) if name == 'proteins' else min(values)
+    return result
+
+
 def compare(catalog, ids, amounts, locks, limit, sugar_cap=None, protein_floor=None, salt_cap=None):
-    """Enumerate unchanged plus up to three neighbors per slot; None means infeasible."""
-    choices = [[gid] if locked or limit == 0 else [gid, *catalog.alternatives(gid)]
-               for gid, locked in zip(ids, locks)]
-    best = None
-    best_key = None
-    for selection in itertools.product(*choices):
-        changes = sum(a != b for a, b in zip(ids, selection))
-        if changes > limit:
-            continue
-        rows = [catalog.rows[i] for i in selection]
-        totals = nutrient_totals(rows, amounts)
-        if sugar_cap is not None and totals['sugars'] > sugar_cap + 1e-9:
-            continue
-        if protein_floor is not None and totals['proteins'] + 1e-9 < protein_floor:
-            continue
-        if salt_cap is not None and totals['salt'] > salt_cap + 1e-9:
-            continue
-        key = (sum(r['environmental_score'] for r in rows), -changes)
-        if best_key is None or key > best_key:
-            best, best_key = selection, key
-    return best
+    options = enumerate_options(catalog, ids, amounts, locks)
+    best = best_option(options, limit, (sugar_cap, protein_floor, salt_cap))
+    return best.ids if best else None
+
+
+def shop_settings(basket, catalog):
+    """Translate a validated basket to breakfast controls, with exact barcode matching."""
+    if basket.preferences.dietary:
+        raise ValueError('This optimizer cannot enforce the selected dietary preferences.')
+    by_code = {row['code']: (gid, row['family']) for gid, row in catalog.rows.items()}
+    slots = {}
+    for item in basket.items:
+        code = item.product.code
+        if code not in by_code:
+            raise ValueError(f'{item.product.name or code} ({code}) is outside the breakfast comparison catalog.')
+        gid, family = by_code[code]
+        if family in slots:
+            raise ValueError(f'Choose just one product for {FAMILIES[family]}.')
+        if not 0 < item.canonical_quantity <= 2000:
+            raise ValueError(f'{code}: enter a portion up to 2,000 {item.canonical_unit}.')
+        slots[family] = (gid, item.canonical_quantity, item.locked)
+    missing = [title for family, title in FAMILIES.items() if family not in slots]
+    if missing:
+        raise ValueError('Add the missing breakfast items: ' + ', '.join(missing))
+    settings = {'limit': min(3, basket.max_substitutions),
+                'bound_sugars': basket.constraints.max_total_sugars_g,
+                'bound_proteins': basket.constraints.min_total_proteins_g,
+                'bound_salt': basket.constraints.max_total_salt_g,
+                'keep_original_protein': False, 'rejected_swaps': set()}
+    for family, (gid, amount, locked) in slots.items():
+        settings.update({f'pick_{family}': gid, family: amount, f'lock_{family}': locked})
+    return settings
 
 
 def nutrient_totals(rows, amounts):

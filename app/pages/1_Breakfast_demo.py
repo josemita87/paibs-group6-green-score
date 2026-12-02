@@ -12,7 +12,10 @@ import streamlit as st  # noqa: E402
 
 import ui  # noqa: E402
 from basket.images import load_images  # noqa: E402
-from basket.showcase import DemoCatalog, FAMILIES, UNITS, compare, nutrient_totals  # noqa: E402
+from basket.showcase import (  # noqa: E402
+    BOUND_NAMES, FAMILIES, UNITS, DemoCatalog, best_option, enumerate_options,
+    nutrient_totals, reachable_bounds,
+)
 from basket.storefront import grade_label, search_index  # noqa: E402
 
 DEFAULTS = (2459, 365, 8649)
@@ -40,6 +43,10 @@ def family_index(family: str) -> list:
 
 rows = display_rows()
 ui.header('breakfast')
+if 'breakfast_import' in st.session_state:
+    st.session_state.update(st.session_state.pop('breakfast_import'))
+    st.success('Loaded your shop basket with its portions, locks and limits.')
+rejected = st.session_state.setdefault('rejected_swaps', set())
 
 ui.html('<div class="hero"><span class="eyebrow">Breakfast optimizer</span>'
         '<h1>Compare a breakfast basket</h1>'
@@ -68,9 +75,15 @@ for number, (column, (family, title), unit, default, portion) in enumerate(
                 + f'<div class="pbrand">{escape(row["brands"] or "Brand not recorded")}</div>'
                 f'<div class="pname">{escape(row["name"])}</div>')
         left, right = st.columns((1, 1), vertical_alignment='bottom')
-        amounts.append(left.number_input(f'Portion ({unit})', 1, 2000, portion, key=family))
+        st.session_state.setdefault(family, float(portion))
+        amounts.append(left.number_input(f'Portion ({unit})', min_value=0.0, max_value=2000.0,
+                                         step=1.0, key=family))
         locks.append(right.toggle('Keep this product', key='lock_' + family))
         ids.append(gid)
+
+if any(q <= 0 for q in amounts):
+    st.warning('Enter a positive portion for each product.')
+    st.stop()
 
 # ---------------------------------------------------------------- 2. limits
 ui.section('2. Your limits', 'Swaps only enter when the score strictly improves')
@@ -83,20 +96,31 @@ with st.container(key='controls', border=True):
     with limits:
         with st.expander('Whole-basket nutrient limits', icon='⚖️'):
             bounds = []
-            for col, title in zip(st.columns(3), ('Maximum sugars', 'Minimum protein', 'Maximum salt')):
-                bounds.append(col.number_input(title + ' (g)', min_value=0., value=None, step=0.1))
-            keep_protein = st.checkbox('Keep at least the original basket protein', value=False,
+            for col, name, title in zip(st.columns(3), BOUND_NAMES, ('Maximum sugars', 'Minimum protein', 'Maximum salt')):
+                bounds.append(col.number_input(title + ' (g)', min_value=0., value=None, step=0.1, key='bound_' + name))
+            keep_protein = st.checkbox('Keep at least the original basket protein', value=False, key='keep_original_protein',
                                        help='Uses the current basket total as the protein minimum '
                                             'when none is entered.')
 if keep_protein and bounds[1] is None:
     bounds[1] = nutrient_totals([catalog.rows[i] for i in ids], amounts)['proteins']
 
 # ---------------------------------------------------------------- 3. result
-result = compare(catalog, ids, amounts, locks, limit, *bounds)
+if rejected:
+    st.button('Restore declined swaps', on_click=rejected.clear)
+options = enumerate_options(catalog, ids, amounts, locks, rejected)
+budgets = [best_option(options, k, bounds) for k in range(4)]
+result = budgets[limit].ids if budgets[limit] else None
 ui.section('3. Suggested basket', 'Equal weight per product; points are not emissions')
 if result is None:
     ui.html('<div class="notice"><b>No feasible basket among the shortlisted swaps.</b> '
             'Check the nutrient limits, locks or change budget.</div>')
+    fixes = reachable_bounds(options, limit, bounds)
+    for name, value in fixes.items():
+        label = 'minimum protein' if name == 'proteins' else f'maximum {name}'
+        st.button(f'Use reachable {label}: {value:.3f} g', key='relax_' + name,
+                  on_click=st.session_state.update, args=({'bound_' + name: value},))
+    if not fixes:
+        st.caption('Changing one nutrient bound alone cannot make this shortlist feasible.')
 else:
     before = [rows[i] for i in ids]
     after = [rows[i] for i in result]
@@ -134,6 +158,12 @@ else:
                      f'{side(b, "Selected", "same" if same else "after")}</div></div>')
     ui.html(''.join(cards))
 
+    for original, candidate in zip(ids, result):
+        if original != candidate:
+            st.button(f"Decline {rows[candidate]['name']} for {rows[original]['name']}",
+                      key=f'decline_{original}_{candidate}', on_click=rejected.add,
+                      args=((original, candidate),))
+
     with st.expander('Product evidence and source flags', icon='🔎'):
         for a, b in zip(before, after):
             for r in ([a] if a == b else [a, b]):
@@ -142,6 +172,16 @@ else:
                 st.write(r['ingredients_text'])
                 if r['environmental_missing_key_data']:
                     st.warning('Open Food Facts flags missing key environmental data for this score.')
+
+with st.expander('Compare swap budgets'):
+    comparison = []
+    for k, option in enumerate(budgets):
+        row = {'Allowed swaps': k, 'Outcome': 'Feasible' if option else 'Infeasible'}
+        if option:
+            row.update({'Actual swaps': option.changes, 'Mean score': round(option.score / len(ids), 2)})
+            row.update({name + ' (g)': round(value, 3) for name, value in option.totals.items()})
+        comparison.append(row)
+    st.dataframe(comparison, hide_index=True)
 
 ui.html('<div class="foot">Local prototype. Open Food Facts (ODbL; photos CC BY-SA). Three nearest frozen MiniLM '
         'neighbors per product, same family, unit and Agribalyse version. Only higher-score swaps enter the search. '
