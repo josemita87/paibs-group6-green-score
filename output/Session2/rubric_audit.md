@@ -1,6 +1,6 @@
 # Hackathon 1 self-audit against the stated course criteria
 
-Date: 2 December 2026, revised after pull requests 2 and 3 were merged.
+Date: 2 December 2026, revised after pull requests 2, 3 and 4 were merged.
 Author: Josep Cubedo, with assistance.
 
 This checks the current repository against the criteria the course actually
@@ -23,12 +23,12 @@ Session 2 slide 4 gives the level ladder used in class.
 
 | Requirement, as stated | Evidence | Verdict |
 |---|---|---|
-| "Real use of AI, not a prompt with a UI" | Frozen `paraphrase-multilingual-MiniLM-L12-v2` encoder ranks candidates by cosine over our own indexed catalog; `basket/embeddings.py`, `data/frozen_embeddings.npy` | Met through the retrieval route, not the training route |
+| "Real use of AI, not a prompt with a UI" | Frozen `paraphrase-multilingual-MiniLM-L12-v2` encoder ranks candidates by cosine over our own indexed catalog; `basket/embeddings.py`, `data/frozen_embeddings.npy`. Section 4 of the demo draws the ranking: each family placed around the product in the slot at its cosine distance | Met through the retrieval route, not the training route |
 | "A model you trained or fine-tuned on the challenge data" | No weights were updated. `data/baseline_report.json` records `trained_on_labels: false` and `weights_updated: false` | **Not met.** Step 7 is not started |
 | "Retrieval over your own indexed corpus (embeddings, vector search), with evaluation" | Retrieval exists. Evaluation is three baselines plus a random control over 336 pairs | Partly met: the evaluation has no human labels |
 | "Several components integrated into one system" | Ingestion, catalog build, partitions, encoder, shortlist search, Streamlit interface | Met |
-| "Version-controlled repository" | 54 commits, three merged pull requests, CI in `.github/workflows/checks.yml` | Met |
-| "Commits from all members across weeks" | Non-merge commits on `main`: Joan 24, Adria 10, Josep 8, Natan 5, Teo 1. Josep merged pull requests 1 and 2, Natan merged 3. Three further commits are authored by Codex or by assisted preparation | Met for four members. **Teo has one commit** |
+| "Version-controlled repository" | 57 commits, four merged pull requests, 194 tests, CI in `.github/workflows/checks.yml` | Met |
+| "Commits from all members across weeks" | Non-merge commits on `main`: Joan 24, Adria 10, Josep 9, Natan 6, Teo 1. Josep merged pull requests 1 and 2, Natan merged 3 and 4. Three further commits are authored by Codex or by assisted preparation | Met for four members. **Teo has one commit** |
 | "If we removed the AI and a rule with three conditions gives the same result, it is not a PAIBS project" | Category rules reach 0.2000 recall at ten; the frozen encoder reaches 0.2967; the random control reaches 0.0600 | Met against rules. See the exposure below |
 
 ### The exposure to name before a grader does
@@ -99,8 +99,8 @@ only as "discussing with Team 10", and the submission date.
 2. Have two people score the 54 pairs and adjudicate. The tooling and a model dry
    run are in place; only the independent judgement is missing, and it is what the
    riskiest question asks for.
-3. Get more than one commit from Teo. Natan now has five commits and merged pull
-   request 3, so the criterion is met for four of the five members. It is stated
+3. Get more than one commit from Teo. Natan now has six commits and merged pull
+   requests 3 and 4, so the criterion is met for four of the five members. It is stated
    twice, in Session 1 slide 9 and Session 3 slide 24, and slide 24 asks for
    reviews as well as commits.
 4. Decide whether to attempt step 7 before 18 December, and record the decision

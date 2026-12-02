@@ -228,6 +228,38 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Showing the retrieval and the basket result on screen (step 12)
+
+The expo demo stated its result as five numbers and a list of swaps. Two additions
+show the same values as a picture, so that a visitor reads the result in a glance
+and can see that a model, not a rule, chose the candidates.
+
+- Added `basket/neighbourhood.py`. `disc` places every product of one family
+  around the product in a slot: the radius is the cosine distance to it, divided
+  by the largest distance in that family, and the angle comes from a sign-fixed
+  two-component principal projection. The radius is the quantity the ranking uses;
+  the angle only separates the dots and the caption says so. `better_than` and
+  `score_band` rank a basket against the displayed catalog.
+- Added `ui.neighbourhood_svg` and `ui.neighbourhood_card`. Section 4 of the
+  breakfast page draws one map per slot and numbers the shortlisted products, with
+  each cosine and point gain listed below the map. The shortlist is read back out
+  of the options `enumerate_options` produced, so the map marks what the search
+  considered: a locked slot, a zero change budget and a declined swap each change
+  the map and say why.
+- Added `ui.impact_banner`. Section 3 opens with the points gained, the histogram
+  of every displayed product and the basket before and after, so the gain is read
+  against the whole catalog rather than alone. The banner states "No swap was
+  allowed" when every slot is locked or the budget is zero, rather than reporting
+  a search that never ran.
+- Streamlit removes an inline `<svg>` from `st.html`, so each map is a standalone
+  SVG document served as a `data:` image with its own style block.
+- Validation: the local suite passes 194 tests, 23 of them new in
+  `tests/test_neighbourhood.py`, covering the layout, the score statistics, the
+  markup and the banner. Drove the running app and confirmed the swap budget,
+  locks, the protein floor, an infeasible limit, the type-ahead and the decline
+  button each change the maps and the banner as expected. Remote CI not yet
+  observed.
+
 ### 2026-12-02 — Shop basket handoff and swap decisions (steps 10–11)
 
 The breakfast demo compares zero to three swaps, lets visitors decline and restore

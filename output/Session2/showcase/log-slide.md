@@ -53,6 +53,16 @@ reviewers score them, we show the tool and claim no acceptance rate. If fine-tun
 later fails to beat both baselines on those 30 requests, we keep the simpler
 baseline.
 
+## What a visitor sees
+
+Section 3 opens with the points gained and a histogram of every eligible product,
+with the basket marked before and after, so the gain is read against the catalog.
+Section 4 draws one map per slot: every product of that family placed around the
+one in the slot, at its cosine distance from it, with the shortlisted products
+numbered. Visitors can decline a swap, and the map then drops it. The map is what
+makes the retrieval visible; the distance is the ranking quantity and the
+direction only spreads the dots apart.
+
 ## Milestones
 
 | Date | Done when |
@@ -65,6 +75,6 @@ baseline.
 
 `python scripts/smoke_showcase.py` looks up the demo rice drink, compares a 200 ml
 portion, confirms the score rises and confirms that a lock keeps the original. The
-full suite runs 148 tests. Both passed on the merged code on 2 December. An
+full suite runs 194 tests. Both passed on the merged code on 2 December. An
 outside-team launch from a clean checkout has not been observed; ask a visitor to
 do it today and record the first blocker.

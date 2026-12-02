@@ -12,6 +12,7 @@ import streamlit as st  # noqa: E402
 
 import ui  # noqa: E402
 from basket.images import load_images  # noqa: E402
+from basket.neighbourhood import better_than, disc, score_band  # noqa: E402
 from basket.showcase import (  # noqa: E402
     BOUND_NAMES, FAMILIES, UNITS, DemoCatalog, best_option, enumerate_options,
     nutrient_totals, reachable_bounds,
@@ -33,6 +34,18 @@ def display_rows() -> dict:
     return {gid: {**row, 'grade': grade_label(row['environmental_grade']), 'image': images.get(row['code']),
                   'brands': row['brands'], 'name': row['name']}
             for gid, row in catalog.rows.items()}
+
+
+@st.cache_data(show_spinner=False)
+def neighbourhood(_catalog, group_id: int) -> list:
+    """The family of one product, placed around it; cached per product."""
+    return disc(_catalog, group_id)
+
+
+@st.cache_data(show_spinner=False)
+def whole_band(_catalog) -> tuple:
+    """The score histogram of every displayed product, for the impact banner."""
+    return score_band(_catalog, None, 28)
 
 
 @st.cache_data(show_spinner=False)
@@ -129,6 +142,12 @@ else:
     mean_after = sum(r['environmental_score'] for r in after) / 3
     t0, t1 = nutrient_totals(before, amounts), nutrient_totals(after, amounts)
 
+    ui.html(ui.impact_banner(mean_after - mean_before, changed, whole_band(catalog),
+                             mean_before, mean_after,
+                             better_than(catalog, None, mean_before),
+                             better_than(catalog, None, mean_after),
+                             considered=limit > 0 and not all(locks)))
+
     kpis = st.columns(5)
     kpis[0].metric('Products changed', f'{changed} of 3')
     kpis[1].metric('Mean product score', f'{mean_after:.1f}', f'{mean_after - mean_before:+.1f} pts',
@@ -163,6 +182,23 @@ else:
             st.button(f"Decline {rows[candidate]['name']} for {rows[original]['name']}",
                       key=f'decline_{original}_{candidate}', on_click=rejected.add,
                       args=((original, candidate),))
+
+    ui.section('4. Why these products were shortlisted',
+               'Each map holds one whole family; the centre is the product in that slot')
+    maps = []
+    for slot, (gid, row, locked) in enumerate(zip(ids, before, locks)):
+        # read the shortlist back out of the options the search enumerated, so that
+        # the map marks what the search considered and nothing else
+        searched = sorted({option.ids[slot] for option in options} - {gid})
+        shortlist = [] if limit == 0 else searched
+        reason = ('Kept: this slot is locked, so no swap was considered' if locked
+                  else 'No swap considered: the change budget is zero' if limit == 0
+                  else 'Every suggestion here was declined' if not searched
+                  and catalog.alternatives(gid) else None)
+        maps.append(ui.neighbourhood_card(FAMILIES[row['family']], neighbourhood(catalog, gid),
+                                          rows, gid, shortlist, reason))
+    ui.html('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'
+            + ''.join(maps) + '</div>')
 
     with st.expander('Product evidence and source flags', icon='🔎'):
         for a, b in zip(before, after):

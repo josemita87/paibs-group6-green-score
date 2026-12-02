@@ -6,10 +6,12 @@ replaces any product without a recorded photo or whose photo fails to load.
 """
 import hashlib
 import json
+import math
 import sys
 from html import escape
 from pathlib import Path
 from typing import Iterable, Optional
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -173,6 +175,51 @@ div[class*="st-key-card_"]:hover { transform: translateY(-2px); box-shadow: 0 2p
 [data-testid="stMetricValue"] { font-weight:800; color: var(--ink); }
 .stButton button[kind="primary"] { font-weight:700; border-radius:10px; }
 .stButton button[kind="secondary"] { border-radius:10px; }
+
+/* ---------- impact banner, neighbourhood map, score band ---------- */
+.impact { position:relative; overflow:hidden; border-radius:20px; padding:22px 26px; color:#fff; margin-bottom:14px;
+  background: radial-gradient(900px 260px at 90% -60%, rgba(244,164,11,.40), transparent 62%),
+              linear-gradient(118deg, var(--g900) 0%, var(--g700) 58%, var(--g600) 100%); box-shadow: var(--shadow); }
+.impact .lede { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--amber); }
+.impact .grid { display:grid; grid-template-columns: minmax(230px,auto) 1fr; gap:30px; align-items:center; margin-top:6px; }
+@media (max-width: 900px) { .impact .grid { grid-template-columns:1fr; gap:16px; } }
+.impact .big { font-size:62px; font-weight:800; line-height:.96; letter-spacing:-.03em;
+  animation: rise .7s cubic-bezier(.2,.8,.25,1) both; }
+.impact .big small { font-size:22px; font-weight:700; margin-left:6px; color:#bfe6cf; letter-spacing:0; }
+.impact .sub { color:#cfe9da; font-size:14px; margin-top:8px; max-width:300px; }
+.impact .flat { font-size:30px; font-weight:800; letter-spacing:-.02em; animation: rise .7s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes rise { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+
+.band { --fill: 0%; }
+.band .cap { display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; letter-spacing:.05em;
+  text-transform:uppercase; color:#a8d2ba; margin-bottom:9px; }
+.band .hist { display:flex; align-items:flex-end; gap:2px; height:52px; }
+.band .hist i { flex:1; background: rgba(255,255,255,.17); border-radius:2px 2px 0 0; min-height:2px;
+  transform-origin: bottom; animation: grow .55s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.band .track { position:relative; height:8px; border-radius:999px; background: rgba(255,255,255,.18); margin-top:26px; }
+.band .track .run { position:absolute; top:0; bottom:0; border-radius:999px;
+  background: linear-gradient(90deg, rgba(244,164,11,.75), var(--amber)); animation: widen .85s .15s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes widen { from { width:0 !important; } }
+.band .pin { position:absolute; top:50%; width:15px; height:15px; margin:-7.5px 0 0 -7.5px; border-radius:50%;
+  border:3px solid var(--g900); box-shadow:0 1px 5px rgba(0,0,0,.4); }
+.band .pin.a { background:#9fc4ad; } .band .pin.b { background:var(--amber); }
+.band .pin b { position:absolute; left:50%; transform:translateX(-50%); top:19px; font-size:11px; font-weight:800;
+  white-space:nowrap; color:#fff; }
+.band .pin.a b { top:-24px; color:#bcd9c8; }
+
+.nbh { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 12px 10px;
+  box-shadow: var(--shadow); height:100%; }
+.nbh h4 { font-size:14px; font-weight:800; margin:0 0 2px; padding:0; }
+.nbh .cap { font-size:12px; color:var(--muted); line-height:1.35; margin-bottom:6px; }
+.nbh img { display:block; width:100%; height:auto; }
+.nbh .picks { list-style:none; margin:6px 0 0; padding:0; }
+.nbh .picks li { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:baseline; padding:5px 0;
+  border-top:1px solid var(--line); }
+.nbh .picks b { grid-row:span 2; width:18px; height:18px; border-radius:50%; color:#fff; font-size:11px;
+  font-weight:800; display:grid; place-items:center; }
+.nbh .picks span { font-size:12.5px; font-weight:650; line-height:1.25; }
+.nbh .picks em { grid-column:2; font-style:normal; font-size:11.5px; color:var(--muted); font-weight:600; }
 [data-testid="stExpander"] details { background: var(--card); border-radius:14px; border-color: var(--line); }
 </style>
 """
@@ -617,3 +664,184 @@ def typeahead(key: str, rows: Iterable[list], *, index_key: str, placeholder: st
 
 def family_label(family: Optional[str]) -> str:
     return FAMILY_LABELS.get(family, 'Other')
+
+
+MAP_STYLE = """<style>
+text { font-family: Helvetica, Arial, sans-serif; }
+.ring { fill:none; stroke:#e3e9e4; stroke-width:1; stroke-dasharray:3 4; }
+.dot { opacity:.34; animation: fade .6s ease-out both; }
+.pick circle { stroke:#fff; stroke-width:2.5; }
+.pick text { font-size:11px; font-weight:700; fill:#fff; }
+.pick { animation: pop .4s cubic-bezier(.2,1.5,.4,1) both; }
+.spoke { stroke:#0f6b3f; stroke-width:1.6; stroke-dasharray:200; stroke-dashoffset:200; opacity:.55;
+  animation: draw .7s ease-out both; }
+.core { stroke:#0b3d2a; stroke-width:2.5; fill:#fff; }
+.halo { fill:#0f6b3f; opacity:.16; transform-box: fill-box; transform-origin: center;
+  animation: pulse 2.6s ease-in-out infinite; }
+.axis { font-size:9.5px; font-weight:700; fill:#9bada2; letter-spacing:.04em; }
+@keyframes draw { to { stroke-dashoffset:0; } }
+@keyframes fade { from { opacity:0; } }
+@keyframes pop { from { opacity:0; transform: scale(.2); transform-box: fill-box; transform-origin: center; } }
+@keyframes pulse { 0%,100% { transform:scale(1); opacity:.16; } 50% { transform:scale(1.6); opacity:.04; } }
+</style>"""
+
+GRADE_HEX = {'A+': '#00703c', 'A': '#1e8f4e', 'B': '#60ac0e', 'C': '#e3b505',
+             'D': '#ee8100', 'E': '#e63e11', 'F': '#a3220e'}
+GREY = '#b7c3bb'
+
+
+def neighbourhood_svg(points: list, rows: dict, centre_id: int, highlight: Iterable[int] = (),
+                      size: int = 290) -> str:
+    """A standalone SVG document of one family placed around the product in a slot.
+
+    ``points`` comes from ``basket.neighbourhood.disc``. Every product is a dot
+    whose distance from the centre is its cosine distance to ``centre_id``,
+    rescaled so that the furthest product of the family sits on the outer ring.
+    Each identifier in ``highlight`` is drawn as a numbered disc joined to the
+    centre by a line that draws itself in; ``neighbourhood_card`` prints the
+    matching names below. The dot colour is the published environmental grade.
+
+    The document carries its own style block and no external font, because
+    ``neighbourhood_card`` serves it as an image.
+    """
+    chosen = list(highlight)
+    located = {point['group_id']: point for point in points}
+    middle, span = size / 2, size / 2 - 16
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+             f'viewBox="0 0 {size} {size}">', MAP_STYLE]
+    for fraction in (1.0, 0.66, 0.33):
+        parts.append(f'<circle class="ring" cx="{middle}" cy="{middle}" r="{span * fraction:.1f}"/>')
+
+    def place(point):
+        return middle + point['x'] * span, middle + point['y'] * span
+
+    def spread(group_ids, apart=23.0, step=0.13, tries=40):
+        """Screen positions for the shortlist, rotated apart where they collide.
+
+        Two products the encoder scores almost alike land on almost the same
+        spot, and their numbers then cover each other. Only the angle moves, and
+        the angle carries no claim; the distance from the centre stays exact.
+        """
+        placed = {}
+        for group_id in group_ids:
+            point = located.get(group_id)
+            if point is None:
+                continue
+            radius = math.hypot(point['x'], point['y']) * span
+            angle = math.atan2(point['y'], point['x'])
+            for turn in range(tries):
+                shift = step * ((turn + 1) // 2) * (1 if turn % 2 else -1)
+                x = middle + radius * math.cos(angle + shift)
+                y = middle + radius * math.sin(angle + shift)
+                if all(math.hypot(x - a, y - b) >= apart for a, b in placed.values()):
+                    break
+            placed[group_id] = (x, y)
+        return placed
+
+    for point in points:
+        if point['group_id'] in chosen or point['group_id'] == centre_id:
+            continue
+        x, y = place(point)
+        colour = GRADE_HEX.get(rows[point['group_id']].get('grade'), GREY)
+        parts.append(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{colour}"/>')
+
+    marks = spread(chosen)
+    for order, group_id in enumerate(chosen, 1):
+        if group_id not in marks:
+            continue
+        x, y = marks[group_id]
+        parts.append(f'<line class="spoke" x1="{middle}" y1="{middle}" x2="{x:.1f}" y2="{y:.1f}" '
+                     f'style="animation-delay:{120 + order * 130}ms"/>')
+
+    for order, group_id in enumerate(chosen, 1):
+        if group_id not in marks:
+            continue
+        x, y = marks[group_id]
+        colour = GRADE_HEX.get(rows[group_id].get('grade'), GREY)
+        wait = f'style="animation-delay:{520 + order * 130}ms"'
+        parts.append(f'<g class="pick" {wait}><circle cx="{x:.1f}" cy="{y:.1f}" r="9.5" fill="{colour}"/>'
+                     f'<text x="{x:.1f}" y="{y + 3.8:.1f}" text-anchor="middle">{order}</text></g>')
+
+    parts.append(f'<circle class="halo" cx="{middle}" cy="{middle}" r="12"/>'
+                 f'<circle class="core" cx="{middle}" cy="{middle}" r="7.5"/>'
+                 f'<text class="axis" x="{middle}" y="{middle + span + 12:.1f}" text-anchor="middle">'
+                 f'least similar in this family</text></svg>')
+    return ''.join(parts)
+
+
+def neighbourhood_card(title: str, points: list, rows: dict, centre_id: int,
+                       highlight: Iterable[int] = (), reason: Optional[str] = None) -> str:
+    """A titled card holding one neighbourhood map and the shortlist it marks.
+
+    Each shortlisted product is listed under the map with the cosine the ranking
+    used and its environmental score, so the picture and the number agree.
+    ``reason`` replaces the caption when nothing is shortlisted, for a slot the
+    search was not allowed to change.
+    """
+    chosen = list(highlight)
+    located = {point['group_id']: point for point in points}
+    note = (f'{len(chosen)} shortlisted of {len(points) - 1} other products in this family'
+            if chosen else reason
+            or f'No higher-scoring neighbour among {len(points) - 1} products')
+    source = 'data:image/svg+xml;utf8,' + quote(neighbourhood_svg(points, rows, centre_id, chosen))
+
+    lines = []
+    for order, group_id in enumerate(chosen, 1):
+        row, point = rows[group_id], located.get(group_id)
+        colour = GRADE_HEX.get(row.get('grade'), GREY)
+        gain = row['environmental_score'] - rows[centre_id]['environmental_score']
+        lines.append(f'<li><b style="background:{colour}">{order}</b>'
+                     f'<span>{escape(row["name"])}</span>'
+                     f'<em>cosine {point["cosine"]:.2f} · +{gain:g} pts</em></li>')
+    listing = f'<ol class="picks">{"".join(lines)}</ol>' if lines else ''
+
+    return (f'<div class="nbh"><h4>{escape(title)}</h4>'
+            f'<div class="cap">{escape(note)}. Distance from the centre is the encoder cosine; '
+            f'the direction only spreads the dots apart.</div>'
+            f'<img src="{source}" alt="Nearest products of this family by encoder similarity">'
+            f'{listing}</div>')
+
+
+def impact_banner(points_gained: float, changed: int, band: tuple, before: float, after: float,
+                  before_rank: float, after_rank: float, considered: bool = True) -> str:
+    """The headline result: points gained, and where the basket sits in its range.
+
+    ``band`` is ``(low, high, counts)`` from ``basket.neighbourhood.score_band``.
+    ``before`` and ``after`` are mean product scores; the ranks are shares in
+    [0, 1]. A basket that gains nothing says so rather than showing ``+0.0``.
+    Set ``considered`` to False when no slot could change, so that the banner
+    does not report a search that never ran.
+    """
+    low, high, counts = band
+    spread = (high - low) or 1.0
+    tallest = max(counts) or 1
+    bars = ''.join(f'<i style="height:{max(count / tallest * 100, 3):.0f}%;'
+                   f'animation-delay:{index * 14}ms"></i>' for index, count in enumerate(counts))
+    start = min(max((before - low) / spread, 0), 1) * 100
+    end = min(max((after - low) / spread, 0), 1) * 100
+    left, width = min(start, end), abs(end - start)
+
+    if not considered:
+        headline = ('<div class="flat">No swap was allowed</div>'
+                    '<div class="sub">Every slot is locked or the change budget is zero. '
+                    f'This basket scores above {after_rank * 100:.0f}% of the products in these '
+                    'three families.</div>')
+    elif points_gained > 0:
+        headline = (f'<div class="big">+{points_gained:.1f}<small>points</small></div>'
+                    f'<div class="sub">Mean product score, after {changed} '
+                    f'{"swap" if changed == 1 else "swaps"}. This basket now scores above '
+                    f'{after_rank * 100:.0f}% of the products in these three families, up from '
+                    f'{before_rank * 100:.0f}%.</div>')
+    else:
+        headline = ('<div class="flat">Already the best basket we can reach</div>'
+                    f'<div class="sub">No shortlisted swap raises the score inside your limits. '
+                    f'It scores above {after_rank * 100:.0f}% of the products in these three families.</div>')
+
+    return (f'<div class="impact"><span class="lede">Basket impact</span><div class="grid"><div>{headline}</div>'
+            f'<div class="band"><div class="cap"><span>{low:.0f} points</span>'
+            f'<span>every eligible product</span><span>{high:.0f} points</span></div>'
+            f'<div class="hist">{bars}</div><div class="track">'
+            f'<div class="run" style="left:{left:.1f}%;width:{width:.1f}%"></div>'
+            f'<div class="pin a" style="left:{start:.1f}%"><b>before {before:.0f}</b></div>'
+            f'<div class="pin b" style="left:{end:.1f}%"><b>now {after:.0f}</b></div>'
+            f'</div></div></div></div>')
