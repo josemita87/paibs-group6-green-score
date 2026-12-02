@@ -84,6 +84,7 @@ h1, h2, h3 { letter-spacing: -.02em; color: var(--ink); }
 .st-key-hero_box [data-testid="stPageLink"] p { color:#3b2600; font-weight:800; }
 .hero .art { position:absolute; right:28px; top:50%; transform:translateY(-50%); font-size:84px; opacity:.95;
   filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+@media (max-width: 900px) { .hero .art { display:none; } .hero { padding:24px; } }
 .steps { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
 .steps span { background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); color:#fff; border-radius:999px;
   padding:5px 12px; font-size:13px; font-weight:600; }
