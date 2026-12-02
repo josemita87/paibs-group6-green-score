@@ -1,0 +1,90 @@
+# Hackathon 1 self-audit against the stated course criteria
+
+Date: 2 December 2026. Author: Josep Cubedo, with assistance.
+
+This checks the current repository against the criteria the course actually
+states, in the syllabus and in the Session 1, 2 and 3 slides. Quoted text is
+copied from those documents. Nothing here is an official mark.
+
+## Where the criteria come from
+
+The syllabus sets the weights: group project work 50%, peer review 25%, final
+exam 25%. Inside the group half, the "Hackathon 1 deliverable (15%)" is "a working
+technical prototype and supporting documentation".
+
+Session 1 slide 8 names four deliverables: working demo, repository, decisions and
+log. Session 3 slide 24 repeats them for 2 December and adds "Prepare one slide to
+be use as a guide" for the logs.
+
+Session 2 slide 4 gives the level ladder used in class.
+
+## Technical minimums (Session 1, slides 9 and 12)
+
+| Requirement, as stated | Evidence | Verdict |
+|---|---|---|
+| "Real use of AI, not a prompt with a UI" | Frozen `paraphrase-multilingual-MiniLM-L12-v2` encoder ranks candidates by cosine over our own indexed catalog; `basket/embeddings.py`, `data/frozen_embeddings.npy` | Met through the retrieval route, not the training route |
+| "A model you trained or fine-tuned on the challenge data" | No weights were updated. `data/baseline_report.json` records `trained_on_labels: false` and `weights_updated: false` | **Not met.** Step 7 is not started |
+| "Retrieval over your own indexed corpus (embeddings, vector search), with evaluation" | Retrieval exists. Evaluation is three baselines plus a random control over 336 pairs | Partly met: the evaluation has no human labels |
+| "Several components integrated into one system" | Ingestion, catalog build, partitions, encoder, shortlist search, Streamlit interface | Met |
+| "Version-controlled repository" | 45 commits, two merged pull requests, CI in `.github/workflows/checks.yml` | Met |
+| "Commits from all members across weeks" | Non-merge commits on `main`: Joan 24, Adria 10, Josep 5, Teo 1, Natan 0. Josep also authored the two merge commits. Three further commits are authored by Codex or by assisted preparation | **Not met** |
+| "If we removed the AI and a rule with three conditions gives the same result, it is not a PAIBS project" | Category rules reach 0.2000 recall at ten; the frozen encoder reaches 0.2967; the random control reaches 0.0600 | Met against rules. See the exposure below |
+
+### The exposure to name before a grader does
+
+Character TF-IDF reaches 0.3967 recall at ten and beats the frozen encoder's
+0.2967 on the same 300 pairs. The simplest text method currently ranks best.
+Session 2 slide 18 states: "If your model does not beat a three-condition rule,
+that is a result, not a failure." The same honesty applies here. Report the number,
+state that name-overlap sampling favours a character model, and say what would
+settle it: human labels and the fine-tuning of step 7.
+
+## Level ladder (Session 2, slide 4)
+
+| Level | "Done when" | State |
+|---|---|---|
+| 0 Idea | "One-line statement and system sketch exist" | Done |
+| 1 Data in hand | "A filtered subset is loaded and you analyse it: know its gaps" | Done. `data/catalog_audit.json` records coverage and missing data |
+| 2 Skeleton runs | "Input to output runs end to end, even with stubs" | Done. The breakfast page runs the full loop with no stub |
+| 3 One part real | "Your key AI component is measured against a baseline" | Partly. The encoder is measured against rules, TF-IDF and a random control, but only on rank statistics |
+| 4 Shown | "Someone outside the team used it, feedback is logged" | Not yet. `peer-feedback.csv` holds only its header |
+
+Session 2 slide 24 says: "Demo day (2 December): another team will use your tool.
+That is level 4." Level 4 is reachable today and only today.
+
+## Benchmark (Session 2, slides 18 and 21)
+
+The course asks for one metric, an evaluation set of 20 to 50 hand-checked cases
+fixed in advance, and a baseline, with the same set used for both.
+
+`output/Session2/showcase/benchmark/` meets the design: seed 20261028 freezes 30
+held-out requests, two policies produce 54 unique blinded pairs, and both use
+identical numeric filters. `predictions.csv` records every row with the status
+"awaiting independent labels".
+
+What is missing is the judging. No success rate exists for either method. This is
+the single largest gap, and it is the one the 15% deliverable is named after.
+
+## Deliverables for 18 December
+
+| Item | eCampus due | State |
+|---|---|---|
+| Hackathon 1: Video and materials | 18 Dec 23:59 | Not submitted |
+| Demo Video | 18 Dec 23:56 | Not submitted. `demo.mp4` exists in the repository |
+| Final Report | 18 Dec 23:58 | Not submitted. `report-draft.docx` fills the official template, version 0.9 |
+
+The report draft leaves four places blank on purpose: the firsthand expo
+observations, the team reflections, the peer discussion that Session 1 recorded
+only as "discussing with Team 10", and the submission date.
+
+## Priority order
+
+1. Record visitor feedback at today's expo into `peer-feedback.csv`. Without it the
+   team cannot claim level 4, and the slot does not come again.
+2. Score the 54 blinded pairs with two independent reviewers and adjudicate. This
+   turns the benchmark from a design into a result.
+3. Get a commit and a review from Natan, and more than one from Teo. The criterion
+   is stated twice, in Session 1 slide 9 and Session 3 slide 24.
+4. Decide whether to attempt step 7 before 18 December, and record the decision
+   either way.
+5. Fill the four blank places in the report and submit all three items.

@@ -228,6 +228,13 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Session 3 log slide and a self-audit against the stated criteria (step 13)
+
+- Added `output/Session2/showcase/log-slide.md`. Session 3 slide 24 asks for one slide guiding the spoken log: scope, real and faked, decisions, bottleneck, risks, milestones and the smoke test. Every number in it is copied from this repository.
+- Added `output/Session2/rubric_audit.md`: each stated requirement from the syllabus and the Session 1, 2 and 3 slides, the evidence in this repository, and the verdict. Three requirements are not met today: no model has been trained or fine-tuned on the challenge data, Natan has no commit, and no visitor has used the tool.
+- Recorded the exposure to state openly rather than hide: character TF-IDF reaches 0.3967 recall at ten against the frozen encoder's 0.2967 on the same 300 pairs, so the simplest text method currently ranks best. Numbers read from `data/baseline_report.json`.
+- Documentation only; no step advances. The unit suite was run before this change and passes 148 tests. No runtime test was needed for these two files.
+
 ### 2026-12-02 — Optional original-protein floor in the breakfast demo (steps 10–11)
 
 - Added a checkbox, off by default, under the whole-basket nutrient limits that uses the current basket protein as the minimum when no minimum is entered. Default expo behavior and the walkthrough are unchanged.
