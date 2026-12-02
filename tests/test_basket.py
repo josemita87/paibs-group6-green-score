@@ -232,6 +232,35 @@ class StreamlitFlowChecks(unittest.TestCase):
         self.assertEqual(app.session_state['selected'], KNOWN_MASS_CODE)
         self.assertTrue(any(b.key == 'add_to_basket' for b in app.button))
 
+    def test_shop_to_optimizer_and_constraint_recovery(self):
+        from basket.showcase import DemoCatalog
+        catalog = DemoCatalog()
+        app = self.start()
+        app.session_state['entries'] = [
+            ItemRequest(code=catalog.rows[i]['code'], quantity=q, unit=u, locked=locked)
+            for i, q, u, locked in [(2459, 40.5, 'g', False), (365, 0.2, 'l', True),
+                                     (8649, 125, 'g', False)]]
+        app.run()
+        app.number_input(key='max_substitutions').set_value(1)
+        app.checkbox(key='enable_min_total_proteins_g').check().run()
+        app.number_input(key='value_min_total_proteins_g').set_value(999.).run()
+        next(b for b in app.button if b.label == 'Optimize my basket').click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.number_input(key='breakfast_cereals').value, 40.5)
+        self.assertEqual(app.number_input(key='plant_based_milk_alternatives').value, 200.)
+        self.assertTrue(app.toggle(key='lock_plant_based_milk_alternatives').value)
+        self.assertEqual(app.segmented_control(key='limit').value, 1)
+        app.button(key='relax_proteins').click().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(m.label == 'Products changed' for m in app.metric))
+        app.number_input(key='bound_proteins').set_value(0.).run()
+        decline = next(b for b in app.button if b.key and b.key.startswith('decline_'))
+        declined_key = decline.key
+        decline.click().run()
+        self.assertFalse(any(b.key == declined_key for b in app.button))
+        next(b for b in app.button if b.label == 'Restore declined swaps').click().run()
+        self.assertTrue(any(b.key == declined_key for b in app.button))
+
     def test_valid_item_builds_structured_basket(self):
         app = self.start()
         app.text_input(key='barcode').input(KNOWN_UNITLESS_CODE).run()

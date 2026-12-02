@@ -21,7 +21,7 @@ Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
 evaluated against a human label. The expo now has a restricted three-slot retrieval, selection and comparison UI.
-The general optimizer and fine-tuned substitution model are pending.
+The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. The general optimizer and fine-tuned substitution model are pending.
 
 Earlier conversation called raw acquisition “step 1.” In the canonical pipeline
 it is **step 2**. Use the document's 1–13 numbering from now on; do not rename steps.
@@ -227,6 +227,15 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-02 — Shop basket handoff and swap decisions (steps 10–11)
+
+The breakfast demo compares zero to three swaps, lets visitors decline and restore
+specific replacements, and offers reachable nutrient thresholds when one change
+can recover a feasible basket. The shop handoff requires one exact catalog match
+per breakfast slot and explains unsupported inputs. Selection still uses the
+existing frozen shortlist. Local checks passed all 171 tests, including the
+shop-to-demo flow, plus the single-swap smoke check. Remote CI is pending.
 
 ### 2026-12-02 — Recording expo visits, and reconciling with the benchmark tools (steps 12 and 13)
 

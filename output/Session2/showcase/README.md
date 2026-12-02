@@ -31,3 +31,17 @@ All displayed products, index values, rankings and totals are calculated from co
 Record feedback after each actual visit. Run `python scripts/log_feedback.py` between visitors: it asks for the task, the observed action, the visitor's own words, whether they accepted the swap, the implication and the change to test, then appends one row to [peer-feedback.csv](peer-feedback.csv). It asks for no name and stores none. `python scripts/log_feedback.py --list` shows what is recorded. Commit the file after the session. Team peer review is a separate in-class activity. Add actual outcomes to the report after the expo.
 
 The [pilot](benchmark/README.md) freezes 30 requests. Its labels and success rates remain pending. The [report draft](report-draft.docx) compiles the work to date. Final Report and Demo Video open on 3 December. On 18 December eCampus displays 23:56 for the video and 23:58 for the report. One team member submits each item. The draft uses the official course template. Complete the firsthand observations, team reflections and actual submission date before uploading.
+
+### Trying your own breakfast basket
+
+In the shop, add one eligible cereal, one plant drink and one yogurt. Click
+**Optimize my basket** to carry their portions, product locks, swap budget and
+nutrient limits into the breakfast demo. The handoff requires an exact catalog
+barcode for each slot. A message explains unsupported products or dietary
+preferences.
+
+Open **Compare swap budgets** to see the best reachable mean score and nutrient
+totals for zero through three allowed swaps. Decline a suggested replacement to
+rerun the comparison without that pair, or restore declined swaps to reset the
+shortlist. If the basket is infeasible, the demo offers a single nutrient-limit
+change only when it can satisfy every other active limit at the selected budget.

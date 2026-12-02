@@ -18,6 +18,7 @@ import streamlit as st  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
 import ui  # noqa: E402
+from basket.showcase import DemoCatalog, shop_settings
 from basket import storefront  # noqa: E402
 from basket.catalog import Catalog  # noqa: E402
 from basket.models import (  # noqa: E402
@@ -338,6 +339,18 @@ def basket_panel(catalog: Catalog) -> None:
                                    width='stretch')
                 with st.expander('Basket JSON', expanded=False):
                     st.json(payload)
+        if entries and st.button('Optimize my basket', disabled=bool(st.session_state.item_errors)):
+            try:
+                basket = build_basket(catalog, entries, max_substitutions, preferences, constraints)
+                payload = shop_settings(basket, st.cache_resource(DemoCatalog)())
+            except BasketInputError as exc:
+                for message in exc.errors:
+                    st.error(message)
+            except ValueError as exc:
+                st.warning(str(exc))
+            else:
+                st.session_state.breakfast_import = payload
+                st.switch_page('pages/1_Breakfast_demo.py')
         st.page_link('pages/1_Breakfast_demo.py', label='Try the breakfast optimizer', icon='🥣')
 
 

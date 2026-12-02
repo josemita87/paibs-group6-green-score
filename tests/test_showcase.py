@@ -1,6 +1,6 @@
 import unittest
 
-from basket.showcase import DemoCatalog, compare, nutrient_totals
+from basket.showcase import DemoCatalog, best_option, compare, enumerate_options, nutrient_totals, reachable_bounds
 
 
 class ShowcaseChecks(unittest.TestCase):
@@ -41,3 +41,20 @@ class ShowcaseChecks(unittest.TestCase):
         totals = nutrient_totals(rows, self.q)
         for n, value in nutrient_totals(rows, [2*q for q in self.q]).items():
             self.assertAlmostEqual(value, 2 * totals[n])
+
+    def test_conflicting_limits_have_no_single_bound_fix(self):
+        options = enumerate_options(self.catalog, self.ids, self.q, [False] * 3)
+        self.assertEqual(reachable_bounds(options, 2, (0, 999, None)), {})
+
+    def test_swap_budgets_respect_locks_and_declines(self):
+        locks = [False, True, False]
+        declined = (self.ids[0], compare(self.catalog, self.ids, self.q, locks, 1)[0])
+        options = enumerate_options(self.catalog, self.ids, self.q, locks, {declined})
+        previous = float('-inf')
+        for budget in range(4):
+            best = best_option(options, budget, (None, None, None))
+            self.assertLessEqual(best.changes, budget)
+            self.assertEqual(best.ids[1], self.ids[1])
+            self.assertNotEqual(best.ids[0], declined[1])
+            self.assertGreaterEqual(best.score, previous)
+            previous = best.score
