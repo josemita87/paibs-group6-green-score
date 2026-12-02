@@ -32,9 +32,31 @@ def validate(rows, blind):
     return labels
 
 
+def score(predictions, labels):
+    results = {}
+    seen = set()
+    for row in predictions:
+        method = row['method']
+        key = (method, row['original'])
+        if key in seen:
+            raise ValueError(f'Duplicate prediction: {key}')
+        seen.add(key)
+        counts = results.setdefault(method, dict(requests=0, abstentions=0, successes=0))
+        counts['requests'] += 1
+        if not row['candidate']:
+            counts['abstentions'] += 1
+            continue
+        if (labels[row['review_id']] == 'acceptable'
+                and float(row['score_after']) > float(row['score_before'])
+                and float(row['protein_after']) >= float(row['protein_before'])):
+            counts['successes'] += 1
+    return results
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('review', type=Path)
     args = parser.parse_args()
     labels = validate(read(args.review), read(BENCH / 'blind_review.csv'))
-    print(json.dumps(dict(Counter(labels.values())), indent=2))
+    print(json.dumps({'labels': dict(Counter(labels.values())),
+                      'methods': score(read(BENCH / 'predictions.csv'), labels)}, indent=2))

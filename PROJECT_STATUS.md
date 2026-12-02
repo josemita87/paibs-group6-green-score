@@ -228,6 +228,10 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Score first suggestions with abstentions in the denominator (step 12)
+
+Verified both methods on 30 requests each and tested the numeric gates, duplicate requests and shared suggestions. Three regression tests passed. Scores from the committed sheet use AI judgments.
+
 ### 2026-12-02 — Validate completed benchmark review sheets (step 12)
 
 Checked all 54 frozen review IDs and source fields against the published draft. One regression test passed, including incomplete, duplicated and altered input cases. Human labels remain pending.
