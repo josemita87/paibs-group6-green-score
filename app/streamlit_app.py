@@ -179,7 +179,7 @@ def department_bar() -> str:
 
 def hero() -> None:
     with st.container(key='hero_box'):
-        ui.html('<div class="hero"><span class="eyebrow">Expo demo · breakfast</span>'
+        ui.html('<div class="hero"><span class="eyebrow">Expo demo: breakfast</span>'
                 '<h1>Make your breakfast basket greener</h1>'
                 '<p>Pick a cereal, a plant drink and a yogurt. We look for similar products with a better '
                 'published environmental score, within the number of swaps and nutrient limits you set.</p>'
@@ -287,7 +287,7 @@ def browse(dept: str) -> None:
             return
     elif family:
         rows = family_rows(family)
-        ui.section(dept, f'{len(rows):,} products · best published environmental score first')
+        ui.section(dept, f'{len(rows):,} products, best published environmental score first')
     else:
         for family_id, label in storefront.FAMILY_LABELS.items():
             head, more = st.columns((5, 1), vertical_alignment='bottom')
@@ -395,7 +395,7 @@ def main() -> None:
         browse(dept)
     with side_col:
         basket_panel(catalog)
-    ui.html('<div class="foot">Prototype for ESADE Perspectives on AI · Group 6. Product data and photos: '
+    ui.html('<div class="foot">Prototype for ESADE Perspectives on AI, Group 6. Product data and photos: '
             'Open Food Facts contributors (ODbL; images CC BY-SA). Environmental scores are the published '
             'France-context index and do not measure emissions. Products without a recorded photo show an illustration.</div>')
 

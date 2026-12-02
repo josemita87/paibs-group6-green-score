@@ -228,6 +228,10 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
+
+- Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
+
 ### 2026-12-02 — Shop-style interface, type-ahead search and product photos (steps 1 and 11, presentation only)
 
 - Restyled both Streamlit pages around a shared `app/ui.py`: top bar with logo, search and navigation; department band; product cards with photos and eco-grade badges; a sticky basket panel; and numbered slot, limit and result sections on the breakfast page. `.streamlit/config.toml` sets the theme, hides the default sidebar and enables static serving for the search index (`app/static/`, generated at run time, git-ignored). Layout takes cues from a supermarket home page; no retailer name or branding is used.
