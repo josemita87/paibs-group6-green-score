@@ -25,6 +25,17 @@ class ShowcaseChecks(unittest.TestCase):
         for limits in [dict(protein_floor=999), dict(sugar_cap=0), dict(salt_cap=0)]:
             self.assertIsNone(compare(self.catalog, self.ids, self.q, [False]*3, 3, **limits))
 
+    def test_original_protein_floor_redirects_the_locked_swap(self):
+        before = nutrient_totals([self.catalog.rows[i] for i in self.ids], self.q)['proteins']
+        locks = [False, True, False]
+        unconstrained = compare(self.catalog, self.ids, self.q, locks, 1)
+        kept = compare(self.catalog, self.ids, self.q, locks, 1, protein_floor=before)
+        protein = lambda sel: nutrient_totals([self.catalog.rows[i] for i in sel], self.q)['proteins']
+        self.assertLess(protein(unconstrained), before)
+        self.assertGreaterEqual(protein(kept), before - 1e-9)
+        self.assertEqual(kept[1], self.ids[1])
+        self.assertNotEqual(kept, self.ids)
+
     def test_totals_scale_with_portion(self):
         rows = [self.catalog.rows[i] for i in self.ids]
         totals = nutrient_totals(rows, self.q)

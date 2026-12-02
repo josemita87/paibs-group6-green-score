@@ -228,6 +228,11 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Optional original-protein floor in the breakfast demo (steps 10–11)
+
+- Added a checkbox, off by default, under the whole-basket nutrient limits that uses the current basket protein as the minimum when no minimum is entered. Default expo behavior and the walkthrough are unchanged.
+- Reason: the stated use is to maintain protein, but with the rice drink locked the unconstrained search swaps the cereal and protein falls from 7.00 g to 5.97 g. With the floor, the yogurt is swapped instead and protein rises to 13.88 g, but sugars rise from 19.59 g to 28.96 g; a sugar maximum can be added in the same panel.
+- Added a showcase test for this case. Merged into the redesigned interface: the checkbox now sits inside the `Whole-basket nutrient limits` expander of the new limits panel. Re-ran after the merge: the local unit suite passes 148 tests and the one-product smoke check passes. Measured again on the merged code with the drink locked, portions 40 g / 200 ml / 125 g: protein 7.00 g originally, 5.97 g unconstrained, 13.88 g with the floor; sugars 19.59 g, 25.95 g and 28.96 g. Remote CI not yet observed. Whether the floor should become the default is a team decision after the expo.
 ### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
