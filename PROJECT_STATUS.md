@@ -228,19 +228,24 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
-### 2026-12-02 — Session 3 log slide and a self-audit against the stated criteria (step 13)
+### 2026-12-02 — Add AI-drafted benchmark review (step 12)
+
+Added `Group6-Final-AI-Review.csv` to the showcase benchmark folder.
+The draft labels 47 of 54 product pairs acceptable and 7 ambiguous,
+with a reason for each decision. Independent human review is pending.### 2026-12-02 — Add AI-drafted benchmark review (step 12)
+
+Added `Group6-Final-AI-Review.csv` to the showcase benchmark folder.
+The draft labels 47 of 54 product pairs acceptable and 7 ambiguous,
+with a reason for each decision. Independent human review is pending.
 
 - Added `output/Session2/showcase/log-slide.md`. Session 3 slide 24 asks for one slide guiding the spoken log: scope, real and faked, decisions, bottleneck, risks, milestones and the smoke test. Every number in it is copied from this repository.
 - Added `output/Session2/rubric_audit.md`: each stated requirement from the syllabus and the Session 1, 2 and 3 slides, the evidence in this repository, and the verdict. Three requirements are not met today: no model has been trained or fine-tuned on the challenge data, Natan has no commit, and no visitor has used the tool.
 - Recorded the exposure to state openly rather than hide: character TF-IDF reaches 0.3967 recall at ten against the frozen encoder's 0.2967 on the same 300 pairs, so the simplest text method currently ranks best. Numbers read from `data/baseline_report.json`.
 - Documentation only; no step advances. The unit suite was run before this change and passes 148 tests. No runtime test was needed for these two files.
 
-### 2026-12-02 — Optional original-protein floor in the breakfast demo (steps 10–11)
-
 - Added a checkbox, off by default, under the whole-basket nutrient limits that uses the current basket protein as the minimum when no minimum is entered. Default expo behavior and the walkthrough are unchanged.
 - Reason: the stated use is to maintain protein, but with the rice drink locked the unconstrained search swaps the cereal and protein falls from 7.00 g to 5.97 g. With the floor, the yogurt is swapped instead and protein rises to 13.88 g, but sugars rise from 19.59 g to 28.96 g; a sugar maximum can be added in the same panel.
 - Added a showcase test for this case. Merged into the redesigned interface: the checkbox now sits inside the `Whole-basket nutrient limits` expander of the new limits panel. Re-ran after the merge: the local unit suite passes 148 tests and the one-product smoke check passes. Measured again on the merged code with the drink locked, portions 40 g / 200 ml / 125 g: protein 7.00 g originally, 5.97 g unconstrained, 13.88 g with the floor; sugars 19.59 g, 25.95 g and 28.96 g. Remote CI not yet observed. Whether the floor should become the default is a team decision after the expo.
-### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
 - Fixed: the selected department pill showed green text on the dark band while it kept focus after a click; it now stays white in every state. Checked in headless Chromium.
@@ -251,8 +256,6 @@ new partition version, which is cheap now and costly once labels exist.
 - Styled the "Open breakfast comparison" link below the shop banner as an amber button. No behavior change; local suite run.
 - Moved the nutrition grid styles from the product panel into the shared stylesheet. No behavior change; local suite run.
 - Removed an empty CSS rule from `app/ui.py`. No behavior change; local suite run.
-
-### 2026-12-02 — Shop-style interface, type-ahead search and product photos (steps 1 and 11, presentation only)
 
 - Restyled both Streamlit pages around a shared `app/ui.py`: top bar with logo, search and navigation; department band; product cards with photos and eco-grade badges; a sticky basket panel; and numbered slot, limit and result sections on the breakfast page. `.streamlit/config.toml` sets the theme, hides the default sidebar and enables static serving for the search index (`app/static/`, generated at run time, git-ignored). Layout takes cues from a supermarket home page; no retailer name or branding is used.
 - Added a type-ahead search (`st.components.v2`). It filters as the user types: name prefix first, then a word in the name, the brand, a barcode prefix, then any substring; matching ignores case and accents. `basket/storefront.py` applies the same ranking in Python for the full results grid.
