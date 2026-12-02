@@ -91,7 +91,6 @@ h1, h2, h3 { letter-spacing: -.02em; color: var(--ink); }
 .sect span { color: var(--muted); font-size:13.5px; }
 
 /* ---------- bordered containers as cards ---------- */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { }
 div[class*="st-key-card_"], div[class*="st-key-slot_"], .st-key-detail, .st-key-basket_panel, div[class*="st-key-kpi_"] {
   background: var(--card); border-radius: 16px !important; box-shadow: var(--shadow); border-color: var(--line) !important; }
 div[class*="st-key-card_"] { transition: transform .12s ease, box-shadow .12s ease; }

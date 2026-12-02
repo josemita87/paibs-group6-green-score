@@ -231,6 +231,7 @@ new partition version, which is cheap now and costly once labels exist.
 ### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
+- Removed an empty CSS rule from `app/ui.py`. No behavior change; local suite run.
 
 ### 2026-12-02 — Shop-style interface, type-ahead search and product photos (steps 1 and 11, presentation only)
 
