@@ -39,6 +39,11 @@ comparison; a chat API is not required.
   unlabeled step-4 pilot tasks and check two reviewers' exports.
 - `scripts/inspect_aliases.py`: reports candidate near-duplicate groups in
   `data/alias_report.json`.
+- `scripts/compare_benchmark_reviews.py`, `scripts/evaluate_showcase.py`: check two
+  completed reviewer sheets of the held-out pilot, report their agreement and score
+  each method over 30 requests.
+- `scripts/log_feedback.py`: records one expo visit into
+  `output/Session2/showcase/peer-feedback.csv`, without asking for a name.
 - `scripts/freeze_partitions.py`: freezes eligible groups into calibration, train,
   validation and test partitions in `data/partitions.json` (step 5).
 - `scripts/build_pairs.py`: samples the unlabeled annotation pairs of each

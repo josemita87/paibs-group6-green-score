@@ -28,6 +28,6 @@ All displayed products, index values, rankings and totals are calculated from co
 
 ## Evidence to take forward
 
-Record feedback after each actual visit in a local copy of [peer-feedback.csv](peer-feedback.csv). Keep names out. Log a task, observable action, comment, implication and proposed retest. Team peer review is a separate in-class activity. Add actual outcomes to the report after the expo.
+Record feedback after each actual visit. Run `python scripts/log_feedback.py` between visitors: it asks for the task, the observed action, the visitor's own words, whether they accepted the swap, the implication and the change to test, then appends one row to [peer-feedback.csv](peer-feedback.csv). It asks for no name and stores none. `python scripts/log_feedback.py --list` shows what is recorded. Commit the file after the session. Team peer review is a separate in-class activity. Add actual outcomes to the report after the expo.
 
 The [pilot](benchmark/README.md) freezes 30 requests. Its labels and success rates remain pending. The [report draft](report-draft.docx) compiles the work to date. Final Report and Demo Video open on 3 December. On 18 December eCampus displays 23:56 for the video and 23:58 for the report. One team member submits each item. The draft uses the official course template. Complete the firsthand observations, team reflections and actual submission date before uploading.

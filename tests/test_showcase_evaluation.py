@@ -41,3 +41,64 @@ class PilotTests(unittest.TestCase):
         self.assertEqual((report['agree'], report['pairs']), (1, 2))
         self.assertEqual(report['first_by_second']['acceptable']['ambiguous'], 1)
         self.assertEqual(report['disagreements'][0]['review_id'], 'a')
+
+
+class ProvenanceTests(unittest.TestCase):
+    """A number from a model draft must not read as a human result."""
+
+    def test_a_named_person_counts_as_an_independent_human_review(self):
+        from scripts.evaluate_showcase import independent_human_review, reviewers
+        rows = [dict(review_id='a', reviewer='Joan Batllo'), dict(review_id='b', reviewer='Joan Batllo')]
+        self.assertEqual(reviewers(rows), ['Joan Batllo'])
+        self.assertTrue(independent_human_review(reviewers(rows)))
+
+    def test_a_draft_marker_anywhere_makes_the_sheet_not_human(self):
+        from scripts.evaluate_showcase import independent_human_review
+        for name in ('Codex (AI draft)', 'claude', 'GPT-5 pass', 'model draft', 'Joan, AI-assisted'):
+            with self.subTest(name=name):
+                self.assertFalse(independent_human_review([name]))
+        self.assertFalse(independent_human_review(['Joan Batllo', 'Codex (AI draft)']))
+
+    def test_an_unrecorded_reviewer_is_not_an_independent_human_review(self):
+        from scripts.evaluate_showcase import independent_human_review, reviewers
+        self.assertEqual(reviewers([dict(review_id='a', reviewer=' ')]), [])
+        self.assertFalse(independent_human_review([]))
+
+    def test_the_published_draft_sheet_is_flagged_as_a_draft(self):
+        import csv
+        from pathlib import Path
+        from scripts.evaluate_showcase import BENCH, independent_human_review, reviewers
+        path = Path(BENCH) / 'Group6-Final-AI-Review.csv'
+        with path.open(encoding='utf-8-sig', newline='') as file:
+            rows = list(csv.DictReader(file))
+        self.assertFalse(independent_human_review(reviewers(rows)),
+                         'the published dry run must stay marked as a draft')
+
+
+class KappaTests(unittest.TestCase):
+    def matrix(self, counts):
+        from scripts.evaluate_showcase import LABELS
+        return {a: {b: counts.get((a, b), 0) for b in sorted(LABELS)} for a in sorted(LABELS)}
+
+    def test_complete_agreement_gives_one(self):
+        from scripts.compare_benchmark_reviews import cohen_kappa
+        matrix = self.matrix({('acceptable', 'acceptable'): 8, ('ambiguous', 'ambiguous'): 2})
+        self.assertAlmostEqual(cohen_kappa(matrix, 10), 1.0)
+
+    def test_agreement_only_by_chance_gives_about_zero(self):
+        from scripts.compare_benchmark_reviews import cohen_kappa
+        matrix = self.matrix({('acceptable', 'acceptable'): 36, ('acceptable', 'ambiguous'): 24,
+                              ('ambiguous', 'acceptable'): 24, ('ambiguous', 'ambiguous'): 16})
+        self.assertAlmostEqual(cohen_kappa(matrix, 100), 0.0)
+
+    def test_one_label_used_by_both_reviewers_is_reported_as_one(self):
+        # Chance agreement is already complete here, so kappa is undefined.
+        # The function returns 1.0 rather than dividing by zero. Read it with the
+        # label counts beside it: 54 identical labels say nothing about judgement.
+        from scripts.compare_benchmark_reviews import cohen_kappa
+        matrix = self.matrix({('acceptable', 'acceptable'): 54})
+        self.assertEqual(cohen_kappa(matrix, 54), 1.0)
+
+    def test_no_pairs_gives_zero(self):
+        from scripts.compare_benchmark_reviews import cohen_kappa
+        self.assertEqual(cohen_kappa(self.matrix({}), 0), 0.0)

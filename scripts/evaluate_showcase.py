@@ -7,6 +7,7 @@ from pathlib import Path
 
 BENCH = Path(__file__).resolve().parents[1] / 'output/Session2/showcase/benchmark'
 LABELS = {'acceptable', 'unacceptable', 'ambiguous'}
+DRAFT_MARKS = ('ai', 'draft', 'codex', 'claude', 'gpt', 'model')
 
 
 def read(path):
@@ -30,6 +31,22 @@ def validate(rows, blind):
     if missing := expected.keys() - labels.keys():
         raise ValueError(f'Missing {len(missing)} review IDs')
     return labels
+
+
+def reviewers(rows):
+    """Distinct nonempty reviewer names of a sheet, sorted. Empty when unrecorded."""
+    return sorted({(row.get('reviewer') or '').strip() for row in rows} - {''})
+
+
+def independent_human_review(names):
+    """False when a reviewer name marks the sheet as a model draft.
+
+    A sheet that records no reviewer is also false: provenance is unknown, and an
+    unattributed number must not be read as a human result.
+    """
+    if not names:
+        return False
+    return not any(mark in name.lower() for name in names for mark in DRAFT_MARKS)
 
 
 def score(predictions, labels):
@@ -57,6 +74,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('review', type=Path)
     args = parser.parse_args()
-    labels = validate(read(args.review), read(BENCH / 'blind_review.csv'))
+    rows = read(args.review)
+    labels = validate(rows, read(BENCH / 'blind_review.csv'))
+    names = reviewers(rows)
     print(json.dumps({'labels': dict(Counter(labels.values())),
+                      'reviewers': names,
+                      'independent_human_review': independent_human_review(names),
                       'methods': score(read(BENCH / 'predictions.csv'), labels)}, indent=2))

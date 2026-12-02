@@ -6,6 +6,22 @@ from pathlib import Path
 from scripts.evaluate_showcase import BENCH, LABELS, read, validate
 
 
+def cohen_kappa(matrix, total):
+    """Agreement above what the two label mixes would produce by chance.
+
+    Returns 0.0 for no pairs and 1.0 when chance agreement is already complete.
+    47 of the 54 draft labels are ``acceptable``, so raw agreement reads high
+    whatever the reviewers decide; kappa removes that part.
+    """
+    if total == 0:
+        return 0.0
+    observed = sum(matrix[label][label] for label in LABELS) / total
+    rows = {a: sum(matrix[a].values()) for a in LABELS}
+    columns = {b: sum(matrix[a][b] for a in LABELS) for b in LABELS}
+    expected = sum(rows[label] * columns[label] for label in LABELS) / (total * total)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
+
 def agreement(first, second, blind):
     left = validate(first, blind)
     right = validate(second, blind)
@@ -17,6 +33,7 @@ def agreement(first, second, blind):
         if a != b:
             conflicts.append({'review_id': key, 'first': a, 'second': b})
     return {'pairs': len(left), 'agree': len(left) - len(conflicts),
+            'cohen_kappa': round(cohen_kappa(matrix, len(left)), 4),
             'first_by_second': matrix, 'disagreements': conflicts}
 
 
