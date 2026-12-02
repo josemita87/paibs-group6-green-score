@@ -155,6 +155,10 @@ div[class*="st-key-card_"]:hover { transform: translateY(-2px); box-shadow: 0 2p
 .delta { font-weight:800; font-size:12.5px; color:var(--g700); }
 .res-h { display:flex; gap:10px; align-items:center; margin: 4px 0 8px; }
 .notice { border-radius:14px; padding:14px 16px; background:#fff4e5; border:1px solid #f6d7a7; color:#6b3d00; }
+.nut { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+.nut div { background:var(--bg); border-radius:10px; padding:8px 10px; }
+.nut span { display:block; font-size:11.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+.nut b { font-size:15px; }
 .foot { color: var(--muted); font-size:12.5px; border-top:1px solid var(--line); margin-top:26px; padding-top:12px; }
 
 [data-testid="stMetric"] { background: var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; box-shadow: var(--shadow); }

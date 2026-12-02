@@ -198,10 +198,7 @@ def nutrient_grid(record: dict) -> str:
         value = record.get(field)
         shown = f'{value:.1f} {suffix}' if value is not None else '—'
         cells.append(f'<div><span>{label}</span><b>{shown}</b></div>')
-    return ('<style>.nut{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}'
-            '.nut div{background:#f5f7f4;border-radius:10px;padding:8px 10px}.nut span{display:block;font-size:11.5px;'
-            'color:#5b6b62;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.nut b{font-size:15px}</style>'
-            f'<div class="pbrand" style="margin-top:14px">Nutrition per {unit}</div><div class="nut">{"".join(cells)}</div>')
+    return (f'<div class="pbrand" style="margin-top:14px">Nutrition per {unit}</div><div class="nut">{"".join(cells)}</div>')
 
 
 def detail_panel(catalog: Catalog) -> None:
