@@ -78,6 +78,10 @@ h1, h2, h3 { letter-spacing: -.02em; color: var(--ink); }
 .hero p { color:#d9efe1; font-size:15.5px; max-width: 640px; margin:0; }
 .hero .eyebrow { display:inline-block; background: var(--amber); color:#3b2600; font-weight:800; font-size:12px;
   letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:999px; }
+.st-key-hero_box [data-testid="stPageLink"] a { display:inline-flex; background:var(--amber); border-radius:999px;
+  padding:8px 18px; margin-top:4px; box-shadow:var(--shadow); }
+.st-key-hero_box [data-testid="stPageLink"] a:hover { background:#e59a06; }
+.st-key-hero_box [data-testid="stPageLink"] p { color:#3b2600; font-weight:800; }
 .hero .art { position:absolute; right:28px; top:50%; transform:translateY(-50%); font-size:84px; opacity:.95;
   filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
 .steps { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }

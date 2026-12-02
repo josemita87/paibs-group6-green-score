@@ -231,6 +231,7 @@ new partition version, which is cheap now and costly once labels exist.
 ### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
+- Styled the "Open breakfast comparison" link below the shop banner as an amber button. No behavior change; local suite run.
 - Moved the nutrition grid styles from the product panel into the shared stylesheet. No behavior change; local suite run.
 - Removed an empty CSS rule from `app/ui.py`. No behavior change; local suite run.
 
