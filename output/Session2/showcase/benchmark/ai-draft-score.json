@@ -3,6 +3,10 @@
     "acceptable": 47,
     "ambiguous": 7
   },
+  "reviewers": [
+    "Codex (AI draft)"
+  ],
+  "independent_human_review": false,
   "methods": {
     "category_score": {
       "requests": 30,

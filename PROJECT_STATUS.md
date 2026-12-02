@@ -234,6 +234,7 @@ new partition version, which is cheap now and costly once labels exist.
 - A separate scorer written here was dropped before pushing, because `scripts/evaluate_showcase.py` and `scripts/compare_benchmark_reviews.py` already cover that workflow and check more: they reject a sheet whose source fields were altered. Two overlapping tools would have been worse than one.
 - Added Cohen's kappa to `compare_benchmark_reviews.py`, which reported raw agreement only. Kappa discounts the agreement expected from the label mix, and 47 of the 54 draft labels are `acceptable`, so raw agreement alone will read high whatever the reviewers do.
 - Added reviewer provenance to `evaluate_showcase.py`. The output now carries `independent_human_review`, which is false when any `reviewer` value names an AI draft. Scoring `Group6-Final-AI-Review.csv` prints 26/30 and 25/30 with that flag false, so the number cannot be quoted as a human result by accident.
+- Regenerated `ai-draft-score.json`, which the CI snapshot step compares against the script output. The first push failed that check because the two new fields were not in the committed snapshot; the check behaved as intended.
 - Validation: the local suite passes 168 tests, 16 of them new (`tests/test_log_feedback.py`, and the provenance and kappa checks added to `tests/test_showcase_evaluation.py`). Ran the recorder end to end against a temporary file and confirmed the committed feedback file is unchanged. Remote CI not yet observed.
 - No human success rate exists yet. Two people must still judge the 54 pairs.
 
