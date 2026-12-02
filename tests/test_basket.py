@@ -214,6 +214,15 @@ class StreamlitFlowChecks(unittest.TestCase):
         self.assertTrue(any('recorded in g' in e.value for e in app.error))
         self.assertEqual(app.session_state['entries'], [])
 
+    def test_changing_department_closes_the_product_panel(self):
+        app = self.start()
+        app.text_input(key='barcode').input(KNOWN_MASS_CODE).run()
+        self.assertEqual(app.session_state['selected'], KNOWN_MASS_CODE)
+        app.button(key='more_yogurts').click().run()
+        self.assertIsNone(app.session_state['selected'])
+        self.assertEqual(app.session_state['dept'], 'Yogurts')
+        self.assertFalse(app.exception)
+
     def test_valid_item_builds_structured_basket(self):
         app = self.start()
         app.text_input(key='barcode').input(KNOWN_UNITLESS_CODE).run()

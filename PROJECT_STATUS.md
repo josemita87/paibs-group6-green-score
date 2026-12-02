@@ -231,6 +231,7 @@ new partition version, which is cheap now and costly once labels exist.
 ### 2026-12-02 — Interface fixes after the redesign (steps 1 and 11, presentation only)
 
 - Replaced the middle-dot separators in UI text with ordinary punctuation. No behavior change; local suite run.
+- Fixed: changing department, "See all" or "Clear search" now closes an open product panel, which previously stayed on top of the new list. Covered by a new app test; local suite run.
 - Hid the banner illustration below 900 px, where it overlapped the banner text. No behavior change; local suite run.
 - Right-aligned the top-bar navigation on the breakfast page, which has no search box. No behavior change; local suite run.
 - Styled the "Open breakfast comparison" link below the shop banner as an amber button. No behavior change; local suite run.

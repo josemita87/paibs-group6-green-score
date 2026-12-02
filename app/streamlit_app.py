@@ -141,13 +141,15 @@ def toggle_lock(index: int, key: str) -> None:
 
 def set_department(name: str) -> None:
     st.session_state.dept = name
-    st.session_state.query = None
-    st.session_state.shown = PAGE
+    clear_query()
 
 
 def clear_query() -> None:
+    """A new department or a cleared search is a new screen: close the product panel too."""
     st.session_state.query = None
     st.session_state.shown = PAGE
+    st.session_state.selected = None
+    st.session_state.add_errors = []
 
 
 # ---------------------------------------------------------------- layout pieces
