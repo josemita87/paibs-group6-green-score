@@ -228,6 +228,10 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-02 — Reproduce the published pilot dry run in CI (step 12)
+
+Verified the committed JSON matches the scorer output byte for byte and documented the coordinator workflow. The 26/30 and 25/30 results use model-drafted labels. Remote CI has not yet run on this branch.
+
 ### 2026-12-02 — Compare independent reviewer decisions before adjudication (step 12)
 
 Added an ID-matched confusion matrix and disagreement list. A synthetic reordered two-row fixture verified agreement and disagreement handling; all four evaluation tests passed. Real two-reviewer evidence remains pending.
