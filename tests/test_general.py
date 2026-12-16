@@ -119,6 +119,23 @@ class OptimizerChecks(unittest.TestCase):
         self.assertFalse(swaps & {(i.group_id, g) for i, g in zip(self.items, again.ids)})
 
 
+class ExhaustiveAgreement(unittest.TestCase):
+    def test_cp_sat_matches_exhaustive_search_on_five_small_baskets(self):
+        import itertools
+        import random
+        catalog = GeneralCatalog()
+        pool = sorted(gid for gid in catalog.rows if catalog.alternatives(gid, 'climate'))
+        draw = random.Random(20261216)
+        for _ in range(5):
+            items = [Item(gid, draw.choice((100, 250, 500))) for gid in draw.sample(pool, 3)]
+            limits = Limits(max_changes=2)
+            result = optimize(catalog, items, limits, 'climate')
+            best = min(basket_totals(catalog, ids, items)['co2_kg']
+                       for ids in itertools.product(*result.options)
+                       if sum(a != b.group_id for a, b in zip(ids, items)) <= limits.max_changes)
+            self.assertAlmostEqual(basket_totals(catalog, result.ids, items)['co2_kg'], best, places=2)
+
+
 class ReceiptChecks(unittest.TestCase):
     def test_receipt_totals_match_lines_and_stages(self):
         catalog = GeneralCatalog()

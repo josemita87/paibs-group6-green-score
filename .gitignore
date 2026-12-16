@@ -6,3 +6,4 @@ __pycache__/
 data/cache/
 data/off_sample.jsonl
 app/static/
+models/

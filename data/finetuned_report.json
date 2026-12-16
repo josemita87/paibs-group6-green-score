@@ -1,0 +1,440 @@
+{
+ "version": "finetuned-encoder-v1",
+ "base_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+ "base_model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+ "device": "cpu",
+ "seed": 20261216,
+ "libraries": {
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.24.1",
+  "torch": "2.15.0"
+ },
+ "catalog_content_sha256": "d3b6d569a5dfc9c7923c5bdda28880e6877a53a223c78314933ef7dca5561143",
+ "partitions_version": "partitions-v1",
+ "label_source": "provisional model-drafted labels, not human review: data/anchored_review_model.json, data/pairs_review_model.json",
+ "text": "cleaned name, a period, then the ingredient text (as step 6)",
+ "objective": "triplet loss on cosine distance, max(0, d(a,p) - d(a,n) + margin)",
+ "optimizer": {
+  "name": "AdamW",
+  "learning_rate": 2e-05,
+  "batch_size": 16
+ },
+ "triplets": {
+  "train": 166,
+  "validation": 60,
+  "test": 77
+ },
+ "selection_rule": "highest validation triplet accuracy, then validation AUC, then fewer epochs, then smaller margin; test was not read during selection",
+ "validation_grid": [
+  {
+   "margin": 0.1,
+   "epochs": 1,
+   "triplets": 60,
+   "triplet_accuracy": 0.8167,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.7918
+  },
+  {
+   "margin": 0.1,
+   "epochs": 2,
+   "triplets": 60,
+   "triplet_accuracy": 0.8667,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.8625
+  },
+  {
+   "margin": 0.1,
+   "epochs": 3,
+   "triplets": 60,
+   "triplet_accuracy": 0.9,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.8864
+  },
+  {
+   "margin": 0.1,
+   "epochs": 4,
+   "triplets": 60,
+   "triplet_accuracy": 0.9,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.8895
+  },
+  {
+   "margin": 0.3,
+   "epochs": 1,
+   "triplets": 60,
+   "triplet_accuracy": 0.8333,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.84
+  },
+  {
+   "margin": 0.3,
+   "epochs": 2,
+   "triplets": 60,
+   "triplet_accuracy": 0.8667,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.916
+  },
+  {
+   "margin": 0.3,
+   "epochs": 3,
+   "triplets": 60,
+   "triplet_accuracy": 0.9167,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.954
+  },
+  {
+   "margin": 0.3,
+   "epochs": 4,
+   "triplets": 60,
+   "triplet_accuracy": 0.9333,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.9655
+  },
+  {
+   "margin": 0.5,
+   "epochs": 1,
+   "triplets": 60,
+   "triplet_accuracy": 0.8,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.8307
+  },
+  {
+   "margin": 0.5,
+   "epochs": 2,
+   "triplets": 60,
+   "triplet_accuracy": 0.8167,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.8873
+  },
+  {
+   "margin": 0.5,
+   "epochs": 3,
+   "triplets": 60,
+   "triplet_accuracy": 0.8833,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.92
+  },
+  {
+   "margin": 0.5,
+   "epochs": 4,
+   "triplets": 60,
+   "triplet_accuracy": 0.9333,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.9664
+  }
+ ],
+ "selected": {
+  "margin": 0.5,
+  "epochs": 4
+ },
+ "training_loss": [
+  {
+   "epoch": 1,
+   "step": 1,
+   "loss": 0.471323
+  },
+  {
+   "epoch": 1,
+   "step": 2,
+   "loss": 0.406197
+  },
+  {
+   "epoch": 1,
+   "step": 3,
+   "loss": 0.427608
+  },
+  {
+   "epoch": 1,
+   "step": 4,
+   "loss": 0.429244
+  },
+  {
+   "epoch": 1,
+   "step": 5,
+   "loss": 0.453348
+  },
+  {
+   "epoch": 1,
+   "step": 6,
+   "loss": 0.444023
+  },
+  {
+   "epoch": 1,
+   "step": 7,
+   "loss": 0.322211
+  },
+  {
+   "epoch": 1,
+   "step": 8,
+   "loss": 0.283389
+  },
+  {
+   "epoch": 1,
+   "step": 9,
+   "loss": 0.254075
+  },
+  {
+   "epoch": 1,
+   "step": 10,
+   "loss": 0.224439
+  },
+  {
+   "epoch": 1,
+   "step": 11,
+   "loss": 0.186272
+  },
+  {
+   "epoch": 2,
+   "step": 12,
+   "loss": 0.142533
+  },
+  {
+   "epoch": 2,
+   "step": 13,
+   "loss": 0.222332
+  },
+  {
+   "epoch": 2,
+   "step": 14,
+   "loss": 0.168654
+  },
+  {
+   "epoch": 2,
+   "step": 15,
+   "loss": 0.213347
+  },
+  {
+   "epoch": 2,
+   "step": 16,
+   "loss": 0.214978
+  },
+  {
+   "epoch": 2,
+   "step": 17,
+   "loss": 0.089006
+  },
+  {
+   "epoch": 2,
+   "step": 18,
+   "loss": 0.20268
+  },
+  {
+   "epoch": 2,
+   "step": 19,
+   "loss": 0.277906
+  },
+  {
+   "epoch": 2,
+   "step": 20,
+   "loss": 0.123288
+  },
+  {
+   "epoch": 2,
+   "step": 21,
+   "loss": 0.078103
+  },
+  {
+   "epoch": 2,
+   "step": 22,
+   "loss": 0.0
+  },
+  {
+   "epoch": 3,
+   "step": 23,
+   "loss": 0.093399
+  },
+  {
+   "epoch": 3,
+   "step": 24,
+   "loss": 0.054801
+  },
+  {
+   "epoch": 3,
+   "step": 25,
+   "loss": 0.168628
+  },
+  {
+   "epoch": 3,
+   "step": 26,
+   "loss": 0.041894
+  },
+  {
+   "epoch": 3,
+   "step": 27,
+   "loss": 0.073462
+  },
+  {
+   "epoch": 3,
+   "step": 28,
+   "loss": 0.052239
+  },
+  {
+   "epoch": 3,
+   "step": 29,
+   "loss": 0.055624
+  },
+  {
+   "epoch": 3,
+   "step": 30,
+   "loss": 0.050449
+  },
+  {
+   "epoch": 3,
+   "step": 31,
+   "loss": 0.036491
+  },
+  {
+   "epoch": 3,
+   "step": 32,
+   "loss": 0.06232
+  },
+  {
+   "epoch": 3,
+   "step": 33,
+   "loss": 0.019132
+  },
+  {
+   "epoch": 4,
+   "step": 34,
+   "loss": 0.01678
+  },
+  {
+   "epoch": 4,
+   "step": 35,
+   "loss": 0.003527
+  },
+  {
+   "epoch": 4,
+   "step": 36,
+   "loss": 0.039353
+  },
+  {
+   "epoch": 4,
+   "step": 37,
+   "loss": 0.018766
+  },
+  {
+   "epoch": 4,
+   "step": 38,
+   "loss": 0.017473
+  },
+  {
+   "epoch": 4,
+   "step": 39,
+   "loss": 0.002893
+  },
+  {
+   "epoch": 4,
+   "step": 40,
+   "loss": 0.026022
+  },
+  {
+   "epoch": 4,
+   "step": 41,
+   "loss": 0.008725
+  },
+  {
+   "epoch": 4,
+   "step": 42,
+   "loss": 0.016088
+  },
+  {
+   "epoch": 4,
+   "step": 43,
+   "loss": 0.003112
+  },
+  {
+   "epoch": 4,
+   "step": 44,
+   "loss": 0.0
+  }
+ ],
+ "validation": {
+  "finetuned_encoder": {
+   "triplets": 60,
+   "triplet_accuracy": 0.9333,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.9664
+  },
+  "frozen_encoder": {
+   "triplets": 60,
+   "triplet_accuracy": 0.75,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.714
+  },
+  "tfidf_char": {
+   "triplets": 60,
+   "triplet_accuracy": 0.7667,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.7449
+  },
+  "category_rules": {
+   "triplets": 60,
+   "triplet_accuracy": 0.5833,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.6605
+  },
+  "random_control": {
+   "triplets": 60,
+   "triplet_accuracy": 0.65,
+   "pairs_acceptable": 78,
+   "pairs_unacceptable": 29,
+   "auc_acceptable_over_unacceptable": 0.6278
+  }
+ },
+ "test": {
+  "finetuned_encoder": {
+   "triplets": 77,
+   "triplet_accuracy": 0.9221,
+   "pairs_acceptable": 91,
+   "pairs_unacceptable": 36,
+   "auc_acceptable_over_unacceptable": 0.9194
+  },
+  "frozen_encoder": {
+   "triplets": 77,
+   "triplet_accuracy": 0.6364,
+   "pairs_acceptable": 91,
+   "pairs_unacceptable": 36,
+   "auc_acceptable_over_unacceptable": 0.6499
+  },
+  "tfidf_char": {
+   "triplets": 77,
+   "triplet_accuracy": 0.5974,
+   "pairs_acceptable": 91,
+   "pairs_unacceptable": 36,
+   "auc_acceptable_over_unacceptable": 0.6422
+  },
+  "category_rules": {
+   "triplets": 77,
+   "triplet_accuracy": 0.6494,
+   "pairs_acceptable": 91,
+   "pairs_unacceptable": 36,
+   "auc_acceptable_over_unacceptable": 0.6716
+  },
+  "random_control": {
+   "triplets": 77,
+   "triplet_accuracy": 0.5065,
+   "pairs_acceptable": 91,
+   "pairs_unacceptable": 36,
+   "auc_acceptable_over_unacceptable": 0.5281
+  }
+ },
+ "weights": "models/finetuned-encoder/ (not committed; rebuild with this script)",
+ "warning": "Every label, in training and in evaluation, is a provisional model draft. These numbers measure agreement with that draft, not with people, and the test set holds a few dozen pairs from 24 originals."
+}

@@ -232,6 +232,15 @@ assume that fine-tuning wins.
 
 **Output:** trained encoder and reproducible training artifacts.
 
+Status (16 December 2026): `scripts/train_encoder.py` implements this step with a
+plain PyTorch loop over the Sentence Transformers model instead of
+SentenceTransformerTrainer, and a JSON loss log instead of TensorBoard. 166 train
+triplets come from the provisional model-drafted labels of the train partition.
+Validation (60 triplets) selected margin 0.5 and 4 epochs from a grid of three
+margins and one to four epochs; test (77 triplets) was scored once afterwards.
+Results, labels and limits are in `data/finetuned_report.json`; the weights are
+not committed. Every label is a draft, so the result is agreement with that draft.
+
 ## 8. Encode and index the catalog
 
 Run the trained encoder over eligible products and cache normalized vectors.

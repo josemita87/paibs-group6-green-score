@@ -21,7 +21,7 @@ Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
 evaluated against a human label. The expo now has a restricted three-slot retrieval, selection and comparison UI.
-The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. A general optimizer for baskets from 26 aisles, with a climate receipt and an HTTP API, now exists outside the breakfast pipeline (see `docs/GENERAL.md`); its retrieval is not evaluated against any label. The fine-tuned substitution model is pending.
+The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. A general optimizer for baskets from 26 aisles, with a climate receipt and an HTTP API, now exists outside the breakfast pipeline (see `docs/GENERAL.md`); its retrieval is not evaluated against any label. Step 7 has a fine-tuned encoder trained on provisional model-drafted triplets; it is selectable on the breakfast page and its metrics measure agreement with that draft, not human acceptance.
 
 Earlier conversation called raw acquisition “step 1.” In the canonical pipeline
 it is **step 2**. Use the document's 1–13 numbering from now on; do not rename steps.
@@ -227,6 +227,50 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-16 — Fine-tuned substitution encoder (step 7), report and video script (steps 7, 12, 13)
+
+- Added `scripts/train_encoder.py`. It fine-tunes the step-6 encoder
+  (`paraphrase-multilingual-MiniLM-L12-v2`, same revision) with a triplet loss on
+  cosine distance. Triplets pair, for one original and context, every candidate
+  labelled acceptable with every candidate labelled unacceptable; ambiguous pairs
+  are unused and triplets never cross partitions. 166 train triplets update the
+  weights; 60 validation triplets chose margin 0.5 and 4 epochs from margins
+  {0.1, 0.3, 0.5} × 1–4 epochs (seed 20261216, AdamW 2e-5, batch 16, CPU); the 77
+  test triplets were scored once after that choice. The selected values are the
+  largest in the grid, so a wider grid could choose differently.
+- Results (`data/finetuned_report.json`), test: triplet accuracy 0.9221
+  fine-tuned, 0.6364 frozen, 0.5974 TF-IDF, 0.6494 category rules, 0.5065 random;
+  acceptable-over-unacceptable AUC 0.9194, 0.6499, 0.6422, 0.6716, 0.5281.
+- `data/finetuned_embeddings.npy` and its manifest store int16 vectors of the
+  1,556 eligible groups from the selected model; the 465 MB weights stay in
+  `models/` (ignored). `--verify` recomputes validation and test metrics from the
+  stored vectors without the encoder; CI runs it.
+- `DemoCatalog` takes `encoder='frozen'|'finetuned'`; the breakfast page has a
+  "Ranking model" control, frozen by default so the documented walkthrough is
+  unchanged. With the fine-tuned model the default breakfast swaps the rice drink
+  for an organic soy drink: +12.7 mean points instead of +9.3, protein +4.20 g and
+  sugars -7.80 g. Caches keyed on the encoder so the maps follow the choice.
+- `output/Session2/showcase/report-draft.docx` updated to version 1.0: research
+  question, data, run instructions, executive summary, scope, AI method, the
+  step-7 decision, press release, system and buy-feature tables, and three
+  decision-log rows. The expo observations, team reflections, peer discussion,
+  the paragraph on assisted development and the submission date are unchanged
+  and still need the team. `output/Session2/showcase/video-script.md` is a shot
+  list for the final video with numbers reproduced today.
+- Added `tests/test_finetuned.py` (partition separation, triplet construction,
+  selection from validation only, provenance, the demo with the fine-tuned
+  encoder) and a CP-SAT-against-exhaustive-search check on five small baskets in
+  `tests/test_general.py`.
+- Validation: the local suite passes; every CI step reproduces locally,
+  including `train_encoder.py --verify`; drove the breakfast page and switched
+  the model. Remote CI not yet observed.
+- Limitations: every training and evaluation label is a provisional model draft
+  by one labeller, so the gain measures agreement with that draft and may partly
+  reflect its own cues (for example drinkable versus spoonable); the test set is
+  77 triplets from a few dozen originals; the training loss reached zero, a sign
+  of fitting a small set; the held-out benchmark of 30 requests was not re-run
+  with the fine-tuned encoder because its new suggestions have no label.
 
 ### 2026-12-16 — Any basket: general catalog, two more datasets, climate receipt and API (steps 9–12)
 
