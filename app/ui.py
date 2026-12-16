@@ -53,11 +53,11 @@ h1, h2, h3 { letter-spacing: -.02em; color: var(--ink); }
   background: linear-gradient(135deg, var(--g600), var(--g900)); color:#fff; font-size:24px; flex:none; }
 .brand-name { font-weight:800; font-size:19px; color:var(--g900); line-height:1.1; }
 .brand-tag { font-size:12.5px; color:var(--muted); }
-.st-key-topbar [data-testid="stPageLink"] a { border-radius: 999px; padding: 6px 14px; border:1px solid transparent; }
+.st-key-topbar [data-testid="stPageLink"] a { border-radius: 999px; padding: 6px 9px; border:1px solid transparent; }
 .st-key-topbar [data-testid="stPageLink"] a:hover { background: var(--g50); }
 .st-key-topbar [data-testid="stPageLink"] a[aria-current="page"], .st-key-topbar [data-testid="stPageLink-NavLink"][aria-current="page"] {
   background: var(--g50); border-color: var(--g100); }
-.st-key-topbar [data-testid="stPageLink"] p { font-weight:600; color: var(--g900); }
+.st-key-topbar [data-testid="stPageLink"] p { font-weight:600; color: var(--g900); white-space: nowrap; }
 .cart-pill { display:inline-flex; align-items:center; gap:8px; background:var(--g700); color:#fff; font-weight:700;
   padding:8px 14px; border-radius:999px; font-size:14px; white-space:nowrap; }
 .cart-pill b { background:#fff; color:var(--g800); border-radius:999px; min-width:22px; text-align:center; padding:0 6px; font-size:12.5px; }
@@ -302,16 +302,17 @@ def header(page: str, on_department=None, on_barcode=None) -> Optional[str]:
     on_shop = page == 'shop'
     count = len(st.session_state.get('entries', []))
     with st.container(key='topbar'):
-        brand, search, links = st.columns((1.2, 2.35, 2.05), vertical_alignment='center')
+        brand, search, links = st.columns((1.3, 2.0, 2.7), vertical_alignment='center')
         brand.html('<div class="brand"><div class="brand-mark">🌿</div><div>'
                    '<div class="brand-name">Basket Optimizer</div>'
                    '<div class="brand-tag">Greener grocery swaps</div></div></div>')
         with search:
             _search(on_shop)
-        nav = links.columns((0.8, 1.55, 0.95), vertical_alignment='center', gap='small')
+        nav = links.columns((0.8, 1.3, 1.25, 0.95), vertical_alignment='center', gap='small')
         nav[0].page_link('streamlit_app.py', label='Shop', icon='🛒')
         nav[1].page_link('pages/1_Breakfast_demo.py', label='Breakfast', icon='🥣')
-        nav[2].html(f'<span class="cart-pill">Basket <b>{count}</b></span>')
+        nav[2].page_link('pages/2_Any_basket.py', label='Any basket', icon='🧾')
+        nav[3].html(f'<span class="cart-pill">Basket <b>{count}</b></span>')
     department = None
     with st.container(key='deptbar'):
         left, right = st.columns((3.2, 1), vertical_alignment='center')

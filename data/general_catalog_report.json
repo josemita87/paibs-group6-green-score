@@ -1,0 +1,99 @@
+{
+  "version": "general-catalog-v1",
+  "catalog_content_sha256": "d3b6d569a5dfc9c7923c5bdda28880e6877a53a223c78314933ef7dca5561143",
+  "partitions_version": "partitions-v1",
+  "raw_sources": {
+    "catalog": {
+      "path": "data/catalog.jsonl.gz",
+      "revision": "89cfb571db20b1f1b246f27cab71837fc96225b1",
+      "sha256": "bed73b68cbbc3a003300d1cc98d7a1c7df5fd559e1e83a52c6e8dd50adc566da",
+      "rows": 12288,
+      "duplicate_codes_dropped": 0
+    },
+    "expansion": {
+      "path": "data/catalog_expansion.jsonl.gz",
+      "revision": "89cfb571db20b1f1b246f27cab71837fc96225b1",
+      "sha256": "824f573af54c504251c80887658f38589de44bf521eff5ab812d7c2d3086e0ec",
+      "rows": 1678,
+      "duplicate_codes_dropped": 0
+    }
+  },
+  "rows": 2179,
+  "content_sha256": "93252458fdb89db35856a7d2e73ac095037359223475a2fccb357b4a21e94018",
+  "exclusions_by_row": {
+    "aisle_unit_below_minimum": 18,
+    "held_out_partition": 553,
+    "incomplete_data": 10958,
+    "no_aisle": 150
+  },
+  "min_groups_per_aisle_and_unit": 10,
+  "cells_dropped": [
+    "fruits_vegetables/ml: 3",
+    "juices/g: 3",
+    "meals/ml: 5",
+    "nuts/ml: 1",
+    "plant_creams/g: 3",
+    "plant_drinks/g: 2",
+    "sweet_spreads/ml: 1"
+  ],
+  "groups_by_aisle": {
+    "meals": 49,
+    "yogurt_drinks": 86,
+    "yogurts": 466,
+    "dairy_desserts": 29,
+    "cheeses": 95,
+    "plant_creams": 37,
+    "plant_drinks": 179,
+    "breakfast_cereals": 283,
+    "prepared_meats": 117,
+    "meats": 33,
+    "seafood": 45,
+    "legumes": 33,
+    "nuts": 21,
+    "sauces": 77,
+    "sweet_spreads": 61,
+    "spreads": 10,
+    "breads": 53,
+    "biscuits_cakes": 115,
+    "salty_snacks": 74,
+    "sweet_snacks": 71,
+    "juices": 41,
+    "soft_drinks": 10,
+    "fruits_vegetables": 75,
+    "cereals_pasta": 55,
+    "fats": 21,
+    "other_drinks": 43
+  },
+  "groups_by_department": {
+    "Bakery and snacks": 313,
+    "Pantry": 278,
+    "Plant-based": 216,
+    "Dairy": 676,
+    "Fruit and vegetables": 75,
+    "Meals": 49,
+    "Meat and fish": 195,
+    "Drinks": 94,
+    "Breakfast": 283
+  },
+  "outside_breakfast_families": 1139,
+  "ademe_join": {
+    "exact": 2168,
+    "variant_suffix": 10,
+    "unmatched": 1
+  },
+  "co2_agreement_off_vs_ademe": {
+    "3.1.1": {
+      "compared": 51,
+      "within_tolerance": 0,
+      "median_abs_difference": 0.1299
+    },
+    "3.2": {
+      "compared": 2127,
+      "within_tolerance": 1853,
+      "median_abs_difference": 0.0
+    }
+  },
+  "agreement_tolerance_kg_per_kg": 0.005,
+  "groups_with_price": 317,
+  "note": "CO2 is the Agribalyse value OFF attaches to the product (kg CO2e per kg, category-level life-cycle average). ADEME columns come from the synthesis table joined on the CIQUAL code. ml counted as g."
+}

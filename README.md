@@ -23,6 +23,15 @@ The planned core combines a multilingual encoder fine-tuned on substitution
 examples with discrete optimization. Explanations will use the data behind each
 comparison; a chat API is not required.
 
+## Any basket, climate receipt and API
+
+Beyond breakfast: 2,179 product groups in 26 aisles, two more datasets (ADEME
+Agribalyse and Open Prices), an exact CP-SAT optimizer for baskets of any size,
+a climate receipt (kg CO2e by life-cycle stage, water, land use, cost) and a
+FastAPI service. Open **Any basket** in the app's top bar, or run
+`uvicorn api.main:app` after `pip install -r requirements-api.txt`. Details,
+data joins and limits: [docs/GENERAL.md](docs/GENERAL.md).
+
 ## Repository contents
 
 - `data/`: the original 12,288-product OFF sample and an expanded raw catalog,
@@ -61,9 +70,15 @@ comparison; a chat API is not required.
   the step-6 ranking baselines and `basket/embeddings.py` the exact comparison of
   stored embeddings.
 - `app/streamlit_app.py`: minimal Streamlit screen that builds and validates a basket.
+- `app/pages/2_Any_basket.py`, `basket/general.py`, `basket/optimizer.py`,
+  `basket/receipt.py`, `api/main.py`: the any-basket optimizer, its climate
+  receipt and the HTTP API; `scripts/fetch_impact_data.py`,
+  `scripts/build_general_catalog.py` and `scripts/encode_general.py` build their
+  data (see `docs/GENERAL.md`).
 - `requirements-app.txt`: pinned dependencies for the basket models, app and tests.
 - `requirements-data.txt`: optional dependencies for downloading the sample again.
 - `requirements-model.txt`: optional dependencies for encoding products again.
+- `requirements-api.txt`: optional dependencies for the HTTP API and its tests.
 - `DATA_LICENSE.md`: data attribution and licensing terms.
 
 ## Verify the data

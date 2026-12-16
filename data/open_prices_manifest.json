@@ -1,0 +1,18 @@
+{
+  "barcodes_with_price": 569,
+  "duplicate": 63,
+  "file": "open_prices.json",
+  "file_sha256": "5f9b4a502ef893729b6a5ec5026ed4de7d3fe925b05bf970b3fb86e5fcac8149",
+  "implausible": 1,
+  "kept_observations": 2228,
+  "licence": "ODbL",
+  "matched_rows": 2786,
+  "no_recorded_quantity": 59,
+  "other_currency": 435,
+  "per_unit_or_kg_basis": 0,
+  "revision": "ce52f767e6472118c10fc88ca9b4a9c540d1c388",
+  "rules": "Regular price (pre-discount when recorded) in EUR of one product item, divided by the quantity recorded in data/catalog.parquet; duplicates, per-kg or per-unit entries and values outside (0.05, 200.0) EUR/kg dropped; median per barcode. ml counted as g.",
+  "source": "Open Prices (Open Food Facts) on Hugging Face, openfoodfacts/open-prices",
+  "source_sha256": "ad24260ce3101523b5503f83ac84c312e661c58fcdede41b6768365689356472",
+  "url": "https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/ce52f767e6472118c10fc88ca9b4a9c540d1c388/prices.parquet"
+}

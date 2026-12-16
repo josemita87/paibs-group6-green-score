@@ -21,9 +21,10 @@ import ui  # noqa: E402
 from basket.showcase import DemoCatalog, shop_settings
 from basket import storefront  # noqa: E402
 from basket.catalog import Catalog  # noqa: E402
+from basket.general import GeneralCatalog  # noqa: E402
 from basket.models import (  # noqa: E402
     PREFERENCE_EVIDENCE, BasketInputError, BasketItem, DietaryPreference, ItemRequest,
-    NutritionalConstraints, Preferences, Unit, build_basket, format_errors,
+    NutritionalConstraints, Preferences, Unit, build_basket, format_errors, to_canonical,
 )
 
 NOT_IMPLEMENTED = ('Recommendations, nutritional constraint checks, preference filtering and '
@@ -39,6 +40,11 @@ def load_catalog() -> Catalog:
 
 
 load_products = ui.load_products
+
+
+@st.cache_resource(show_spinner='Loading the general catalog...')
+def load_general() -> GeneralCatalog:
+    return GeneralCatalog()
 
 
 def record_for(code: str, catalog: Catalog) -> dict:
@@ -347,11 +353,18 @@ def basket_panel(catalog: Catalog) -> None:
                 for message in exc.errors:
                     st.error(message)
             except ValueError as exc:
-                st.warning(str(exc))
+                general = load_general()
+                if all(general.group_of(entry.code) is not None for entry in entries):
+                    st.session_state.general_import = [
+                        (entry.code, to_canonical(entry.quantity, entry.unit)[0], entry.locked)
+                        for entry in entries]
+                    st.switch_page('pages/2_Any_basket.py')
+                st.warning(f'{exc} Some products also lack the data the any-basket optimizer needs.')
             else:
                 st.session_state.breakfast_import = payload
                 st.switch_page('pages/1_Breakfast_demo.py')
         st.page_link('pages/1_Breakfast_demo.py', label='Try the breakfast optimizer', icon='🥣')
+        st.page_link('pages/2_Any_basket.py', label='Optimize a basket from any aisle', icon='🧾')
 
 
 def main() -> None:
