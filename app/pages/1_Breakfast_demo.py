@@ -29,7 +29,8 @@ PORTIONS = (40, 200, 125)
 NOUN = {'breakfast_cereals': 'cereal', 'plant_based_milk_alternatives': 'plant drink', 'yogurts': 'yogurt'}
 
 ui.setup('Breakfast optimizer | Basket Optimizer')
-catalog = st.cache_resource(DemoCatalog)()
+ENCODER_LABELS = {'frozen': 'Frozen (step 6)', 'finetuned': 'Fine-tuned (step 7)'}
+catalog = st.cache_resource(DemoCatalog)(st.session_state.get('encoder_choice') or 'frozen')
 
 
 @st.cache_resource(show_spinner=False)
@@ -42,13 +43,13 @@ def display_rows() -> dict:
 
 
 @st.cache_data(show_spinner=False)
-def neighbourhood(_catalog, group_id: int) -> list:
-    """The family of one product, placed around it; cached per product."""
+def neighbourhood(_catalog, group_id: int, encoder: str) -> list:
+    """The family of one product, placed around it; cached per product and encoder."""
     return disc(_catalog, group_id)
 
 
 @st.cache_resource(show_spinner=False)
-def catalog_galaxy(_catalog) -> tuple:
+def catalog_galaxy(_catalog, encoder: str) -> tuple:
     """Every displayed product on the family plane, and the neighbour rate."""
     return galaxy(_catalog), family_neighbour_rate(_catalog)
 
@@ -126,6 +127,10 @@ with st.container(key='controls', border=True):
         limit = st.segmented_control('Maximum swaps', [0, 1, 2, 3], default=1, key='limit', required=True,
                                      help='How many of the three products may change.')
         limit = 1 if limit is None else limit
+        st.segmented_control('Ranking model', list(ENCODER_LABELS), default='frozen', key='encoder_choice',
+                             required=True, format_func=ENCODER_LABELS.get,
+                             help='Frozen: the pretrained encoder. Fine-tuned: the same encoder trained '
+                                  'with triplets on the train partition (data/finetuned_report.json).')
     with limits:
         with st.expander('Whole-basket nutrient limits', icon='⚖️'):
             bounds = []
@@ -215,12 +220,12 @@ else:
                   else 'No swap considered: the change budget is zero' if limit == 0
                   else 'Every suggestion here was declined' if not searched
                   and catalog.alternatives(gid) else None)
-        maps.append(ui.neighbourhood_card(FAMILIES[row['family']], neighbourhood(catalog, gid),
+        maps.append(ui.neighbourhood_card(FAMILIES[row['family']], neighbourhood(catalog, gid, catalog.encoder_name),
                                           rows, gid, shortlist, reason))
     ui.html('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'
             + ''.join(maps) + '</div>')
 
-    points, rate = catalog_galaxy(catalog)
+    points, rate = catalog_galaxy(catalog, catalog.encoder_name)
     moves = [(a, b) for a, b in zip(ids, result) if a != b]
     ui.section('5. The whole catalog, as the encoder sees it',
                'One dot per product, placed by the stored vectors')
@@ -261,7 +266,8 @@ with st.expander('Compare swap budgets'):
         comparison.append(row)
     st.dataframe(comparison, hide_index=True)
 
-ui.html('<div class="foot">Local prototype. Open Food Facts (ODbL; photos CC BY-SA). Three nearest frozen MiniLM '
+ui.html('<div class="foot">Local prototype. Open Food Facts (ODbL; photos CC BY-SA). Three nearest '
+        f"{'fine-tuned' if catalog.encoder_name == 'finetuned' else 'frozen'} MiniLM "
         'neighbors per product, same family, unit and Agribalyse version. Only higher-score swaps enter the search. '
         'Each product counts equally in the mean; points do not measure emissions.<br>Format checks are approximate. '
         'Taste, allergies, dietary suitability, price and stock require separate evidence. Human substitution '

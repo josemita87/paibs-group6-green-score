@@ -1,0 +1,15 @@
+{
+  "version": "finetuned-encoder-v1",
+  "file": "finetuned_embeddings.npy",
+  "file_sha256": "fd911107f442fb212020898f3755ffb3ddaa73a96c7e70c060b2fe2aab735cd1",
+  "base_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "base_model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "weights_updated": true,
+  "rows": 1556,
+  "dimension": 384,
+  "dtype": "int16",
+  "scale": 32767,
+  "row_order": "eligible groups by lowest eligible barcode",
+  "catalog_content_sha256": "d3b6d569a5dfc9c7923c5bdda28880e6877a53a223c78314933ef7dca5561143",
+  "texts_sha256": "d16cb79d96eb04fe5b165b27f06b2387e2fc2cf2457adabc90f34f0d3341ed39"
+}

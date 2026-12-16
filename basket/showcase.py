@@ -19,11 +19,15 @@ FAMILIES = {'breakfast_cereals': 'Breakfast cereal', 'plant_based_milk_alternati
 UNITS = ('g', 'ml', 'g')
 
 
+ENCODERS = {'frozen': 'frozen_embeddings_manifest.json', 'finetuned': 'finetuned_embeddings_manifest.json'}
+
+
 class DemoCatalog:
-    def __init__(self):
+    def __init__(self, encoder: str = 'frozen'):
         rows = pq.read_table(DATA / 'catalog.parquet', filters=[('eligible', '=', True)]).to_pylist()
         products = representatives(rows)
-        manifest = json.loads((DATA / 'frozen_embeddings_manifest.json').read_text())
+        self.encoder_name = encoder
+        manifest = json.loads((DATA / ENCODERS[encoder]).read_text())
         matrix = DATA / manifest['file']
         if (hashlib.sha256(matrix.read_bytes()).hexdigest() != manifest['file_sha256']
                 or texts_sha256(products) != manifest['texts_sha256']):

@@ -61,6 +61,9 @@ data joins and limits: [docs/GENERAL.md](docs/GENERAL.md).
   candidates each into `data/anchored_pairs.json` (step 4).
 - `scripts/encode_frozen.py`: encodes the eligible groups with a pinned pretrained
   encoder into `data/frozen_embeddings.npy` and its manifest (step 6).
+- `scripts/train_encoder.py`: fine-tunes the step-6 encoder with triplet loss on the
+  train partition, selects margin and epochs on validation, scores test once and
+  writes `data/finetuned_report.json` and `data/finetuned_embeddings.npy` (step 7).
 - `scripts/run_baselines.py`: ranks every pair with the untrained baselines into
   `data/baseline_report.json` (step 6).
 - `basket/`: Pydantic basket models, validation and read-only catalog lookup (step 1);
