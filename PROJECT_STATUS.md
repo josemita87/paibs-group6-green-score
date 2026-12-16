@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-16
 
 This is the shared handoff for contributors and AI assistants. Read
 [AGENTS.md](AGENTS.md) before editing and update this file in every commit.
@@ -21,7 +21,7 @@ Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
 evaluated against a human label. The expo now has a restricted three-slot retrieval, selection and comparison UI.
-The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. The general optimizer and fine-tuned substitution model are pending.
+The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. A general optimizer for baskets from 26 aisles, with a climate receipt and an HTTP API, now exists outside the breakfast pipeline (see `docs/GENERAL.md`); its retrieval is not evaluated against any label. The fine-tuned substitution model is pending.
 
 Earlier conversation called raw acquisition “step 1.” In the canonical pipeline
 it is **step 2**. Use the document's 1–13 numbering from now on; do not rename steps.
@@ -227,6 +227,65 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-16 — Any basket: general catalog, two more datasets, climate receipt and API (steps 9–12)
+
+Takes the optimizer beyond the three breakfast families. No pinned step 3–6
+artifact changed; the extension reads them and writes its own files.
+
+- **General catalog.** `basket/general.py` and `scripts/build_general_catalog.py`
+  build `data/general_catalog.parquet`: 2,179 product groups in 26 aisles assigned
+  from category tags, 1,139 outside the breakfast families. Usable rows need name,
+  ingredients, protein/sugars/salt, a France-context score, a g/ml unit and an
+  Agribalyse match. The 553 rows of held-out partition groups (calibration,
+  validation, test) are excluded. Aisle/unit cells under 10 groups are dropped and
+  listed in `data/general_catalog_report.json`.
+- **Datasets.** `scripts/fetch_impact_data.py` pins the ADEME Agribalyse 3.1
+  synthesis table (2,451 foods, Licence Ouverte) and an Open Prices extract
+  (Hugging Face revision `ce52f76`, ODbL): 569 barcodes priced from 2,228 EUR
+  observations, 317 catalog groups. kg CO2e per kg and its six life-cycle stages
+  come from the Agribalyse block already inside the OFF snapshot; ADEME water,
+  land use and EF score are joined on the CIQUAL code (2,178 of 2,179 matched).
+  Cross-check: for Agribalyse 3.2 products, 1,853 of 2,127 OFF CO2 values agree
+  with ADEME within 0.005 kg/kg; 3.1.1 products differ (median 0.13).
+  `DATA_LICENSE.md` attributes both.
+- **Retrieval.** `scripts/encode_general.py` encodes the 2,179 groups with the
+  step-6 frozen encoder and revision (int16, manifest, 398 texts truncated at
+  128 tokens). Alternatives: top 5 cosine neighbours in the same aisle and unit
+  that strictly improve the chosen objective.
+- **Optimizer (step 10).** `basket/optimizer.py` solves any basket exactly with
+  OR-Tools CP-SAT (`ortools==9.15.6755` added to `requirements-app.txt`): locks,
+  swap budget, sugar/salt maxima, protein floor, a cost limit over priced
+  positions and rejected swaps. Objectives: highest summed score or lowest kg
+  CO2e; ties go to fewer swaps, then higher similarity.
+- **Climate receipt (step 11–12).** `basket/receipt.py` and
+  `app/pages/2_Any_basket.py`: kg CO2e before/after by life-cycle stage, a yearly
+  figure for a weekly shop, water, land use, cost where known, nutrients, and
+  per-line reasons, including whether the Agribalyse category changed. "Not for me"
+  removes a swap for the session. The shop's "Optimize my basket" now sends
+  non-breakfast baskets to this page; the top bar links it.
+- **API.** `api/main.py` (FastAPI, `requirements-api.txt`): `/health`, `/aisles`,
+  `/products`, `/products/{code}`, `/products/{code}/alternatives`,
+  `POST /baskets/optimize`. No external call and no language model.
+- **CI.** Installs `requirements-api.txt` and verifies the two extracts, the
+  general catalog against a rebuild and the stored embeddings against their
+  manifest.
+- Validation: the local suite passes 227 tests, 20 new in `tests/test_general.py`
+  and `tests/test_api.py` (aisle order, held-out exclusion, alternatives stay in
+  aisle and improve, CP-SAT optimum equals the per-position maximum when the
+  budget allows, locks, budget, protein floor, infeasible limits, zero extra
+  cost, rejected swaps, receipt sums, API status codes). Every existing
+  `--verify` step and both CI diffs reproduce locally. Drove the running app:
+  example basket saves 0.49 kg CO2e (11.4%) with three swaps; "no extra cost"
+  keeps only the unpriced cheese swap; "Not for me" brings the next cheese; a
+  shop basket holding only ham opens the new page with its 315 g portion.
+  Remote CI not yet observed.
+- Limitations: Agribalyse values are category averages, so most CO2 savings come
+  from changing product type; similarity in the new aisles is unreviewed and the
+  frozen encoder did not beat TF-IDF on the breakfast benchmark; a retrieved
+  alternative can be a poor substitute for its use (sausage meat for sliced ham);
+  prices cover a minority of products; lowering CO2 can raise water use, which
+  the receipt shows; ml is counted as g. See `docs/GENERAL.md`.
 
 ### 2026-12-02 — A catalog map, a world map and a code per product (step 12)
 

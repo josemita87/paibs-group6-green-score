@@ -1,0 +1,5141 @@
+{
+  "0084909000323": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.069,
+    "first_date": "2024-09-27",
+    "last_date": "2024-09-27",
+    "observations": 1
+  },
+  "0084909000583": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.2,
+    "first_date": "2025-01-08",
+    "last_date": "2025-01-08",
+    "observations": 1
+  },
+  "0084909001610": {
+    "countries": [
+      "BE"
+    ],
+    "eur_per_kg": 6.625,
+    "first_date": "2026-04-15",
+    "last_date": "2026-04-15",
+    "observations": 1
+  },
+  "0084909002020": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.8282,
+    "first_date": "2026-08-17",
+    "last_date": "2026-08-17",
+    "observations": 1
+  },
+  "0084909002198": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 35.0,
+    "first_date": "2026-09-05",
+    "last_date": "2026-09-05",
+    "observations": 1
+  },
+  "0084909002976": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.1718,
+    "first_date": "2026-09-18",
+    "last_date": "2026-09-18",
+    "observations": 1
+  },
+  "0084909005465": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 35.0,
+    "first_date": "2026-09-05",
+    "last_date": "2026-09-05",
+    "observations": 1
+  },
+  "0084909009005": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 19.8,
+    "first_date": "2026-10-28",
+    "last_date": "2026-10-28",
+    "observations": 1
+  },
+  "0084909210074": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.8235,
+    "first_date": "2026-08-17",
+    "last_date": "2026-08-17",
+    "observations": 1
+  },
+  "0084909210579": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.1858,
+    "first_date": "2024-08-29",
+    "last_date": "2024-08-29",
+    "observations": 1
+  },
+  "0084909304438": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.2,
+    "first_date": "2025-01-08",
+    "last_date": "2025-01-08",
+    "observations": 1
+  },
+  "0783054219405": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.7632,
+    "first_date": "2024-09-18",
+    "last_date": "2024-09-18",
+    "observations": 1
+  },
+  "20174583": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 10.3333,
+    "first_date": "2026-06-04",
+    "last_date": "2026-06-04",
+    "observations": 1
+  },
+  "20908355": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 14.95,
+    "first_date": "2026-10-05",
+    "last_date": "2026-10-05",
+    "observations": 1
+  },
+  "20917289": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.58,
+    "first_date": "2026-01-08",
+    "last_date": "2026-04-09",
+    "observations": 3
+  },
+  "20917609": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.2,
+    "first_date": "2025-05-05",
+    "last_date": "2025-05-05",
+    "observations": 1
+  },
+  "20917906": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 6.6,
+    "first_date": "2024-11-02",
+    "last_date": "2024-11-02",
+    "observations": 1
+  },
+  "20917920": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 2.19,
+    "first_date": "2026-06-19",
+    "last_date": "2026-06-19",
+    "observations": 1
+  },
+  "20917937": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 2.29,
+    "first_date": "2025-12-29",
+    "last_date": "2025-12-29",
+    "observations": 1
+  },
+  "20920210": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.08,
+    "first_date": "2025-05-27",
+    "last_date": "2026-11-07",
+    "observations": 2
+  },
+  "20920333": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 4.725,
+    "first_date": "2026-11-28",
+    "last_date": "2026-11-28",
+    "observations": 1
+  },
+  "20927790": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.6111,
+    "first_date": "2025-01-29",
+    "last_date": "2025-01-29",
+    "observations": 1
+  },
+  "20927905": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.075,
+    "first_date": "2024-10-13",
+    "last_date": "2024-10-13",
+    "observations": 1
+  },
+  "20937034": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 6.2667,
+    "first_date": "2024-07-02",
+    "last_date": "2026-09-12",
+    "observations": 2
+  },
+  "20942182": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.24,
+    "first_date": "2026-02-24",
+    "last_date": "2026-11-11",
+    "observations": 4
+  },
+  "20944292": {
+    "countries": [
+      "ES"
+    ],
+    "eur_per_kg": 0.91,
+    "first_date": "2024-07-26",
+    "last_date": "2024-07-26",
+    "observations": 1
+  },
+  "20954406": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 4.76,
+    "first_date": "2026-11-14",
+    "last_date": "2026-11-14",
+    "observations": 1
+  },
+  "20983536": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 15.8333,
+    "first_date": "2024-10-29",
+    "last_date": "2024-10-29",
+    "observations": 1
+  },
+  "20995706": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.3929,
+    "first_date": "2025-08-26",
+    "last_date": "2026-07-11",
+    "observations": 2
+  },
+  "20995751": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.7,
+    "first_date": "2026-09-16",
+    "last_date": "2026-09-16",
+    "observations": 1
+  },
+  "20996147": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 5.5278,
+    "first_date": "2024-11-23",
+    "last_date": "2024-11-23",
+    "observations": 1
+  },
+  "20996673": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.4,
+    "first_date": "2024-08-19",
+    "last_date": "2025-02-28",
+    "observations": 3
+  },
+  "20996697": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.7333,
+    "first_date": "2024-05-14",
+    "last_date": "2024-10-29",
+    "observations": 2
+  },
+  "20997038": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 20.5,
+    "first_date": "2024-10-23",
+    "last_date": "2026-10-09",
+    "observations": 2
+  },
+  "20997052": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 16.4,
+    "first_date": "2024-08-23",
+    "last_date": "2025-03-19",
+    "observations": 2
+  },
+  "2111090003999": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 7.98,
+    "first_date": "2026-06-03",
+    "last_date": "2026-06-03",
+    "observations": 1
+  },
+  "29039111": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 5.18,
+    "first_date": "2024-05-14",
+    "last_date": "2024-05-14",
+    "observations": 1
+  },
+  "3021762412198": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.4722,
+    "first_date": "2024-02-10",
+    "last_date": "2026-08-23",
+    "observations": 3
+  },
+  "3023290001950": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.65,
+    "first_date": "2026-02-05",
+    "last_date": "2026-02-21",
+    "observations": 2
+  },
+  "3023290001998": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.1867,
+    "first_date": "2022-06-18",
+    "last_date": "2023-03-24",
+    "observations": 2
+  },
+  "3023290002018": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 22.4,
+    "first_date": "2026-02-21",
+    "last_date": "2026-04-05",
+    "observations": 3
+  },
+  "3023290005576": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.78,
+    "first_date": "2024-04-06",
+    "last_date": "2026-04-05",
+    "observations": 7
+  },
+  "3023290009116": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.8644,
+    "first_date": "2026-02-08",
+    "last_date": "2026-09-02",
+    "observations": 3
+  },
+  "3023290010464": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.76,
+    "first_date": "2022-09-10",
+    "last_date": "2025-10-05",
+    "observations": 9
+  },
+  "3023290011546": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.14,
+    "first_date": "2026-02-08",
+    "last_date": "2026-02-22",
+    "observations": 2
+  },
+  "3023290014080": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.8,
+    "first_date": "2023-11-18",
+    "last_date": "2026-10-04",
+    "observations": 16
+  },
+  "3023290021286": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.64,
+    "first_date": "2024-02-13",
+    "last_date": "2024-02-27",
+    "observations": 2
+  },
+  "3023290022566": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.9867,
+    "first_date": "2022-06-18",
+    "last_date": "2024-03-06",
+    "observations": 2
+  },
+  "3023290101957": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.4,
+    "first_date": "2026-02-09",
+    "last_date": "2026-03-26",
+    "observations": 2
+  },
+  "3023290101964": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.0,
+    "first_date": "2026-01-27",
+    "last_date": "2026-04-15",
+    "observations": 8
+  },
+  "3023290101995": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.79,
+    "first_date": "2023-04-24",
+    "last_date": "2026-03-24",
+    "observations": 5
+  },
+  "3023290103494": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.14,
+    "first_date": "2026-02-08",
+    "last_date": "2026-02-22",
+    "observations": 2
+  },
+  "3023290115251": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.1,
+    "first_date": "2026-02-05",
+    "last_date": "2026-04-05",
+    "observations": 5
+  },
+  "3023290115282": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.78,
+    "first_date": "2025-10-05",
+    "last_date": "2026-04-05",
+    "observations": 7
+  },
+  "3023290223055": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.59,
+    "first_date": "2026-03-14",
+    "last_date": "2026-03-14",
+    "observations": 1
+  },
+  "3023290234709": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.2534,
+    "first_date": "2022-11-19",
+    "last_date": "2024-03-09",
+    "observations": 2
+  },
+  "3023290234839": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.93,
+    "first_date": "2024-02-13",
+    "last_date": "2026-03-24",
+    "observations": 6
+  },
+  "3023290234853": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.1,
+    "first_date": "2026-02-04",
+    "last_date": "2026-02-18",
+    "observations": 3
+  },
+  "3023290234860": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7,
+    "first_date": "2026-02-04",
+    "last_date": "2026-03-26",
+    "observations": 6
+  },
+  "3023290400326": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.1146,
+    "first_date": "2026-02-14",
+    "last_date": "2026-03-07",
+    "observations": 2
+  },
+  "3023290400333": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.1458,
+    "first_date": "2024-01-19",
+    "last_date": "2026-04-02",
+    "observations": 5
+  },
+  "3023290419694": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.84,
+    "first_date": "2024-03-07",
+    "last_date": "2024-09-14",
+    "observations": 2
+  },
+  "3023290419700": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.84,
+    "first_date": "2024-03-07",
+    "last_date": "2024-09-14",
+    "observations": 2
+  },
+  "3023290600023": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.0267,
+    "first_date": "2026-04-11",
+    "last_date": "2026-04-11",
+    "observations": 1
+  },
+  "3023290621042": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 22.3571,
+    "first_date": "2026-02-02",
+    "last_date": "2026-02-02",
+    "observations": 1
+  },
+  "3023290799482": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.9,
+    "first_date": "2024-03-07",
+    "last_date": "2024-03-07",
+    "observations": 1
+  },
+  "3023291122005": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.65,
+    "first_date": "2022-05-15",
+    "last_date": "2026-04-05",
+    "observations": 10
+  },
+  "3023291169031": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.39,
+    "first_date": "2026-02-08",
+    "last_date": "2026-02-08",
+    "observations": 1
+  },
+  "3023291172123": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.76,
+    "first_date": "2026-02-08",
+    "last_date": "2026-03-01",
+    "observations": 2
+  },
+  "3033490004514": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.95,
+    "first_date": "2025-02-05",
+    "last_date": "2026-03-23",
+    "observations": 2
+  },
+  "3033490004521": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.98,
+    "first_date": "2019-05-02",
+    "last_date": "2026-03-26",
+    "observations": 13
+  },
+  "3033490004538": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.9267,
+    "first_date": "2021-03-04",
+    "last_date": "2026-04-11",
+    "observations": 5
+  },
+  "3033490004545": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.7975,
+    "first_date": "2024-01-13",
+    "last_date": "2026-04-11",
+    "observations": 4
+  },
+  "3033490004569": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.79,
+    "first_date": "2024-04-04",
+    "last_date": "2026-04-11",
+    "observations": 2
+  },
+  "3033490004576": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.3425,
+    "first_date": "2024-02-13",
+    "last_date": "2026-04-11",
+    "observations": 4
+  },
+  "3033490004583": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.12,
+    "first_date": "2023-08-02",
+    "last_date": "2026-10-04",
+    "observations": 6
+  },
+  "3033490004590": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.725,
+    "first_date": "2024-02-13",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3033490004613": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.44,
+    "first_date": "2026-03-08",
+    "last_date": "2026-03-08",
+    "observations": 1
+  },
+  "3033490175993": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.79,
+    "first_date": "2026-03-23",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3033490192037": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.625,
+    "first_date": "2026-02-09",
+    "last_date": "2026-02-09",
+    "observations": 1
+  },
+  "3033490545185": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.95,
+    "first_date": "2026-02-13",
+    "last_date": "2026-02-13",
+    "observations": 1
+  },
+  "3033490594589": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.945,
+    "first_date": "2026-10-26",
+    "last_date": "2026-10-26",
+    "observations": 1
+  },
+  "3033490613983": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.6667,
+    "first_date": "2026-01-27",
+    "last_date": "2026-09-30",
+    "observations": 4
+  },
+  "3033490699833": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.78,
+    "first_date": "2024-09-05",
+    "last_date": "2026-03-08",
+    "observations": 5
+  },
+  "3033490907723": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.29,
+    "first_date": "2026-02-08",
+    "last_date": "2026-03-08",
+    "observations": 3
+  },
+  "3033490917401": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.26,
+    "first_date": "2026-02-09",
+    "last_date": "2026-02-09",
+    "observations": 1
+  },
+  "3033491010064": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.5933,
+    "first_date": "2026-03-24",
+    "last_date": "2026-03-24",
+    "observations": 1
+  },
+  "3033491010071": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.435,
+    "first_date": "2026-04-11",
+    "last_date": "2026-04-11",
+    "observations": 1
+  },
+  "3033491139390": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.2167,
+    "first_date": "2022-05-02",
+    "last_date": "2022-12-17",
+    "observations": 2
+  },
+  "3033491143014": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.9,
+    "first_date": "2026-02-07",
+    "last_date": "2026-02-07",
+    "observations": 1
+  },
+  "3033491143021": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.87,
+    "first_date": "2026-03-24",
+    "last_date": "2026-03-24",
+    "observations": 1
+  },
+  "3033491147067": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.5,
+    "first_date": "2018-03-27",
+    "last_date": "2026-11-01",
+    "observations": 83
+  },
+  "3033491161797": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.7857,
+    "first_date": "2026-03-27",
+    "last_date": "2026-12-09",
+    "observations": 2
+  },
+  "3033491199592": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.7,
+    "first_date": "2026-01-30",
+    "last_date": "2026-01-30",
+    "observations": 1
+  },
+  "3033491213199": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.1208,
+    "first_date": "2022-05-10",
+    "last_date": "2026-03-23",
+    "observations": 2
+  },
+  "3033491213205": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.5,
+    "first_date": "2025-11-27",
+    "last_date": "2026-02-08",
+    "observations": 2
+  },
+  "3033491213212": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7625,
+    "first_date": "2025-06-21",
+    "last_date": "2026-09-24",
+    "observations": 9
+  },
+  "3033491214288": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.39,
+    "first_date": "2026-02-11",
+    "last_date": "2026-02-11",
+    "observations": 1
+  },
+  "3033491214479": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.525,
+    "first_date": "2026-01-30",
+    "last_date": "2026-03-24",
+    "observations": 4
+  },
+  "3033491214509": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.85,
+    "first_date": "2022-07-26",
+    "last_date": "2026-04-02",
+    "observations": 6
+  },
+  "3033491225222": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.1167,
+    "first_date": "2026-02-08",
+    "last_date": "2026-03-07",
+    "observations": 3
+  },
+  "3033491225253": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.4333,
+    "first_date": "2024-02-11",
+    "last_date": "2026-03-27",
+    "observations": 4
+  },
+  "3033491225260": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.9889,
+    "first_date": "2026-01-29",
+    "last_date": "2026-01-29",
+    "observations": 1
+  },
+  "3033491225277": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.725,
+    "first_date": "2026-04-11",
+    "last_date": "2026-04-11",
+    "observations": 1
+  },
+  "3033491225307": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.9833,
+    "first_date": "2026-01-24",
+    "last_date": "2026-02-21",
+    "observations": 4
+  },
+  "3033491227097": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.5714,
+    "first_date": "2024-10-25",
+    "last_date": "2026-12-09",
+    "observations": 9
+  },
+  "3033491233661": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.1125,
+    "first_date": "2026-03-27",
+    "last_date": "2026-03-27",
+    "observations": 1
+  },
+  "3033491233692": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7667,
+    "first_date": "2026-02-01",
+    "last_date": "2026-12-09",
+    "observations": 5
+  },
+  "3033491235405": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.5208,
+    "first_date": "2026-02-08",
+    "last_date": "2026-12-09",
+    "observations": 6
+  },
+  "3033491267642": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.4916,
+    "first_date": "2023-05-16",
+    "last_date": "2026-09-05",
+    "observations": 6
+  },
+  "3033491273827": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.7125,
+    "first_date": "2026-03-23",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3033491274008": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.34,
+    "first_date": "2020-12-03",
+    "last_date": "2020-12-03",
+    "observations": 1
+  },
+  "3033491276606": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.1733,
+    "first_date": "2026-02-08",
+    "last_date": "2026-02-08",
+    "observations": 1
+  },
+  "3033491312885": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.8375,
+    "first_date": "2025-11-16",
+    "last_date": "2025-11-16",
+    "observations": 1
+  },
+  "3033491312915": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 40.2,
+    "first_date": "2026-02-08",
+    "last_date": "2026-02-08",
+    "observations": 1
+  },
+  "3041091677747": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.5,
+    "first_date": "2025-10-04",
+    "last_date": "2025-11-23",
+    "observations": 2
+  },
+  "3046920008495": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 49.095,
+    "first_date": "2024-11-27",
+    "last_date": "2025-11-21",
+    "observations": 2
+  },
+  "3073781108613": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 16.72,
+    "first_date": "2020-05-12",
+    "last_date": "2026-09-28",
+    "observations": 17
+  },
+  "3124480191052": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.02,
+    "first_date": "2022-05-27",
+    "last_date": "2026-03-02",
+    "observations": 2
+  },
+  "3144550010434": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 96.1111,
+    "first_date": "2025-02-01",
+    "last_date": "2025-02-01",
+    "observations": 1
+  },
+  "3168930159711": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.2878,
+    "first_date": "2024-11-07",
+    "last_date": "2026-08-25",
+    "observations": 2
+  },
+  "3168930163961": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7027,
+    "first_date": "2021-04-28",
+    "last_date": "2021-04-28",
+    "observations": 1
+  },
+  "3222477013469": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.66,
+    "first_date": "2025-05-15",
+    "last_date": "2025-05-15",
+    "observations": 1
+  },
+  "3229820782560": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.64,
+    "first_date": "2024-01-09",
+    "last_date": "2026-11-28",
+    "observations": 15
+  },
+  "3229820784946": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.89,
+    "first_date": "2023-08-20",
+    "last_date": "2026-09-12",
+    "observations": 19
+  },
+  "3229820786599": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.2534,
+    "first_date": "2025-03-06",
+    "last_date": "2026-11-28",
+    "observations": 8
+  },
+  "3229820786605": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.25,
+    "first_date": "2023-05-10",
+    "last_date": "2026-11-28",
+    "observations": 8
+  },
+  "3229820787008": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.51,
+    "first_date": "2021-09-13",
+    "last_date": "2026-11-26",
+    "observations": 22
+  },
+  "3229820787015": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.85,
+    "first_date": "2020-03-29",
+    "last_date": "2026-10-11",
+    "observations": 34
+  },
+  "3229820788470": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.04,
+    "first_date": "2026-03-15",
+    "last_date": "2026-03-15",
+    "observations": 1
+  },
+  "3229820789002": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.84,
+    "first_date": "2024-09-22",
+    "last_date": "2026-10-03",
+    "observations": 22
+  },
+  "3229820789415": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.23,
+    "first_date": "2024-03-23",
+    "last_date": "2024-03-23",
+    "observations": 1
+  },
+  "3229820789910": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.15,
+    "first_date": "2024-09-28",
+    "last_date": "2026-10-27",
+    "observations": 16
+  },
+  "3229820789927": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.4,
+    "first_date": "2024-09-22",
+    "last_date": "2026-10-27",
+    "observations": 7
+  },
+  "3229820790220": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.61,
+    "first_date": "2026-03-15",
+    "last_date": "2026-03-15",
+    "observations": 1
+  },
+  "3229820791821": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.07,
+    "first_date": "2024-06-10",
+    "last_date": "2026-11-04",
+    "observations": 12
+  },
+  "3229820792132": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.2,
+    "first_date": "2023-08-23",
+    "last_date": "2026-11-26",
+    "observations": 24
+  },
+  "3229820792958": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.48,
+    "first_date": "2024-01-16",
+    "last_date": "2025-12-12",
+    "observations": 3
+  },
+  "3229820792965": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.76,
+    "first_date": "2025-12-12",
+    "last_date": "2026-11-28",
+    "observations": 4
+  },
+  "3229820793665": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.12,
+    "first_date": "2024-09-22",
+    "last_date": "2026-05-28",
+    "observations": 8
+  },
+  "3229820793689": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.19,
+    "first_date": "2024-01-16",
+    "last_date": "2026-10-03",
+    "observations": 17
+  },
+  "3229820793696": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.1067,
+    "first_date": "2024-02-10",
+    "last_date": "2026-02-11",
+    "observations": 3
+  },
+  "3229820793702": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.0533,
+    "first_date": "2026-01-28",
+    "last_date": "2026-02-11",
+    "observations": 3
+  },
+  "3229820793764": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.21,
+    "first_date": "2024-03-23",
+    "last_date": "2026-10-11",
+    "observations": 12
+  },
+  "3229820793924": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.1667,
+    "first_date": "2026-02-07",
+    "last_date": "2026-09-04",
+    "observations": 4
+  },
+  "3229820794549": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.4933,
+    "first_date": "2024-11-02",
+    "last_date": "2026-11-28",
+    "observations": 8
+  },
+  "3229820794556": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.3333,
+    "first_date": "2024-01-09",
+    "last_date": "2026-11-28",
+    "observations": 6
+  },
+  "3229820794839": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.3067,
+    "first_date": "2025-01-11",
+    "last_date": "2025-01-11",
+    "observations": 1
+  },
+  "3229820794846": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.64,
+    "first_date": "2024-01-16",
+    "last_date": "2025-01-11",
+    "observations": 2
+  },
+  "3229820795492": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.695,
+    "first_date": "2025-01-03",
+    "last_date": "2026-11-04",
+    "observations": 4
+  },
+  "3229820795508": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.98,
+    "first_date": "2024-03-23",
+    "last_date": "2026-02-13",
+    "observations": 7
+  },
+  "3229820795515": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.36,
+    "first_date": "2026-03-13",
+    "last_date": "2026-09-14",
+    "observations": 3
+  },
+  "3229820795652": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.65,
+    "first_date": "2025-09-30",
+    "last_date": "2025-09-30",
+    "observations": 1
+  },
+  "3229820796451": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.1429,
+    "first_date": "2024-01-16",
+    "last_date": "2026-11-28",
+    "observations": 9
+  },
+  "3229820796468": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.9143,
+    "first_date": "2026-01-10",
+    "last_date": "2026-02-18",
+    "observations": 2
+  },
+  "3229820796550": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.3,
+    "first_date": "2024-01-03",
+    "last_date": "2026-11-10",
+    "observations": 17
+  },
+  "3229820796857": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.4778,
+    "first_date": "2024-10-05",
+    "last_date": "2026-11-28",
+    "observations": 7
+  },
+  "3245414804708": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.6,
+    "first_date": "2025-03-04",
+    "last_date": "2025-03-04",
+    "observations": 1
+  },
+  "3250391008575": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 0.4917,
+    "first_date": "2025-10-04",
+    "last_date": "2025-10-04",
+    "observations": 1
+  },
+  "3250392052409": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.725,
+    "first_date": "2026-07-04",
+    "last_date": "2026-07-04",
+    "observations": 1
+  },
+  "3250393068805": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.75,
+    "first_date": "2026-10-07",
+    "last_date": "2026-10-07",
+    "observations": 1
+  },
+  "3256227113093": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 20.65,
+    "first_date": "2024-10-16",
+    "last_date": "2026-10-08",
+    "observations": 2
+  },
+  "3256227461958": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.3333,
+    "first_date": "2026-11-02",
+    "last_date": "2026-11-02",
+    "observations": 1
+  },
+  "3256227463488": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.5,
+    "first_date": "2024-03-30",
+    "last_date": "2025-12-26",
+    "observations": 2
+  },
+  "3256227744754": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.7333,
+    "first_date": "2026-10-08",
+    "last_date": "2026-10-08",
+    "observations": 1
+  },
+  "3256228439802": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.73,
+    "first_date": "2025-01-07",
+    "last_date": "2025-01-07",
+    "observations": 1
+  },
+  "3256228942241": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.075,
+    "first_date": "2024-01-22",
+    "last_date": "2026-02-10",
+    "observations": 2
+  },
+  "3257986843344": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.32,
+    "first_date": "2024-02-24",
+    "last_date": "2024-02-24",
+    "observations": 1
+  },
+  "3263670003468": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 26.1875,
+    "first_date": "2024-03-11",
+    "last_date": "2024-11-19",
+    "observations": 3
+  },
+  "3269710112824": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 37.8462,
+    "first_date": "2025-09-13",
+    "last_date": "2026-05-09",
+    "observations": 2
+  },
+  "3273120019499": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 28.8571,
+    "first_date": "2025-04-25",
+    "last_date": "2025-04-25",
+    "observations": 1
+  },
+  "3273120019963": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.4286,
+    "first_date": "2024-12-19",
+    "last_date": "2024-12-19",
+    "observations": 1
+  },
+  "3273120019987": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.5714,
+    "first_date": "2024-12-19",
+    "last_date": "2026-11-07",
+    "observations": 3
+  },
+  "3273120021003": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.25,
+    "first_date": "2024-12-19",
+    "last_date": "2024-12-21",
+    "observations": 2
+  },
+  "3273120021478": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.86,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3273120022918": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 16.4,
+    "first_date": "2024-05-14",
+    "last_date": "2026-04-18",
+    "observations": 5
+  },
+  "3273120027135": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.8667,
+    "first_date": "2026-02-11",
+    "last_date": "2026-02-11",
+    "observations": 1
+  },
+  "3273120027142": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.8667,
+    "first_date": "2026-02-11",
+    "last_date": "2026-02-11",
+    "observations": 1
+  },
+  "3273120027166": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.52,
+    "first_date": "2026-02-11",
+    "last_date": "2026-02-11",
+    "observations": 1
+  },
+  "3273120027241": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.87,
+    "first_date": "2026-02-11",
+    "last_date": "2026-11-21",
+    "observations": 2
+  },
+  "3273120027531": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.76,
+    "first_date": "2023-03-22",
+    "last_date": "2023-03-22",
+    "observations": 1
+  },
+  "3273120028491": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.3,
+    "first_date": "2026-11-07",
+    "last_date": "2026-11-07",
+    "observations": 1
+  },
+  "3273220080108": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.68,
+    "first_date": "2024-08-24",
+    "last_date": "2026-09-12",
+    "observations": 17
+  },
+  "3273220080207": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.77,
+    "first_date": "2024-09-28",
+    "last_date": "2026-12-09",
+    "observations": 11
+  },
+  "3273220080306": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.14,
+    "first_date": "2024-05-26",
+    "last_date": "2026-09-04",
+    "observations": 6
+  },
+  "3273220080382": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.345,
+    "first_date": "2026-02-07",
+    "last_date": "2026-09-04",
+    "observations": 4
+  },
+  "3273220082089": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.4,
+    "first_date": "2022-02-25",
+    "last_date": "2026-10-03",
+    "observations": 24
+  },
+  "3273220083000": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.175,
+    "first_date": "2022-01-28",
+    "last_date": "2026-12-09",
+    "observations": 59
+  },
+  "3273220083406": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7,
+    "first_date": "2024-02-22",
+    "last_date": "2026-10-03",
+    "observations": 11
+  },
+  "3273220130155": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.075,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3273220130407": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.99,
+    "first_date": "2024-04-22",
+    "last_date": "2025-03-19",
+    "observations": 2
+  },
+  "3273220130438": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.49,
+    "first_date": "2024-04-22",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "3273220133989": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.3,
+    "first_date": "2021-01-30",
+    "last_date": "2024-04-22",
+    "observations": 7
+  },
+  "3273220135402": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.84,
+    "first_date": "2024-04-15",
+    "last_date": "2025-09-17",
+    "observations": 3
+  },
+  "3273220135532": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.1,
+    "first_date": "2024-04-15",
+    "last_date": "2025-08-09",
+    "observations": 5
+  },
+  "3273220140178": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.48,
+    "first_date": "2024-04-03",
+    "last_date": "2025-11-03",
+    "observations": 3
+  },
+  "3273220140604": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 22.0,
+    "first_date": "2026-09-12",
+    "last_date": "2026-09-12",
+    "observations": 1
+  },
+  "3273220140635": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.4,
+    "first_date": "2024-04-03",
+    "last_date": "2024-04-03",
+    "observations": 1
+  },
+  "3273220140789": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.96,
+    "first_date": "2024-04-22",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "3273220140857": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 15.16,
+    "first_date": "2024-04-22",
+    "last_date": "2026-09-12",
+    "observations": 4
+  },
+  "3273220140888": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.8,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3273220140970": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.1875,
+    "first_date": "2025-08-09",
+    "last_date": "2025-08-09",
+    "observations": 1
+  },
+  "3273220140987": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.0625,
+    "first_date": "2024-09-30",
+    "last_date": "2024-09-30",
+    "observations": 1
+  },
+  "3273220141076": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.2125,
+    "first_date": "2024-11-19",
+    "last_date": "2026-07-13",
+    "observations": 2
+  },
+  "3273220178003": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.15,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3273220180112": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.65,
+    "first_date": "2021-12-28",
+    "last_date": "2026-09-12",
+    "observations": 9
+  },
+  "3273220180259": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.095,
+    "first_date": "2024-04-22",
+    "last_date": "2026-09-12",
+    "observations": 4
+  },
+  "3273220182543": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.825,
+    "first_date": "2024-04-22",
+    "last_date": "2026-07-20",
+    "observations": 2
+  },
+  "3273220183328": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.525,
+    "first_date": "2024-04-22",
+    "last_date": "2026-09-21",
+    "observations": 6
+  },
+  "3273220530351": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.94,
+    "first_date": "2022-08-17",
+    "last_date": "2026-02-14",
+    "observations": 12
+  },
+  "3273220530375": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.3,
+    "first_date": "2024-09-05",
+    "last_date": "2026-02-09",
+    "observations": 3
+  },
+  "3273220530542": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 19.9,
+    "first_date": "2025-03-16",
+    "last_date": "2025-03-16",
+    "observations": 1
+  },
+  "3273220540015": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.88,
+    "first_date": "2024-01-29",
+    "last_date": "2026-03-13",
+    "observations": 4
+  },
+  "3273220540558": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.1304,
+    "first_date": "2026-03-26",
+    "last_date": "2026-03-26",
+    "observations": 1
+  },
+  "3273220540695": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.28,
+    "first_date": "2026-01-23",
+    "last_date": "2026-01-23",
+    "observations": 1
+  },
+  "3273220540855": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.74,
+    "first_date": "2026-02-05",
+    "last_date": "2026-11-02",
+    "observations": 4
+  },
+  "3273220540886": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.36,
+    "first_date": "2025-10-21",
+    "last_date": "2026-03-26",
+    "observations": 3
+  },
+  "3273227080279": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.99,
+    "first_date": "2025-01-06",
+    "last_date": "2025-01-06",
+    "observations": 1
+  },
+  "3278690085639": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.4,
+    "first_date": "2026-02-21",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3278690085691": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.8,
+    "first_date": "2023-12-20",
+    "last_date": "2023-12-20",
+    "observations": 1
+  },
+  "3278692100439": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.7,
+    "first_date": "2026-11-10",
+    "last_date": "2026-11-10",
+    "observations": 1
+  },
+  "3278692111145": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.74,
+    "first_date": "2026-02-02",
+    "last_date": "2026-10-31",
+    "observations": 3
+  },
+  "3278692111169": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.92,
+    "first_date": "2026-02-11",
+    "last_date": "2026-10-04",
+    "observations": 5
+  },
+  "3278692311149": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.58,
+    "first_date": "2026-03-30",
+    "last_date": "2026-03-30",
+    "observations": 1
+  },
+  "3278692363148": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.4,
+    "first_date": "2026-03-26",
+    "last_date": "2026-03-26",
+    "observations": 1
+  },
+  "3278692363179": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.55,
+    "first_date": "2026-02-21",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3278692363247": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.06,
+    "first_date": "2026-03-26",
+    "last_date": "2026-03-26",
+    "observations": 1
+  },
+  "3278692363254": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.7,
+    "first_date": "2026-03-26",
+    "last_date": "2026-04-11",
+    "observations": 2
+  },
+  "3278692363261": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.66,
+    "first_date": "2026-02-21",
+    "last_date": "2026-03-24",
+    "observations": 2
+  },
+  "3278692363339": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.8,
+    "first_date": "2026-02-21",
+    "last_date": "2026-03-24",
+    "observations": 3
+  },
+  "3278692420025": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.21,
+    "first_date": "2026-02-21",
+    "last_date": "2026-03-23",
+    "observations": 2
+  },
+  "3278692420032": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.48,
+    "first_date": "2026-03-26",
+    "last_date": "2026-03-26",
+    "observations": 1
+  },
+  "3278692500116": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.42,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3278693504083": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.82,
+    "first_date": "2026-02-04",
+    "last_date": "2026-03-27",
+    "observations": 2
+  },
+  "3278699005010": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.3,
+    "first_date": "2024-10-21",
+    "last_date": "2024-10-21",
+    "observations": 1
+  },
+  "3278699005027": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.34,
+    "first_date": "2022-11-12",
+    "last_date": "2025-12-10",
+    "observations": 4
+  },
+  "3279231142002": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.2143,
+    "first_date": "2026-01-31",
+    "last_date": "2026-03-07",
+    "observations": 4
+  },
+  "3279231145003": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0714,
+    "first_date": "2025-06-27",
+    "last_date": "2025-06-27",
+    "observations": 1
+  },
+  "3279231146000": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.9643,
+    "first_date": "2026-02-04",
+    "last_date": "2026-02-04",
+    "observations": 1
+  },
+  "3279231149001": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.5357,
+    "first_date": "2026-01-27",
+    "last_date": "2026-03-07",
+    "observations": 7
+  },
+  "3279231182008": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0938,
+    "first_date": "2026-01-27",
+    "last_date": "2026-09-19",
+    "observations": 9
+  },
+  "3279231183005": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.4688,
+    "first_date": "2026-02-04",
+    "last_date": "2026-04-05",
+    "observations": 5
+  },
+  "3279231187003": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.4062,
+    "first_date": "2026-01-31",
+    "last_date": "2026-03-07",
+    "observations": 4
+  },
+  "3280240000030": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.24,
+    "first_date": "2026-08-23",
+    "last_date": "2026-12-09",
+    "observations": 2
+  },
+  "3302740048715": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.9524,
+    "first_date": "2026-04-20",
+    "last_date": "2026-04-20",
+    "observations": 2
+  },
+  "3307350010251": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.3,
+    "first_date": "2024-09-14",
+    "last_date": "2026-11-10",
+    "observations": 3
+  },
+  "3329483101200": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.0,
+    "first_date": "2026-11-07",
+    "last_date": "2026-11-07",
+    "observations": 1
+  },
+  "3329483323756": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.6267,
+    "first_date": "2023-11-27",
+    "last_date": "2023-11-27",
+    "observations": 1
+  },
+  "3329483413754": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.04,
+    "first_date": "2023-11-27",
+    "last_date": "2023-11-27",
+    "observations": 1
+  },
+  "3329483512006": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.15,
+    "first_date": "2023-11-27",
+    "last_date": "2023-11-27",
+    "observations": 1
+  },
+  "3329483522500": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.48,
+    "first_date": "2023-11-27",
+    "last_date": "2023-11-27",
+    "observations": 1
+  },
+  "3329483601205": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.98,
+    "first_date": "2026-11-07",
+    "last_date": "2026-11-07",
+    "observations": 1
+  },
+  "3329483611204": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.9,
+    "first_date": "2026-11-07",
+    "last_date": "2026-11-07",
+    "observations": 1
+  },
+  "3329483801209": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.16,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3329489070012": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.59,
+    "first_date": "2023-11-27",
+    "last_date": "2025-12-31",
+    "observations": 5
+  },
+  "3329489070029": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.18,
+    "first_date": "2023-11-27",
+    "last_date": "2023-11-27",
+    "observations": 1
+  },
+  "3329489070043": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.62,
+    "first_date": "2023-11-27",
+    "last_date": "2025-12-31",
+    "observations": 5
+  },
+  "3329489070050": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.33,
+    "first_date": "2023-11-27",
+    "last_date": "2025-12-31",
+    "observations": 5
+  },
+  "3329770048676": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.06,
+    "first_date": "2026-02-14",
+    "last_date": "2026-03-01",
+    "observations": 3
+  },
+  "3329770048683": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.66,
+    "first_date": "2026-02-15",
+    "last_date": "2026-03-01",
+    "observations": 2
+  },
+  "3329770048690": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.8,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3329770048706": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.9625,
+    "first_date": "2024-06-27",
+    "last_date": "2026-03-07",
+    "observations": 14
+  },
+  "3329770052017": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.6275,
+    "first_date": "2023-09-12",
+    "last_date": "2026-04-11",
+    "observations": 2
+  },
+  "3329770052024": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.6425,
+    "first_date": "2026-03-24",
+    "last_date": "2026-04-11",
+    "observations": 2
+  },
+  "3329770052031": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.6,
+    "first_date": "2025-05-25",
+    "last_date": "2026-07-21",
+    "observations": 9
+  },
+  "3329770052116": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.38,
+    "first_date": "2018-11-30",
+    "last_date": "2018-11-30",
+    "observations": 1
+  },
+  "3329770052444": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.225,
+    "first_date": "2026-01-24",
+    "last_date": "2026-03-07",
+    "observations": 3
+  },
+  "3329770053472": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.7882,
+    "first_date": "2025-09-26",
+    "last_date": "2025-09-26",
+    "observations": 1
+  },
+  "3329770053939": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.93,
+    "first_date": "2024-08-10",
+    "last_date": "2026-03-07",
+    "observations": 3
+  },
+  "3329770053953": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.43,
+    "first_date": "2026-03-07",
+    "last_date": "2026-03-07",
+    "observations": 1
+  },
+  "3329770056039": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.3333,
+    "first_date": "2023-03-25",
+    "last_date": "2023-03-25",
+    "observations": 1
+  },
+  "3329770056053": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.5185,
+    "first_date": "2026-01-24",
+    "last_date": "2026-03-27",
+    "observations": 4
+  },
+  "3329770056060": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.9722,
+    "first_date": "2020-02-14",
+    "last_date": "2020-02-14",
+    "observations": 1
+  },
+  "3329770060845": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.7441,
+    "first_date": "2023-10-26",
+    "last_date": "2026-04-05",
+    "observations": 4
+  },
+  "3329770060876": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.5714,
+    "first_date": "2023-10-26",
+    "last_date": "2026-04-05",
+    "observations": 3
+  },
+  "3329770061194": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.2916,
+    "first_date": "2026-01-30",
+    "last_date": "2026-03-27",
+    "observations": 2
+  },
+  "3329770061507": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.8333,
+    "first_date": "2023-11-23",
+    "last_date": "2026-04-05",
+    "observations": 10
+  },
+  "3329770061514": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.869,
+    "first_date": "2024-12-12",
+    "last_date": "2026-04-05",
+    "observations": 5
+  },
+  "3336413246733": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.5,
+    "first_date": "2025-07-08",
+    "last_date": "2026-01-03",
+    "observations": 2
+  },
+  "3377860112752": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.0533,
+    "first_date": "2022-05-04",
+    "last_date": "2022-05-04",
+    "observations": 2
+  },
+  "3393190038654": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 24.76,
+    "first_date": "2026-05-25",
+    "last_date": "2026-07-26",
+    "observations": 2
+  },
+  "3418659991506": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0,
+    "first_date": "2024-10-05",
+    "last_date": "2024-10-05",
+    "observations": 1
+  },
+  "3421557104008": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 15.38,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-07",
+    "observations": 3
+  },
+  "3421557108037": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.99,
+    "first_date": "2026-02-15",
+    "last_date": "2026-02-15",
+    "observations": 1
+  },
+  "3421557108075": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.8,
+    "first_date": "2024-04-22",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "3421557108099": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.32,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-07",
+    "observations": 4
+  },
+  "3421557108136": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.12,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-07",
+    "observations": 3
+  },
+  "3421557108150": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.15,
+    "first_date": "2024-04-22",
+    "last_date": "2026-07-13",
+    "observations": 5
+  },
+  "3421557108594": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.82,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3421557108624": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.28,
+    "first_date": "2024-04-22",
+    "last_date": "2025-12-22",
+    "observations": 3
+  },
+  "3421557108631": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.98,
+    "first_date": "2026-01-05",
+    "last_date": "2026-06-01",
+    "observations": 6
+  },
+  "3421557110016": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.38,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-07",
+    "observations": 5
+  },
+  "3421557110023": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.96,
+    "first_date": "2024-04-22",
+    "last_date": "2025-12-12",
+    "observations": 2
+  },
+  "3421557110092": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.8,
+    "first_date": "2025-11-03",
+    "last_date": "2026-07-29",
+    "observations": 3
+  },
+  "3421557110214": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.64,
+    "first_date": "2024-04-22",
+    "last_date": "2026-12-07",
+    "observations": 6
+  },
+  "3421557110221": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.6,
+    "first_date": "2025-12-12",
+    "last_date": "2026-12-12",
+    "observations": 5
+  },
+  "3421557110313": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.8,
+    "first_date": "2024-04-22",
+    "last_date": "2026-04-18",
+    "observations": 3
+  },
+  "3421557110320": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.87,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557111044": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.0,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557111051": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.6,
+    "first_date": "2026-02-15",
+    "last_date": "2026-02-15",
+    "observations": 1
+  },
+  "3421557111105": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 19.0,
+    "first_date": "2026-11-07",
+    "last_date": "2026-11-07",
+    "observations": 1
+  },
+  "3421557111198": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 15.32,
+    "first_date": "2024-11-19",
+    "last_date": "2026-11-07",
+    "observations": 8
+  },
+  "3421557111297": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.12,
+    "first_date": "2025-11-10",
+    "last_date": "2026-11-28",
+    "observations": 2
+  },
+  "3421557112003": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.78,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-03",
+    "observations": 6
+  },
+  "3421557112089": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.75,
+    "first_date": "2026-02-15",
+    "last_date": "2026-11-03",
+    "observations": 2
+  },
+  "3421557500763": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.775,
+    "first_date": "2024-04-22",
+    "last_date": "2025-12-12",
+    "observations": 2
+  },
+  "3421557500848": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.28,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557500909": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.6667,
+    "first_date": "2024-04-22",
+    "last_date": "2026-03-14",
+    "observations": 4
+  },
+  "3421557500954": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.4134,
+    "first_date": "2025-02-17",
+    "last_date": "2025-12-12",
+    "observations": 2
+  },
+  "3421557500985": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.65,
+    "first_date": "2025-07-10",
+    "last_date": "2026-11-28",
+    "observations": 2
+  },
+  "3421557501074": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.8667,
+    "first_date": "2025-07-10",
+    "last_date": "2026-11-28",
+    "observations": 4
+  },
+  "3421557501142": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.105,
+    "first_date": "2025-12-12",
+    "last_date": "2026-04-21",
+    "observations": 2
+  },
+  "3421557501432": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.51,
+    "first_date": "2024-04-22",
+    "last_date": "2025-12-12",
+    "observations": 2
+  },
+  "3421557501500": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.0933,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557501517": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.9467,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557501524": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.21,
+    "first_date": "2024-11-08",
+    "last_date": "2025-12-12",
+    "observations": 4
+  },
+  "3421557501562": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.5866,
+    "first_date": "2025-12-12",
+    "last_date": "2026-04-06",
+    "observations": 2
+  },
+  "3421557501579": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.24,
+    "first_date": "2026-04-06",
+    "last_date": "2026-05-25",
+    "observations": 2
+  },
+  "3421557501616": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.32,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557501630": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.935,
+    "first_date": "2025-12-12",
+    "last_date": "2026-04-21",
+    "observations": 2
+  },
+  "3421557501685": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.13,
+    "first_date": "2025-12-12",
+    "last_date": "2026-10-16",
+    "observations": 4
+  },
+  "3421557501692": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.42,
+    "first_date": "2025-12-12",
+    "last_date": "2026-04-06",
+    "observations": 2
+  },
+  "3421557501722": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.73,
+    "first_date": "2021-08-18",
+    "last_date": "2026-02-23",
+    "observations": 7
+  },
+  "3421557501890": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.03,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557502422": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.5733,
+    "first_date": "2022-11-26",
+    "last_date": "2026-01-28",
+    "observations": 6
+  },
+  "3421557502446": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.94,
+    "first_date": "2025-03-15",
+    "last_date": "2026-10-16",
+    "observations": 7
+  },
+  "3421557502453": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.48,
+    "first_date": "2025-12-12",
+    "last_date": "2026-04-06",
+    "observations": 3
+  },
+  "3421557502477": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.72,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557601033": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.5,
+    "first_date": "2025-12-12",
+    "last_date": "2026-02-21",
+    "observations": 3
+  },
+  "3421557701023": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.6,
+    "first_date": "2026-02-20",
+    "last_date": "2026-02-20",
+    "observations": 1
+  },
+  "3421557701238": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.06,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557701382": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.06,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557701399": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.44,
+    "first_date": "2024-12-19",
+    "last_date": "2026-11-03",
+    "observations": 4
+  },
+  "3421557701504": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.78,
+    "first_date": "2024-04-22",
+    "last_date": "2026-11-07",
+    "observations": 5
+  },
+  "3421557910173": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.06,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557910203": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.4,
+    "first_date": "2025-12-12",
+    "last_date": "2026-02-12",
+    "observations": 3
+  },
+  "3421557910210": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.28,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "3421557910456": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.34,
+    "first_date": "2026-04-06",
+    "last_date": "2026-04-06",
+    "observations": 1
+  },
+  "3421557910494": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.2334,
+    "first_date": "2025-01-09",
+    "last_date": "2026-12-05",
+    "observations": 2
+  },
+  "3421557920226": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.92,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3421557920240": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.2,
+    "first_date": "2024-04-22",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "3449865292231": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 21.0,
+    "first_date": "2025-07-12",
+    "last_date": "2026-03-28",
+    "observations": 5
+  },
+  "3449865293375": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 42.15,
+    "first_date": "2026-02-07",
+    "last_date": "2026-08-20",
+    "observations": 6
+  },
+  "3449865304200": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 24.2632,
+    "first_date": "2026-02-20",
+    "last_date": "2026-02-20",
+    "observations": 1
+  },
+  "3450970169202": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.4821,
+    "first_date": "2025-02-01",
+    "last_date": "2026-02-18",
+    "observations": 7
+  },
+  "3463490001822": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 12.1125,
+    "first_date": "2026-02-15",
+    "last_date": "2026-02-15",
+    "observations": 1
+  },
+  "3464860060067": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 22.6,
+    "first_date": "2026-06-05",
+    "last_date": "2026-06-05",
+    "observations": 1
+  },
+  "3512690005106": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 21.2667,
+    "first_date": "2026-08-23",
+    "last_date": "2026-08-23",
+    "observations": 1
+  },
+  "3564706660847": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.8553,
+    "first_date": "2026-01-24",
+    "last_date": "2026-03-05",
+    "observations": 5
+  },
+  "3564706673410": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.52,
+    "first_date": "2026-02-15",
+    "last_date": "2026-11-30",
+    "observations": 3
+  },
+  "3580288080590": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.625,
+    "first_date": "2024-09-27",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "3596690784490": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.7,
+    "first_date": "2025-07-10",
+    "last_date": "2025-07-10",
+    "observations": 1
+  },
+  "3596710451838": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 68.3333,
+    "first_date": "2026-10-22",
+    "last_date": "2026-11-01",
+    "observations": 2
+  },
+  "3596710468959": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.85,
+    "first_date": "2021-10-07",
+    "last_date": "2025-02-04",
+    "observations": 2
+  },
+  "3596710475711": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.9167,
+    "first_date": "2024-03-28",
+    "last_date": "2024-03-28",
+    "observations": 1
+  },
+  "3596710491803": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.95,
+    "first_date": "2024-09-05",
+    "last_date": "2024-09-05",
+    "observations": 1
+  },
+  "3701222801327": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 19.3,
+    "first_date": "2026-04-05",
+    "last_date": "2026-04-05",
+    "observations": 1
+  },
+  "3760022003584": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.5,
+    "first_date": "2026-04-11",
+    "last_date": "2026-04-11",
+    "observations": 1
+  },
+  "3760053650108": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.6,
+    "first_date": "2025-02-11",
+    "last_date": "2025-06-08",
+    "observations": 2
+  },
+  "3760095950129": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.5,
+    "first_date": "2023-04-22",
+    "last_date": "2026-11-02",
+    "observations": 11
+  },
+  "3760121213419": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.5278,
+    "first_date": "2025-09-02",
+    "last_date": "2025-09-02",
+    "observations": 1
+  },
+  "3760253290081": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 26.5333,
+    "first_date": "2026-02-03",
+    "last_date": "2026-03-03",
+    "observations": 3
+  },
+  "3760287010105": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.375,
+    "first_date": "2025-07-02",
+    "last_date": "2025-07-02",
+    "observations": 1
+  },
+  "3770000451719": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.54,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3770000505306": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 56.2,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3770000506587": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 91.4,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3770000629019": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 57.88,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "3770000661071": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0,
+    "first_date": "2026-10-12",
+    "last_date": "2026-10-12",
+    "observations": 1
+  },
+  "3770000661170": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.4848,
+    "first_date": "2026-06-07",
+    "last_date": "2026-06-07",
+    "observations": 1
+  },
+  "3770000906370": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.98,
+    "first_date": "2026-03-01",
+    "last_date": "2026-03-01",
+    "observations": 1
+  },
+  "3770000906448": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.86,
+    "first_date": "2025-11-15",
+    "last_date": "2025-11-15",
+    "observations": 1
+  },
+  "3770000910018": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 41.4286,
+    "first_date": "2024-11-19",
+    "last_date": "2026-03-09",
+    "observations": 3
+  },
+  "3770000910056": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 41.4286,
+    "first_date": "2025-04-25",
+    "last_date": "2025-04-25",
+    "observations": 1
+  },
+  "3770000910155": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 41.3333,
+    "first_date": "2024-11-19",
+    "last_date": "2024-11-19",
+    "observations": 1
+  },
+  "3770000910407": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 27.1,
+    "first_date": "2024-11-19",
+    "last_date": "2026-11-02",
+    "observations": 2
+  },
+  "3770000910414": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 44.4,
+    "first_date": "2024-11-19",
+    "last_date": "2024-11-19",
+    "observations": 1
+  },
+  "3770000910421": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 55.0,
+    "first_date": "2024-11-19",
+    "last_date": "2026-11-02",
+    "observations": 3
+  },
+  "3770000910438": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 44.4,
+    "first_date": "2024-11-19",
+    "last_date": "2024-11-19",
+    "observations": 1
+  },
+  "3770000910452": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 28.65,
+    "first_date": "2024-11-19",
+    "last_date": "2025-04-25",
+    "observations": 2
+  },
+  "3770000910469": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 31.0,
+    "first_date": "2024-11-19",
+    "last_date": "2026-12-07",
+    "observations": 3
+  },
+  "3770000994025": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 55.0,
+    "first_date": "2026-08-27",
+    "last_date": "2026-08-27",
+    "observations": 1
+  },
+  "3770000994056": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 26.975,
+    "first_date": "2026-01-06",
+    "last_date": "2026-08-27",
+    "observations": 2
+  },
+  "3770001082240": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.8485,
+    "first_date": "2025-08-12",
+    "last_date": "2025-08-12",
+    "observations": 1
+  },
+  "3770001251561": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 32.4,
+    "first_date": "2026-02-10",
+    "last_date": "2026-03-18",
+    "observations": 4
+  },
+  "3770001358017": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 49.5,
+    "first_date": "2025-02-07",
+    "last_date": "2025-02-07",
+    "observations": 1
+  },
+  "3770001358161": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 56.0,
+    "first_date": "2026-06-22",
+    "last_date": "2026-06-22",
+    "observations": 1
+  },
+  "3770001358475": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 83.5,
+    "first_date": "2024-12-08",
+    "last_date": "2025-12-31",
+    "observations": 2
+  },
+  "3770002316061": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.94,
+    "first_date": "2026-02-20",
+    "last_date": "2026-02-20",
+    "observations": 1
+  },
+  "3770002327012": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.9474,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327029": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.9474,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327043": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.5263,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327081": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 18.8947,
+    "first_date": "2026-02-04",
+    "last_date": "2026-02-04",
+    "observations": 1
+  },
+  "3770002327340": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 39.5,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327593": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 14.7778,
+    "first_date": "2026-06-11",
+    "last_date": "2026-06-11",
+    "observations": 1
+  },
+  "3770002327685": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 39.5,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327708": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 13.0833,
+    "first_date": "2025-10-04",
+    "last_date": "2025-10-04",
+    "observations": 1
+  },
+  "3770002327739": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.45,
+    "first_date": "2024-11-30",
+    "last_date": "2024-11-30",
+    "observations": 1
+  },
+  "3770002327746": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 17.7,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327968": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 53.2,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002327975": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 52.0,
+    "first_date": "2026-03-19",
+    "last_date": "2026-03-19",
+    "observations": 1
+  },
+  "3770002589083": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 27.5,
+    "first_date": "2026-11-24",
+    "last_date": "2026-11-24",
+    "observations": 1
+  },
+  "3770006250057": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 15.7333,
+    "first_date": "2024-04-22",
+    "last_date": "2024-04-22",
+    "observations": 1
+  },
+  "3770017281088": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.2576,
+    "first_date": "2023-11-27",
+    "last_date": "2026-06-21",
+    "observations": 2
+  },
+  "3770019583661": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.05,
+    "first_date": "2024-05-30",
+    "last_date": "2024-05-30",
+    "observations": 1
+  },
+  "4001724038900": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 10.9062,
+    "first_date": "2025-01-11",
+    "last_date": "2026-03-07",
+    "observations": 3
+  },
+  "4003586006042": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 13.875,
+    "first_date": "2024-06-08",
+    "last_date": "2024-06-08",
+    "observations": 1
+  },
+  "4012970013863": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 6.76,
+    "first_date": "2026-06-18",
+    "last_date": "2026-10-10",
+    "observations": 2
+  },
+  "4027900566104": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 95.3333,
+    "first_date": "2026-08-28",
+    "last_date": "2026-08-28",
+    "observations": 1
+  },
+  "4056489135524": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.49,
+    "first_date": "2025-04-19",
+    "last_date": "2025-04-19",
+    "observations": 1
+  },
+  "4056489235613": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.9,
+    "first_date": "2025-10-01",
+    "last_date": "2025-10-01",
+    "observations": 1
+  },
+  "4056489277279": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.38,
+    "first_date": "2026-03-28",
+    "last_date": "2026-03-28",
+    "observations": 1
+  },
+  "4056489540557": {
+    "countries": [
+      "BG"
+    ],
+    "eur_per_kg": 7.8214,
+    "first_date": "2026-10-28",
+    "last_date": "2026-10-28",
+    "observations": 1
+  },
+  "4061458013178": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 3.3167,
+    "first_date": "2025-01-27",
+    "last_date": "2025-10-20",
+    "observations": 3
+  },
+  "4061458042994": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 9.4,
+    "first_date": "2026-03-02",
+    "last_date": "2026-05-07",
+    "observations": 2
+  },
+  "4061458079709": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 9.4223,
+    "first_date": "2024-08-23",
+    "last_date": "2025-06-08",
+    "observations": 2
+  },
+  "4061458221054": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 2.3867,
+    "first_date": "2025-02-24",
+    "last_date": "2025-02-24",
+    "observations": 1
+  },
+  "42213277": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 130.28,
+    "first_date": "2025-09-09",
+    "last_date": "2025-09-09",
+    "observations": 1
+  },
+  "4260414150449": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 12.1707,
+    "first_date": "2024-04-15",
+    "last_date": "2026-10-23",
+    "observations": 12
+  },
+  "4311501421840": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 4.95,
+    "first_date": "2024-07-16",
+    "last_date": "2024-07-16",
+    "observations": 1
+  },
+  "4313920014313": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.32,
+    "first_date": "2024-03-07",
+    "last_date": "2026-04-18",
+    "observations": 2
+  },
+  "5050083251146": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.85,
+    "first_date": "2025-12-12",
+    "last_date": "2026-02-05",
+    "observations": 2
+  },
+  "5050083296079": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.07,
+    "first_date": "2024-02-10",
+    "last_date": "2026-11-17",
+    "observations": 6
+  },
+  "5050083516313": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.7,
+    "first_date": "2023-03-22",
+    "last_date": "2026-09-23",
+    "observations": 22
+  },
+  "5050083535079": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.46,
+    "first_date": "2024-01-24",
+    "last_date": "2026-05-29",
+    "observations": 9
+  },
+  "5050083542411": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.71,
+    "first_date": "2025-12-12",
+    "last_date": "2026-02-04",
+    "observations": 4
+  },
+  "5050083560149": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0667,
+    "first_date": "2023-06-22",
+    "last_date": "2023-06-22",
+    "observations": 1
+  },
+  "5050083712296": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.05,
+    "first_date": "2024-07-17",
+    "last_date": "2026-04-11",
+    "observations": 3
+  },
+  "5050083739811": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.5067,
+    "first_date": "2024-02-26",
+    "last_date": "2025-12-12",
+    "observations": 5
+  },
+  "5053827101424": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.85,
+    "first_date": "2024-01-18",
+    "last_date": "2026-02-06",
+    "observations": 8
+  },
+  "5053827105590": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.73,
+    "first_date": "2026-02-04",
+    "last_date": "2026-02-10",
+    "observations": 2
+  },
+  "5053827110679": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 10.1067,
+    "first_date": "2025-12-12",
+    "last_date": "2025-12-12",
+    "observations": 1
+  },
+  "5053827110983": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.6452,
+    "first_date": "2022-06-07",
+    "last_date": "2026-03-15",
+    "observations": 11
+  },
+  "5053827111027": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.629,
+    "first_date": "2023-03-15",
+    "last_date": "2026-03-15",
+    "observations": 6
+  },
+  "5053827135542": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.0875,
+    "first_date": "2022-06-15",
+    "last_date": "2026-04-11",
+    "observations": 7
+  },
+  "5053827156189": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.629,
+    "first_date": "2024-02-13",
+    "last_date": "2026-11-02",
+    "observations": 7
+  },
+  "5053827156219": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.871,
+    "first_date": "2024-01-24",
+    "last_date": "2026-11-01",
+    "observations": 9
+  },
+  "5391500600032": {
+    "countries": [
+      "HR"
+    ],
+    "eur_per_kg": 6.04,
+    "first_date": "2026-08-17",
+    "last_date": "2026-08-17",
+    "observations": 1
+  },
+  "5411188080091": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.52,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "5411188094135": {
+    "countries": [
+      "BE"
+    ],
+    "eur_per_kg": 5.7,
+    "first_date": "2025-02-26",
+    "last_date": "2025-02-26",
+    "observations": 1
+  },
+  "5411188110835": {
+    "countries": [
+      "DE",
+      "FR",
+      "IT"
+    ],
+    "eur_per_kg": 2.34,
+    "first_date": "2022-01-28",
+    "last_date": "2026-10-27",
+    "observations": 31
+  },
+  "5411188110842": {
+    "countries": [
+      "BE",
+      "FR"
+    ],
+    "eur_per_kg": 2.41,
+    "first_date": "2024-03-20",
+    "last_date": "2026-09-10",
+    "observations": 26
+  },
+  "5411188112549": {
+    "countries": [
+      "FI",
+      "HR"
+    ],
+    "eur_per_kg": 3.37,
+    "first_date": "2024-12-31",
+    "last_date": "2025-09-30",
+    "observations": 2
+  },
+  "5411188112709": {
+    "countries": [
+      "DE",
+      "FI",
+      "FR",
+      "LT"
+    ],
+    "eur_per_kg": 2.31,
+    "first_date": "2024-03-20",
+    "last_date": "2026-12-14",
+    "observations": 21
+  },
+  "5411188114581": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.84,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "5411188115366": {
+    "countries": [
+      "BE",
+      "FR",
+      "IT"
+    ],
+    "eur_per_kg": 2.345,
+    "first_date": "2024-08-24",
+    "last_date": "2026-12-09",
+    "observations": 42
+  },
+  "5411188115472": {
+    "countries": [
+      "DE",
+      "FI",
+      "FR"
+    ],
+    "eur_per_kg": 2.1,
+    "first_date": "2024-01-19",
+    "last_date": "2026-12-14",
+    "observations": 37
+  },
+  "5411188116882": {
+    "countries": [
+      "BE",
+      "FR"
+    ],
+    "eur_per_kg": 2.815,
+    "first_date": "2025-02-01",
+    "last_date": "2026-09-23",
+    "observations": 12
+  },
+  "5411188116998": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 2.55,
+    "first_date": "2024-11-29",
+    "last_date": "2024-11-30",
+    "observations": 2
+  },
+  "5411188120575": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 5.56,
+    "first_date": "2025-11-15",
+    "last_date": "2025-11-15",
+    "observations": 1
+  },
+  "5411188120742": {
+    "countries": [
+      "BE",
+      "FR"
+    ],
+    "eur_per_kg": 3.29,
+    "first_date": "2023-02-15",
+    "last_date": "2026-10-03",
+    "observations": 21
+  },
+  "5411188121237": {
+    "countries": [
+      "FI"
+    ],
+    "eur_per_kg": 9.0,
+    "first_date": "2025-10-04",
+    "last_date": "2025-10-04",
+    "observations": 1
+  },
+  "5411188121947": {
+    "countries": [
+      "FI"
+    ],
+    "eur_per_kg": 6.76,
+    "first_date": "2025-09-30",
+    "last_date": "2025-10-04",
+    "observations": 2
+  },
+  "5411188122029": {
+    "countries": [
+      "BE"
+    ],
+    "eur_per_kg": 2.7333,
+    "first_date": "2025-02-26",
+    "last_date": "2025-02-26",
+    "observations": 1
+  },
+  "5411188122661": {
+    "countries": [
+      "FR",
+      "IT"
+    ],
+    "eur_per_kg": 2.7,
+    "first_date": "2024-11-29",
+    "last_date": "2026-09-02",
+    "observations": 11
+  },
+  "5411188124726": {
+    "countries": [
+      "BE",
+      "DE"
+    ],
+    "eur_per_kg": 3.99,
+    "first_date": "2025-02-26",
+    "last_date": "2026-12-14",
+    "observations": 3
+  },
+  "5411188553304": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 2.65,
+    "first_date": "2024-11-29",
+    "last_date": "2026-10-06",
+    "observations": 5
+  },
+  "5411681405186": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 9.9333,
+    "first_date": "2025-07-23",
+    "last_date": "2026-10-27",
+    "observations": 2
+  },
+  "5411718153004": {
+    "countries": [
+      "BE"
+    ],
+    "eur_per_kg": 7.9867,
+    "first_date": "2025-04-20",
+    "last_date": "2025-04-20",
+    "observations": 1
+  },
+  "5411788003377": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.61,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "5411788038515": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.79,
+    "first_date": "2024-01-27",
+    "last_date": "2025-06-05",
+    "observations": 7
+  },
+  "5411788038881": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.6,
+    "first_date": "2024-01-27",
+    "last_date": "2025-02-07",
+    "observations": 6
+  },
+  "5411788041157": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.19,
+    "first_date": "2024-02-21",
+    "last_date": "2025-04-23",
+    "observations": 7
+  },
+  "5411788041164": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.935,
+    "first_date": "2024-01-27",
+    "last_date": "2025-09-17",
+    "observations": 2
+  },
+  "5411788042352": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.45,
+    "first_date": "2025-01-06",
+    "last_date": "2025-01-06",
+    "observations": 1
+  },
+  "5411788043267": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.4167,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "5411788043625": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.95,
+    "first_date": "2025-01-06",
+    "last_date": "2025-01-06",
+    "observations": 1
+  },
+  "5411788044776": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.99,
+    "first_date": "2024-11-15",
+    "last_date": "2025-09-17",
+    "observations": 5
+  },
+  "5411788044837": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.99,
+    "first_date": "2024-10-20",
+    "last_date": "2025-01-06",
+    "observations": 3
+  },
+  "5411788045179": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.55,
+    "first_date": "2024-06-17",
+    "last_date": "2026-07-14",
+    "observations": 8
+  },
+  "5411788046930": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.67,
+    "first_date": "2024-10-20",
+    "last_date": "2025-09-17",
+    "observations": 4
+  },
+  "5411788047258": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.49,
+    "first_date": "2024-10-20",
+    "last_date": "2025-04-23",
+    "observations": 3
+  },
+  "5411788047616": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.2,
+    "first_date": "2025-09-17",
+    "last_date": "2025-09-17",
+    "observations": 1
+  },
+  "5712874928131": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 1.645,
+    "first_date": "2026-02-06",
+    "last_date": "2026-03-13",
+    "observations": 2
+  },
+  "7613036310116": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 69.9,
+    "first_date": "2026-03-15",
+    "last_date": "2026-03-15",
+    "observations": 1
+  },
+  "7613404013465": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.8,
+    "first_date": "2025-03-29",
+    "last_date": "2025-03-29",
+    "observations": 1
+  },
+  "8000439101516": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.8,
+    "first_date": "2024-12-18",
+    "last_date": "2024-12-18",
+    "observations": 1
+  },
+  "8000500295588": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 69.9,
+    "first_date": "2025-10-31",
+    "last_date": "2025-10-31",
+    "observations": 1
+  },
+  "8003410247586": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 13.96,
+    "first_date": "2025-12-07",
+    "last_date": "2025-12-07",
+    "observations": 1
+  },
+  "8003753970073": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 28.8,
+    "first_date": "2026-02-11",
+    "last_date": "2026-02-11",
+    "observations": 1
+  },
+  "8007153001016": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 11.9,
+    "first_date": "2024-08-22",
+    "last_date": "2024-08-22",
+    "observations": 1
+  },
+  "8007222502215": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 11.68,
+    "first_date": "2026-05-22",
+    "last_date": "2026-05-22",
+    "observations": 1
+  },
+  "8007290133236": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.8,
+    "first_date": "2026-04-11",
+    "last_date": "2026-04-11",
+    "observations": 1
+  },
+  "8007290133328": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.3,
+    "first_date": "2023-06-24",
+    "last_date": "2023-06-24",
+    "observations": 2
+  },
+  "8007290133793": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.78,
+    "first_date": "2022-08-17",
+    "last_date": "2026-02-27",
+    "observations": 9
+  },
+  "8007290330819": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.4,
+    "first_date": "2026-08-28",
+    "last_date": "2026-08-28",
+    "observations": 1
+  },
+  "8007290335043": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.98,
+    "first_date": "2026-12-07",
+    "last_date": "2026-12-07",
+    "observations": 1
+  },
+  "8007290335067": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.98,
+    "first_date": "2023-02-25",
+    "last_date": "2023-07-15",
+    "observations": 9
+  },
+  "8007290335081": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.9,
+    "first_date": "2022-11-19",
+    "last_date": "2022-11-19",
+    "observations": 1
+  },
+  "8007380001100": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.3714,
+    "first_date": "2026-05-09",
+    "last_date": "2026-05-09",
+    "observations": 1
+  },
+  "8007380002466": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.95,
+    "first_date": "2025-12-07",
+    "last_date": "2026-02-02",
+    "observations": 2
+  },
+  "8007380150402": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.0714,
+    "first_date": "2024-01-26",
+    "last_date": "2026-06-17",
+    "observations": 4
+  },
+  "8007465141110": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 10.2286,
+    "first_date": "2026-09-05",
+    "last_date": "2026-09-05",
+    "observations": 1
+  },
+  "8007735002806": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 2.3,
+    "first_date": "2024-05-16",
+    "last_date": "2024-05-16",
+    "observations": 1
+  },
+  "8007900000040": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0,
+    "first_date": "2024-07-12",
+    "last_date": "2024-07-12",
+    "observations": 1
+  },
+  "8007900000255": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.0,
+    "first_date": "2023-10-20",
+    "last_date": "2023-10-20",
+    "observations": 1
+  },
+  "8008343200011": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.7,
+    "first_date": "2026-10-13",
+    "last_date": "2026-10-13",
+    "observations": 1
+  },
+  "8008343200059": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.83,
+    "first_date": "2024-03-21",
+    "last_date": "2024-06-01",
+    "observations": 2
+  },
+  "8008343200134": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.1,
+    "first_date": "2022-11-19",
+    "last_date": "2026-10-13",
+    "observations": 17
+  },
+  "8008343200271": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.5,
+    "first_date": "2024-02-22",
+    "last_date": "2024-02-22",
+    "observations": 1
+  },
+  "8008343200288": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.3,
+    "first_date": "2024-10-03",
+    "last_date": "2024-10-03",
+    "observations": 1
+  },
+  "8008343200394": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.26,
+    "first_date": "2026-07-31",
+    "last_date": "2026-11-20",
+    "observations": 4
+  },
+  "8008343200486": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.55,
+    "first_date": "2024-06-01",
+    "last_date": "2026-11-20",
+    "observations": 10
+  },
+  "8008343200493": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.7,
+    "first_date": "2025-02-26",
+    "last_date": "2026-11-05",
+    "observations": 4
+  },
+  "8008343200516": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.92,
+    "first_date": "2024-02-20",
+    "last_date": "2026-10-27",
+    "observations": 7
+  },
+  "8008343200639": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.08,
+    "first_date": "2026-08-18",
+    "last_date": "2026-08-18",
+    "observations": 1
+  },
+  "8008343200660": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.69,
+    "first_date": "2023-03-04",
+    "last_date": "2026-11-20",
+    "observations": 14
+  },
+  "8008343200851": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.5,
+    "first_date": "2023-03-04",
+    "last_date": "2026-11-20",
+    "observations": 9
+  },
+  "8008343200875": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 29.2,
+    "first_date": "2025-09-24",
+    "last_date": "2026-08-18",
+    "observations": 2
+  },
+  "8008343200882": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.36,
+    "first_date": "2024-06-01",
+    "last_date": "2026-11-20",
+    "observations": 4
+  },
+  "8008343201377": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.96,
+    "first_date": "2026-08-18",
+    "last_date": "2026-08-18",
+    "observations": 1
+  },
+  "8008343201551": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.87,
+    "first_date": "2024-02-20",
+    "last_date": "2026-07-31",
+    "observations": 2
+  },
+  "8008343201698": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.31,
+    "first_date": "2024-06-01",
+    "last_date": "2026-08-18",
+    "observations": 2
+  },
+  "8008343201735": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.24,
+    "first_date": "2026-10-13",
+    "last_date": "2026-10-13",
+    "observations": 1
+  },
+  "8008343221320": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 37.75,
+    "first_date": "2024-12-14",
+    "last_date": "2026-10-13",
+    "observations": 2
+  },
+  "8008343221764": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 11.24,
+    "first_date": "2026-10-13",
+    "last_date": "2026-10-13",
+    "observations": 1
+  },
+  "8008343279956": {
+    "countries": [
+      "FR",
+      "NL"
+    ],
+    "eur_per_kg": 19.8158,
+    "first_date": "2025-02-26",
+    "last_date": "2026-10-12",
+    "observations": 4
+  },
+  "8008343279963": {
+    "countries": [
+      "FR",
+      "NL"
+    ],
+    "eur_per_kg": 19.9474,
+    "first_date": "2025-02-26",
+    "last_date": "2026-10-12",
+    "observations": 5
+  },
+  "8008343700665": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.58,
+    "first_date": "2024-09-25",
+    "last_date": "2024-09-25",
+    "observations": 1
+  },
+  "8008440222008": {
+    "countries": [
+      "CY"
+    ],
+    "eur_per_kg": 3.8788,
+    "first_date": "2026-10-17",
+    "last_date": "2026-10-17",
+    "observations": 1
+  },
+  "8008440412218": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 6.9697,
+    "first_date": "2025-12-07",
+    "last_date": "2025-12-07",
+    "observations": 1
+  },
+  "8008481732108": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 43.3,
+    "first_date": "2024-11-19",
+    "last_date": "2024-11-19",
+    "observations": 1
+  },
+  "8008481792409": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 56.25,
+    "first_date": "2024-12-28",
+    "last_date": "2024-12-28",
+    "observations": 1
+  },
+  "8008481792607": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 56.8125,
+    "first_date": "2024-03-15",
+    "last_date": "2025-03-27",
+    "observations": 2
+  },
+  "8008620009313": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.4,
+    "first_date": "2025-09-28",
+    "last_date": "2025-09-28",
+    "observations": 1
+  },
+  "8008620063032": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.8,
+    "first_date": "2025-09-28",
+    "last_date": "2025-09-28",
+    "observations": 1
+  },
+  "8008698027424": {
+    "countries": [
+      "DE",
+      "IT"
+    ],
+    "eur_per_kg": 10.9697,
+    "first_date": "2025-04-09",
+    "last_date": "2026-06-26",
+    "observations": 2
+  },
+  "8018759001249": {
+    "countries": [],
+    "eur_per_kg": 9.98,
+    "first_date": "2025-01-01",
+    "last_date": "2025-01-01",
+    "observations": 1
+  },
+  "8019428000013": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.65,
+    "first_date": "2024-01-27",
+    "last_date": "2026-11-26",
+    "observations": 34
+  },
+  "8019428000037": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.45,
+    "first_date": "2024-01-27",
+    "last_date": "2026-06-12",
+    "observations": 3
+  },
+  "8019428000099": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.5,
+    "first_date": "2024-01-27",
+    "last_date": "2026-11-26",
+    "observations": 2
+  },
+  "8019428000105": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 1.85,
+    "first_date": "2024-02-10",
+    "last_date": "2026-11-26",
+    "observations": 40
+  },
+  "8019428000228": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.6,
+    "first_date": "2024-01-27",
+    "last_date": "2024-10-20",
+    "observations": 2
+  },
+  "8019428000310": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.1,
+    "first_date": "2024-10-20",
+    "last_date": "2024-10-20",
+    "observations": 1
+  },
+  "8019428004059": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.0,
+    "first_date": "2024-01-27",
+    "last_date": "2024-01-27",
+    "observations": 1
+  },
+  "8019428004080": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.6,
+    "first_date": "2024-01-27",
+    "last_date": "2024-01-27",
+    "observations": 1
+  },
+  "8019428006084": {
+    "countries": [
+      "IT"
+    ],
+    "eur_per_kg": 3.1,
+    "first_date": "2024-11-30",
+    "last_date": "2024-11-30",
+    "observations": 1
+  },
+  "8019428007098": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.975,
+    "first_date": "2024-01-27",
+    "last_date": "2024-10-20",
+    "observations": 2
+  },
+  "8019428007173": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.025,
+    "first_date": "2024-01-27",
+    "last_date": "2026-06-12",
+    "observations": 4
+  },
+  "8019428007296": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.05,
+    "first_date": "2024-10-20",
+    "last_date": "2024-10-20",
+    "observations": 1
+  },
+  "8019428007364": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.6,
+    "first_date": "2026-09-12",
+    "last_date": "2026-09-12",
+    "observations": 1
+  },
+  "8019428007418": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.99,
+    "first_date": "2024-11-15",
+    "last_date": "2024-11-15",
+    "observations": 1
+  },
+  "8422410481828": {
+    "countries": [
+      "ES"
+    ],
+    "eur_per_kg": 4.45,
+    "first_date": "2024-03-02",
+    "last_date": "2026-05-16",
+    "observations": 2
+  },
+  "8423352100150": {
+    "countries": [
+      "ES"
+    ],
+    "eur_per_kg": 1.65,
+    "first_date": "2025-10-22",
+    "last_date": "2025-10-22",
+    "observations": 1
+  },
+  "8423352107036": {
+    "countries": [
+      "ES"
+    ],
+    "eur_per_kg": 1.99,
+    "first_date": "2026-02-19",
+    "last_date": "2026-02-19",
+    "observations": 1
+  },
+  "8423352861402": {
+    "countries": [
+      "ES"
+    ],
+    "eur_per_kg": 0.95,
+    "first_date": "2024-02-26",
+    "last_date": "2024-02-26",
+    "observations": 1
+  },
+  "8428532121437": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.57,
+    "first_date": "2024-11-15",
+    "last_date": "2026-09-12",
+    "observations": 8
+  },
+  "8428532192574": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.88,
+    "first_date": "2024-11-15",
+    "last_date": "2024-11-15",
+    "observations": 1
+  },
+  "8428532230016": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.27,
+    "first_date": "2024-12-08",
+    "last_date": "2024-12-08",
+    "observations": 1
+  },
+  "8428532230061": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.15,
+    "first_date": "2024-09-24",
+    "last_date": "2026-06-12",
+    "observations": 5
+  },
+  "8428532230092": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.75,
+    "first_date": "2024-02-10",
+    "last_date": "2026-09-21",
+    "observations": 9
+  },
+  "8428532230146": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 3.99,
+    "first_date": "2024-10-20",
+    "last_date": "2024-12-04",
+    "observations": 3
+  },
+  "8428532230153": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 2.45,
+    "first_date": "2026-06-12",
+    "last_date": "2026-06-12",
+    "observations": 1
+  },
+  "8594404001418": {
+    "countries": [
+      "CY"
+    ],
+    "eur_per_kg": 3.96,
+    "first_date": "2026-10-17",
+    "last_date": "2026-10-17",
+    "observations": 1
+  },
+  "8711000419694": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 74.3269,
+    "first_date": "2025-07-21",
+    "last_date": "2026-03-28",
+    "observations": 5
+  },
+  "8801767106996": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 12.4792,
+    "first_date": "2026-08-10",
+    "last_date": "2026-08-10",
+    "observations": 1
+  },
+  "8850781700048": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.875,
+    "first_date": "2026-08-28",
+    "last_date": "2026-08-28",
+    "observations": 1
+  },
+  "8850781700055": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.25,
+    "first_date": "2026-08-28",
+    "last_date": "2026-08-28",
+    "observations": 1
+  },
+  "8851011322214": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.9697,
+    "first_date": "2024-10-21",
+    "last_date": "2024-10-21",
+    "observations": 1
+  },
+  "8851613101385": {
+    "countries": [
+      "DE",
+      "FR"
+    ],
+    "eur_per_kg": 6.64,
+    "first_date": "2025-01-03",
+    "last_date": "2026-08-17",
+    "observations": 6
+  },
+  "8851613101392": {
+    "countries": [
+      "DE"
+    ],
+    "eur_per_kg": 4.99,
+    "first_date": "2025-04-23",
+    "last_date": "2025-04-23",
+    "observations": 1
+  },
+  "8851613106106": {
+    "countries": [
+      "DE",
+      "FR"
+    ],
+    "eur_per_kg": 10.3,
+    "first_date": "2025-01-03",
+    "last_date": "2025-04-23",
+    "observations": 2
+  },
+  "8852116790014": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 8.75,
+    "first_date": "2025-06-18",
+    "last_date": "2025-06-18",
+    "observations": 1
+  },
+  "8857122559754": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 4.375,
+    "first_date": "2025-11-28",
+    "last_date": "2026-09-10",
+    "observations": 2
+  },
+  "8858135000974": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.885,
+    "first_date": "2026-01-12",
+    "last_date": "2026-03-28",
+    "observations": 2
+  },
+  "8858135001322": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.16,
+    "first_date": "2025-05-10",
+    "last_date": "2026-12-09",
+    "observations": 7
+  },
+  "8886303210207": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 131.0,
+    "first_date": "2024-07-02",
+    "last_date": "2026-10-06",
+    "observations": 10
+  },
+  "8886303210238": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 5.65,
+    "first_date": "2021-02-03",
+    "last_date": "2026-11-21",
+    "observations": 31
+  },
+  "8886303210535": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 6.8,
+    "first_date": "2025-02-01",
+    "last_date": "2026-11-21",
+    "observations": 13
+  },
+  "8886303210559": {
+    "countries": [
+      "FR"
+    ],
+    "eur_per_kg": 7.2125,
+    "first_date": "2025-02-02",
+    "last_date": "2026-08-19",
+    "observations": 6
+  }
+}

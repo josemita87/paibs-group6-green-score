@@ -1,0 +1,22 @@
+{
+  "version": "general-embeddings-v1",
+  "file": "general_embeddings.npy",
+  "file_sha256": "c0bdd1be580b195980a9903ed7b049c3d725ce61aa5448958f7f5874f87e9c7a",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "weights_updated": false,
+  "device": "cpu",
+  "max_seq_length": 128,
+  "texts_truncated": 398,
+  "libraries": {
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.24.1",
+    "torch": "2.15.0"
+  },
+  "text": "cleaned name, a period, then the ingredient text of the group representative",
+  "rows": 2179,
+  "dimension": 384,
+  "dtype": "int16",
+  "scale": 32767,
+  "texts_sha256": "57b2060f725c2f2a42021b34c31d1fbb3fd9bef472f17544142597c120bdbd83"
+}
