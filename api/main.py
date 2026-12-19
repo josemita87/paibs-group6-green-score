@@ -42,9 +42,9 @@ PRODUCT_FIELDS = (
 
 
 def clean(value):
-    """JSON-safe numbers: no NaN, floats rounded to 4 decimals."""
+    """JSON-safe numbers: no NaN or infinity, floats rounded to 4 decimals."""
     if isinstance(value, float):
-        return None if math.isnan(value) else round(value, 4)
+        return None if not math.isfinite(value) else round(value, 4)
     if isinstance(value, dict):
         return {k: clean(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -78,7 +78,9 @@ class LimitsIn(BaseModel):
     min_proteins_g: Optional[float] = Field(None, ge=0)
     max_salt_g: Optional[float] = Field(None, ge=0)
     max_extra_cost_eur: Optional[float] = Field(
-        None, description='Largest cost increase allowed over positions with a known price')
+        None, description='Largest cost increase allowed over the whole basket. A position '
+                          'whose cost change is unknown, because the original or the '
+                          'alternative has no price, keeps its original product.')
 
 
 class OptimizeIn(BaseModel):

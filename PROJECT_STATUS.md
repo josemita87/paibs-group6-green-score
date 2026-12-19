@@ -405,6 +405,38 @@ no pinned step 2–6 artifact changed; the planner reads its own files.
   a gap of a few percent; SCIP's early stop was seen in full runs and not reproduced
   in isolation.
 
+### 2026-12-19 — Review fixes: reviewer provenance, cost limit, missing figures
+
+- `scripts/evaluate_showcase.py`: draft marks now match whole words. The old
+  substring test read `ai` inside ordinary names, so reviewers called Raissa,
+  Zaid, Claire or Mikail made a genuine human sheet report
+  `independent_human_review: false`. `validate` and `score` now raise `ValueError`
+  on a malformed sheet instead of a bare `KeyError`. The published AI draft is
+  still flagged as a draft and its CI score file is unchanged.
+- `basket/optimizer.py`: `max_extra_cost_eur` now holds over the whole basket. A
+  position keeps its original product whenever the cost change cannot be computed,
+  so every change the solver makes is inside the limit. Before, positions with an
+  unpriced original were unconstrained, and the basket could cost more than the
+  stated budget. Prices cover 317 of 2,179 groups, so the limit now allows few
+  swaps; the page says so when it returns none.
+- `basket/receipt.py`: the life-cycle stage totals used `or 0`, while water and
+  land use returned `None` on a gap. All totals are now `None` when a line lacks
+  the figure, so a missing number never reads as a zero. The page notes that the
+  stages and the basket total are separate category averages and do not add up
+  exactly.
+- `basket/formats.py`: the bran rule needed its grain. Bare `son` is a common
+  word in Spanish and French. No row of the current catalog changes.
+- `api/main.py`: `clean` rejects infinities as well as NaN, so a response is
+  always valid strict JSON.
+- `docs/GENERAL.md`: states that the hold-out covers the breakfast aisle only —
+  the other 23 aisles have no partition — and that the catalog is cached per
+  process, so a rebuild needs a restart.
+- Validation: 231 tests pass on Python 3.12; all 13 `--verify` rebuild checks and
+  both CI diff steps pass, so no committed data file changes.
+- Not done: the repository still commits ~175k lines of generated JSON, a 7 MB
+  `.docx` and an 836 KB `.mp4`. Compressing them would touch every reproducibility
+  check and is left for a separate change.
+
 ### 2026-12-16 — Any basket: general catalog, two more datasets, climate receipt and API (steps 9–12)
 
 Takes the optimizer beyond the three breakfast families. No pinned step 3–6
