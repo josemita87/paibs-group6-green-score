@@ -1,0 +1,305 @@
+{
+  "version": "foods-v1",
+  "rows": 1490,
+  "content_sha256": "3a8e7d066855213fde9835a9b5c80efd494782b7e73d853c4ba508fcaf7b9466",
+  "counts": {
+    "agribalyse_variants_of_one_ciqual_food": 49,
+    "no_meal_role": 956,
+    "energy_from_macros": 620,
+    "no_ciqual_match": 5,
+    "foods": 1490
+  },
+  "foods_by_role": {
+    "bf_base": 109,
+    "bf_dairy": 58,
+    "drink": 33,
+    "spread": 35,
+    "fruit": 88,
+    "protein": 244,
+    "starch": 49,
+    "vegetable": 157,
+    "dish": 265,
+    "dessert": 384,
+    "snack": 266,
+    "fat": 46,
+    "bread_side": 22
+  },
+  "price_source": {
+    "observed": 992,
+    "imputed_subsubgroup": 456,
+    "imputed_subgroup": 29,
+    "raw_counterpart": 13
+  },
+  "spanish_price": 51,
+  "eat_lancet_group": {
+    "mixed": 308,
+    "none": 263,
+    "dairy": 206,
+    "vegetables": 114,
+    "fruits": 113,
+    "red_meat": 95,
+    "grains": 94,
+    "fish": 84,
+    "added_fats": 46,
+    "nuts": 45,
+    "added_sugars": 38,
+    "tubers": 25,
+    "legumes": 25,
+    "poultry": 24,
+    "eggs": 10
+  },
+  "diet": {
+    "meat": 235,
+    "red_meat": 154,
+    "fish": 134,
+    "egg": 164,
+    "dairy": 517,
+    "honey": 5
+  },
+  "imputed_nutrient_values": {
+    "energy_kcal": 2,
+    "protein_g": 0,
+    "carbohydrate_g": 2,
+    "fat_g": 0,
+    "sat_fat_g": 64,
+    "sugars_g": 116,
+    "fibre_g": 1,
+    "salt_g": 54,
+    "calcium_mg": 260,
+    "iron_mg": 275,
+    "magnesium_mg": 297,
+    "potassium_mg": 295,
+    "zinc_mg": 290,
+    "iodine_ug": 452,
+    "vitamin_a_ug": 354,
+    "vitamin_d_ug": 461,
+    "vitamin_e_mg": 382,
+    "vitamin_c_mg": 455,
+    "thiamin_mg": 328,
+    "riboflavin_mg": 338,
+    "folate_ug": 348,
+    "vitamin_b12_ug": 454,
+    "ala_g": 499,
+    "epa_dha_g": 491
+  },
+  "foods_with_packaged_products": 267,
+  "database_disagreement": {
+    "Apples": {
+      "poore_kg_co2e_per_kg": 0.43,
+      "agribalyse_anchor_median": 0.408,
+      "anchors": 5,
+      "log_ratio": -0.0525,
+      "relative_log_ratio": 0.4626,
+      "sigma": 0.3271
+    },
+    "Bananas": {
+      "poore_kg_co2e_per_kg": 0.86,
+      "agribalyse_anchor_median": 0.831,
+      "anchors": 2,
+      "log_ratio": -0.0341,
+      "relative_log_ratio": 0.481,
+      "sigma": 0.3401
+    },
+    "Barley": {
+      "poore_kg_co2e_per_kg": 1.18,
+      "agribalyse_anchor_median": 0.586,
+      "anchors": 2,
+      "log_ratio": -0.6999,
+      "relative_log_ratio": -0.1849,
+      "sigma": 0.1307
+    },
+    "Beef": {
+      "poore_kg_co2e_per_kg": 57.556,
+      "agribalyse_anchor_median": 28.9,
+      "anchors": 44,
+      "log_ratio": -0.6889,
+      "relative_log_ratio": -0.1738,
+      "sigma": 0.1229
+    },
+    "Berries & Grapes": {
+      "poore_kg_co2e_per_kg": 1.53,
+      "agribalyse_anchor_median": 1.19,
+      "anchors": 21,
+      "log_ratio": -0.2513,
+      "relative_log_ratio": 0.2638,
+      "sigma": 0.1865
+    },
+    "Brassicas": {
+      "poore_kg_co2e_per_kg": 0.51,
+      "agribalyse_anchor_median": 0.815,
+      "anchors": 12,
+      "log_ratio": 0.4686,
+      "relative_log_ratio": 0.9837,
+      "sigma": 0.6956
+    },
+    "Cheese": {
+      "poore_kg_co2e_per_kg": 23.88,
+      "agribalyse_anchor_median": 6.0,
+      "anchors": 95,
+      "log_ratio": -1.3813,
+      "relative_log_ratio": -0.8662,
+      "sigma": 0.6125
+    },
+    "Citrus Fruit": {
+      "poore_kg_co2e_per_kg": 0.39,
+      "agribalyse_anchor_median": 0.926,
+      "anchors": 9,
+      "log_ratio": 0.8647,
+      "relative_log_ratio": 1.3798,
+      "sigma": 0.9757
+    },
+    "Eggs": {
+      "poore_kg_co2e_per_kg": 4.67,
+      "agribalyse_anchor_median": 1.88,
+      "anchors": 5,
+      "log_ratio": -0.9099,
+      "relative_log_ratio": -0.3948,
+      "sigma": 0.2792
+    },
+    "Fish (farmed)": {
+      "poore_kg_co2e_per_kg": 13.63,
+      "agribalyse_anchor_median": 6.17,
+      "anchors": 49,
+      "log_ratio": -0.7926,
+      "relative_log_ratio": -0.2775,
+      "sigma": 0.1962
+    },
+    "Lamb & Mutton": {
+      "poore_kg_co2e_per_kg": 39.72,
+      "agribalyse_anchor_median": 33.0,
+      "anchors": 18,
+      "log_ratio": -0.1853,
+      "relative_log_ratio": 0.3297,
+      "sigma": 0.2332
+    },
+    "Maize": {
+      "poore_kg_co2e_per_kg": 1.7,
+      "agribalyse_anchor_median": 0.919,
+      "anchors": 4,
+      "log_ratio": -0.6147,
+      "relative_log_ratio": -0.0996,
+      "sigma": 0.1
+    },
+    "Milk": {
+      "poore_kg_co2e_per_kg": 3.15,
+      "agribalyse_anchor_median": 1.27,
+      "anchors": 10,
+      "log_ratio": -0.9084,
+      "relative_log_ratio": -0.3933,
+      "sigma": 0.2781
+    },
+    "Oatmeal": {
+      "poore_kg_co2e_per_kg": 2.48,
+      "agribalyse_anchor_median": 1.219,
+      "anchors": 2,
+      "log_ratio": -0.71,
+      "relative_log_ratio": -0.1949,
+      "sigma": 0.1378
+    },
+    "Onions & Leeks": {
+      "poore_kg_co2e_per_kg": 0.5,
+      "agribalyse_anchor_median": 0.611,
+      "anchors": 5,
+      "log_ratio": 0.2005,
+      "relative_log_ratio": 0.7156,
+      "sigma": 0.506
+    },
+    "Other Fruit": {
+      "poore_kg_co2e_per_kg": 1.05,
+      "agribalyse_anchor_median": 0.932,
+      "anchors": 34,
+      "log_ratio": -0.1192,
+      "relative_log_ratio": 0.3958,
+      "sigma": 0.2799
+    },
+    "Other Pulses": {
+      "poore_kg_co2e_per_kg": 1.79,
+      "agribalyse_anchor_median": 0.768,
+      "anchors": 9,
+      "log_ratio": -0.8462,
+      "relative_log_ratio": -0.3311,
+      "sigma": 0.2341
+    },
+    "Other Vegetables": {
+      "poore_kg_co2e_per_kg": 0.53,
+      "agribalyse_anchor_median": 0.715,
+      "anchors": 54,
+      "log_ratio": 0.2994,
+      "relative_log_ratio": 0.8145,
+      "sigma": 0.5759
+    },
+    "Peas": {
+      "poore_kg_co2e_per_kg": 0.98,
+      "agribalyse_anchor_median": 0.81,
+      "anchors": 3,
+      "log_ratio": -0.1905,
+      "relative_log_ratio": 0.3246,
+      "sigma": 0.2295
+    },
+    "Pig Meat": {
+      "poore_kg_co2e_per_kg": 12.31,
+      "agribalyse_anchor_median": 6.58,
+      "anchors": 42,
+      "log_ratio": -0.6264,
+      "relative_log_ratio": -0.1113,
+      "sigma": 0.1
+    },
+    "Potatoes": {
+      "poore_kg_co2e_per_kg": 0.46,
+      "agribalyse_anchor_median": 0.916,
+      "anchors": 10,
+      "log_ratio": 0.6891,
+      "relative_log_ratio": 1.2041,
+      "sigma": 0.8515
+    },
+    "Poultry Meat": {
+      "poore_kg_co2e_per_kg": 9.87,
+      "agribalyse_anchor_median": 5.58,
+      "anchors": 39,
+      "log_ratio": -0.5703,
+      "relative_log_ratio": -0.0552,
+      "sigma": 0.1
+    },
+    "Prawns (farmed)": {
+      "poore_kg_co2e_per_kg": 26.87,
+      "agribalyse_anchor_median": 20.4,
+      "anchors": 5,
+      "log_ratio": -0.2755,
+      "relative_log_ratio": 0.2396,
+      "sigma": 0.1694
+    },
+    "Rice": {
+      "poore_kg_co2e_per_kg": 4.45,
+      "agribalyse_anchor_median": 2.01,
+      "anchors": 7,
+      "log_ratio": -0.7948,
+      "relative_log_ratio": -0.2797,
+      "sigma": 0.1978
+    },
+    "Root Vegetables": {
+      "poore_kg_co2e_per_kg": 0.43,
+      "agribalyse_anchor_median": 0.494,
+      "anchors": 13,
+      "log_ratio": 0.1388,
+      "relative_log_ratio": 0.6538,
+      "sigma": 0.4623
+    },
+    "Tomatoes": {
+      "poore_kg_co2e_per_kg": 2.09,
+      "agribalyse_anchor_median": 0.75,
+      "anchors": 5,
+      "log_ratio": -1.0248,
+      "relative_log_ratio": -0.5098,
+      "sigma": 0.3605
+    },
+    "Wheat & Rye": {
+      "poore_kg_co2e_per_kg": 1.57,
+      "agribalyse_anchor_median": 0.938,
+      "anchors": 33,
+      "log_ratio": -0.5151,
+      "relative_log_ratio": 0.0,
+      "sigma": 0.1
+    },
+    "_common_log_offset": -0.5151
+  }
+}

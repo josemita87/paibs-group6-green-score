@@ -1,0 +1,10 @@
+{
+  "file": "poore_nemecek_ghg.csv",
+  "file_sha256": "aa9425a00b37eb1e8d716596e67b3e072864d9c14b67b519aec618d69296e36a",
+  "licence": "CC-BY-4.0 (Our World in Data)",
+  "retrieved": "2026-12-19",
+  "rows": 38,
+  "source": "Poore & Nemecek (2018), Science 360:987-992, processed by Our World in Data",
+  "unit_note": "Global mean kg CO2e per kg of food product, farm to retail, 2010 reference year.",
+  "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore.csv?v=1&csvType=full&useColumnShortNames=true"
+}

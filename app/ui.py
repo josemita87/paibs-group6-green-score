@@ -302,17 +302,18 @@ def header(page: str, on_department=None, on_barcode=None) -> Optional[str]:
     on_shop = page == 'shop'
     count = len(st.session_state.get('entries', []))
     with st.container(key='topbar'):
-        brand, search, links = st.columns((1.3, 2.0, 2.7), vertical_alignment='center')
+        brand, search, links = st.columns((1.15, 1.55, 3.5), vertical_alignment='center')
         brand.html('<div class="brand"><div class="brand-mark">🌿</div><div>'
                    '<div class="brand-name">Basket Optimizer</div>'
                    '<div class="brand-tag">Greener grocery swaps</div></div></div>')
         with search:
             _search(on_shop)
-        nav = links.columns((0.8, 1.3, 1.25, 0.95), vertical_alignment='center', gap='small')
+        nav = links.columns((0.85, 1.2, 1.3, 1.1, 0.95), vertical_alignment='center', gap='small')
         nav[0].page_link('streamlit_app.py', label='Shop', icon='🛒')
         nav[1].page_link('pages/1_Breakfast_demo.py', label='Breakfast', icon='🥣')
         nav[2].page_link('pages/2_Any_basket.py', label='Any basket', icon='🧾')
-        nav[3].html(f'<span class="cart-pill">Basket <b>{count}</b></span>')
+        nav[3].page_link('pages/3_Week_planner.py', label='Planner', icon='📅')
+        nav[4].html(f'<span class="cart-pill">Basket <b>{count}</b></span>')
     department = None
     with st.container(key='deptbar'):
         left, right = st.columns((3.2, 1), vertical_alignment='center')

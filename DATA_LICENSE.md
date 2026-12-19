@@ -27,3 +27,24 @@ Licence: Licence Ouverte / Open Licence 2.0 (Etalab). `data/agribalyse_synthese.
 is an unmodified copy of the table; `data/agribalyse_manifest.json` records its source
 and checksum. The Agribalyse values attached to products inside the Open Food Facts
 snapshot remain under the Open Food Facts terms above.
+
+# ANSES-CIQUAL 2020
+
+Source: ANSES, Ciqual French food composition table 2020 (English edition), archived at
+Zenodo record 4770202 (https://zenodo.org/records/4770202). Licence: CC-BY 4.0.
+`data/ciqual_2020.csv` keeps 32 of its columns with the cell text unchanged;
+`data/ciqual_manifest.json` records the source file checksum.
+
+# Poore & Nemecek (2018), via Our World in Data
+
+Source: Poore J., Nemecek T. (2018), *Reducing food's environmental impacts through
+producers and consumers*, Science 360:987-992, as processed and published by Our World
+in Data (https://ourworldindata.org/grapher/ghg-per-kg-poore). Licence of the OWID
+publication: CC-BY 4.0. `data/poore_nemecek_ghg.csv` is an unmodified copy.
+
+# Open Food Facts category taxonomy
+
+Source: https://static.openfoodfacts.org/data/taxonomies/categories.json (ODbL).
+`data/off_category_agribalyse.json` keeps the categories that carry an Agribalyse food
+code. `data/food_prices.json` combines it with the Open Prices revision above; both
+remain under the ODbL.

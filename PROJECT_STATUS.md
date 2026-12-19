@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 This is the shared handoff for contributors and AI assistants. Read
 [AGENTS.md](AGENTS.md) before editing and update this file in every commit.
@@ -21,7 +21,7 @@ Step 5 has frozen product partitions (`partitions-v1`); no triplet exists yet.
 Step 6 has the three planned baselines ranked over those pairs (`baselines-v2`):
 rules, TF-IDF and a frozen pretrained encoder. None was trained here and none is
 evaluated against a human label. The expo now has a restricted three-slot retrieval, selection and comparison UI.
-The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. A general optimizer for baskets from 26 aisles, with a climate receipt and an HTTP API, now exists outside the breakfast pipeline (see `docs/GENERAL.md`); its retrieval is not evaluated against any label. The fine-tuned substitution model is pending.
+The shop can now pass an eligible breakfast basket into the demo, including its portions, locks and nutrient limits. A general optimizer for baskets from 26 aisles, with a climate receipt and an HTTP API, now exists outside the breakfast pipeline (see `docs/GENERAL.md`); its retrieval is not evaluated against any label. The fine-tuned substitution model is pending (a triplet-loss run is on the unmerged branch `feature/finetuned-encoder`). A **week planner** now extends the project from one basket to a week of meals (see `docs/MEAL_PLANNER.md`): 1,490 generic foods joining Agribalyse, CIQUAL 2020 and Open Prices, an exact MILP that meets EFSA nutrient targets under a change budget, and analyses of effort, cost, abatement, uncertainty and burden shifting. It sits outside the numbered pipeline and changes none of its artifacts.
 
 Earlier conversation called raw acquisition “step 1.” In the canonical pipeline
 it is **step 2**. Use the document's 1–13 numbering from now on; do not rename steps.
@@ -183,6 +183,12 @@ Order exception (2026-12-01): the expo requires a usable demonstration while ind
 
 ## Next action
 
+Week planner (outside the pipeline): review the three illustrative usual weeks in
+`basket/personas.py` as a team, since every reported saving is relative to them, and
+decide whether to replace them with weeks from a public consumption survey (for
+example INCA3) before presenting figures as typical. Then observe remote CI on the
+branch.
+
 Label `data/anchored_pairs.json` first: two people, independently, with the step-4
 form and without opening `data/anchored_review_model.json`. It is the set that can
 yield triplets (ceiling 348, against 45 for `pairs-v1`, where 216 of 255
@@ -227,6 +233,56 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-19 — Week planner: a week of meals with nutrition, cost, acceptability and uncertainty (outside the pipeline)
+
+Extends the project from one basket to a week of meals. No numbered step advances and
+no pinned step 2–6 artifact changed; the planner reads its own files.
+
+- **Datasets.** `scripts/fetch_diet_data.py` pins and verifies ANSES CIQUAL 2020
+  (Zenodo 4770202, CC-BY; 30 nutrients), Poore & Nemecek (2018) via OWID, the OFF
+  category taxonomy (2,987 categories linked to Agribalyse codes) and food prices
+  from the existing Open Prices revision `ce52f76` (165,629 product and 5,432 category
+  rows; FR/ES medians). `xlrd==2.0.2` added to `requirements-data.txt`;
+  `DATA_LICENSE.md` attributes the new sources.
+- **Food table.** `basket/foods.py` and `scripts/build_food_table.py` write
+  `data/foods.parquet` (`foods-v1`, 1,490 generic foods keyed by Agribalyse code):
+  12 impact columns, 24 nutrients, 13 meal roles with portion ranges, diet tags,
+  EAT-Lancet groups, prices (992 observed, 456 and 29 from CIQUAL group medians, 13
+  from a raw counterpart and a cooking yield) and a per-food uncertainty from the
+  Agribalyse DQR and the Agribalyse/Poore & Nemecek disagreement of its commodity
+  (common log offset −0.515 removed).
+- **Model.** `basket/planner.py`: a MILP over 7 days × 4 meals (about 9,500 variables)
+  with EFSA minima, WHO and ANSES limits, variety, diet patterns, exclusions, budget,
+  EAT-Lancet bounds and a cap on changes from a usual week (`basket/nutrition.py`,
+  `basket/personas.py` with three illustrative weeks). HiGHS solves weeks without a
+  change cap; SCIP solves capped ones, where HiGHS often found no week within 30 s.
+  Guards: an early SCIP stop is solved again with another seed, an uncapped HiGHS
+  timeout is solved again by SCIP, and a penalty fallback remains as last resort.
+  Analyses: adequacy floor, effort ladder, cost–CO2 frontier, marginal abatement
+  cost curve (`basket/abatement.py`), Monte Carlo uncertainty with common random
+  numbers and variance attribution (`basket/uncertainty.py`), burden shifting.
+- **App and API.** `app/pages/3_Week_planner.py` (top bar: Planner) with eight tabs
+  and CSV/JSON export; `GET /foods`, `GET /personas`, `POST /plans/optimize`.
+- **Evaluation.** `scripts/evaluate_planner.py` writes `output/planner/`. Run of
+  2026-12-19 (470 s): 27 of 27 problems return a week meeting every constraint, 23
+  proven optimal, 4 within a proven 0.6–2.1 %. The usual weeks miss 9 to 11 of 15
+  nutrient minima; adequacy floors 5 and 4 changes (proven) and at most 7 (student).
+  Lowest CO2 with 10 changes: omnivore 43.5 → 18.9 kg CO2e/week, Mediterranean
+  19.4 → 11.8, student 29.4 → 15.0, every Monte Carlo draw a saving. Details and
+  further findings in `docs/MEAL_PLANNER.md`.
+- **CI.** Verifies the four new extracts and the food table against a rebuild.
+- Validation: the local suite passes 241 tests (12 in `tests/test_planner.py`, API
+  checks added to `tests/test_api.py`); every `--verify` step in the workflow and
+  `scripts/audit_data.py` pass locally. Drove the running app: the default week (omnivore,
+  10 changes) solves in 20 s, SCIP within 2.5 % of optimal, 19.0 kg CO2e, MAR 100 %.
+  Remote CI not yet observed.
+- Limitations: the usual weeks are illustrations, not survey data; Agribalyse values
+  are French category averages and 498 prices are imputed; acceptability is proxied
+  by changes and food-group deviation, not measured on people; the uncertainty
+  spreads are modelling assumptions; capped solves can stop at the time limit with
+  a gap of a few percent; SCIP's early stop was seen in full runs and not reproduced
+  in isolation.
 
 ### 2026-12-16 — Any basket: general catalog, two more datasets, climate receipt and API (steps 9–12)
 

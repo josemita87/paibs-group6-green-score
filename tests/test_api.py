@@ -53,3 +53,26 @@ class ApiChecks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipIf(TestClient is None, 'needs requirements-api.txt')
+class WeekPlannerApiChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from api.main import app
+        cls.client = TestClient(app)
+
+    def test_foods_and_personas(self):
+        lentils = self.client.get('/foods', params={'q': 'lentil', 'role': 'protein'}).json()
+        self.assertTrue(lentils and all('protein' in f['roles'] for f in lentils))
+        self.assertEqual({p['id'] for p in self.client.get('/personas').json()},
+                         {'omnivore', 'mediterranean', 'student'})
+
+    def test_optimize_a_week_and_reject_unknown_codes(self):
+        answer = self.client.post('/plans/optimize', json={'persona': 'mediterranean', 'max_changes': None}).json()
+        self.assertIn(answer['status'], ('optimal', 'feasible'))
+        self.assertEqual(answer['nutrition']['below'], [])
+        self.assertGreater(answer['uncertainty']['probability_saving'], 0.5)
+        bad = self.client.post('/plans/optimize', json={'usual_week': [
+            {'day': 'Mon', 'meal': 'lunch', 'slot': 'protein', 'code': 'nope', 'grams': 100}]})
+        self.assertEqual(bad.status_code, 422)

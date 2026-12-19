@@ -32,6 +32,27 @@ FastAPI service. Open **Any basket** in the app's top bar, or run
 `uvicorn api.main:app` after `pip install -r requirements-api.txt`. Details,
 data joins and limits: [docs/GENERAL.md](docs/GENERAL.md).
 
+## Week planner: diet optimization beyond one basket
+
+The flagship extension. Instead of swapping products, it plans a **week of meals**
+(7 days × breakfast, lunch, dinner, snack) from 1,490 generic foods that join ADEME
+Agribalyse (16 environmental indicators), ANSES-CIQUAL 2020 (30 nutrients) and Open
+Prices (992 foods with an observed median price). An exact mixed-integer program
+(HiGHS, or SCIP under a change budget) meets every EFSA nutrient target and the WHO and ANSES limits, respects the diet
+pattern, and moves only as far from the user's usual week as allowed. On top of it: the
+*adequacy floor* (fewest changes to meet every target), an effort ladder, a cost–CO2
+Pareto frontier, a marginal abatement cost curve of the week, a Monte Carlo uncertainty
+analysis calibrated on the disagreement between Agribalyse and Poore & Nemecek (2018),
+and a burden-shifting view across nine indicators. Open **Week planner** in the top bar;
+API: `POST /plans/optimize`. Method, data and limits: [docs/MEAL_PLANNER.md](docs/MEAL_PLANNER.md);
+measured results: [output/planner/planner_results.md](output/planner/planner_results.md).
+
+```sh
+python scripts/fetch_diet_data.py --verify     # CIQUAL, Poore & Nemecek, taxonomy, food prices
+python scripts/build_food_table.py --verify    # data/foods.parquet
+python scripts/evaluate_planner.py             # results on the three illustrative usual weeks
+```
+
 ## Repository contents
 
 - `data/`: the original 12,288-product OFF sample and an expanded raw catalog,
@@ -75,6 +96,11 @@ data joins and limits: [docs/GENERAL.md](docs/GENERAL.md).
   receipt and the HTTP API; `scripts/fetch_impact_data.py`,
   `scripts/build_general_catalog.py` and `scripts/encode_general.py` build their
   data (see `docs/GENERAL.md`).
+- `basket/foods.py`, `basket/nutrition.py`, `basket/planner.py`, `basket/personas.py`,
+  `basket/abatement.py`, `basket/uncertainty.py`, `app/pages/3_Week_planner.py`: the week
+  planner, its targets, analyses and page; `scripts/fetch_diet_data.py`,
+  `scripts/build_food_table.py` and `scripts/evaluate_planner.py` build its data and
+  measure it (see `docs/MEAL_PLANNER.md`).
 - `requirements-app.txt`: pinned dependencies for the basket models, app and tests.
 - `requirements-data.txt`: optional dependencies for downloading the sample again.
 - `requirements-model.txt`: optional dependencies for encoding products again.

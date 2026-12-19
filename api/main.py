@@ -148,3 +148,89 @@ def optimize_basket(body: OptimizeIn):
         return {'status': 'infeasible', 'message': result.message}
     return clean({'status': result.status, 'objective': result.objective, 'changes': result.changes,
                   'receipt': receipt(catalog, items, result.ids)})
+
+
+# --------------------------------------------------------------------------- week planner
+
+from basket.foods import DIET_PATTERNS, foods as load_foods  # noqa: E402
+from basket.nutrition import Profile  # noqa: E402
+from basket.personas import PERSONAS, week as persona_week  # noqa: E402
+from basket.planner import OBJECTIVES as PLAN_OBJECTIVES, Request as PlanRequest, baseline_items, solve  # noqa: E402
+from basket import abatement, uncertainty  # noqa: E402
+
+FOOD_FIELDS = ('code', 'ciqual_code', 'name_en', 'group_en', 'subgroup_en', 'co2_kg', 'ef_mpt', 'water_m3', 'land_pt',
+               'eur_per_kg', 'price_source', 'energy_kcal', 'protein_g', 'fibre_g', 'iron_mg', 'calcium_mg',
+               'vitamin_b12_ug', 'dqr', 'eat_group')
+
+
+class UsualItem(BaseModel):
+    day: Literal['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    meal: Literal['breakfast', 'lunch', 'dinner', 'snack']
+    slot: str
+    code: str = Field(description='Food code (Agribalyse code, equal to the CIQUAL code except for variants), see GET /foods')
+    grams: float = Field(gt=0, le=1000)
+
+
+class PlanBody(BaseModel):
+    persona: Optional[str] = Field(None, description=f'One of {sorted(PERSONAS)}; ignored when usual_week is given')
+    usual_week: Optional[list[UsualItem]] = None
+    pattern: Literal[tuple(DIET_PATTERNS)] = 'omnivore'
+    objective: Literal[tuple(o for o in PLAN_OBJECTIVES if o != 'feasible')] = 'co2'
+    sex: Literal['female', 'male'] = 'female'
+    energy_kcal: Optional[float] = Field(None, ge=1200, le=4000)
+    max_changes: Optional[int] = Field(10, ge=0)
+    max_cost_eur: Optional[float] = Field(None, gt=0)
+    country: Optional[Literal['FR', 'ES']] = None
+    eat_lancet_bounds: bool = False
+    b12_supplement: bool = False
+
+
+@app.get('/foods', tags=['week planner'])
+def list_foods(q: str = '', role: Optional[str] = None, limit: int = Query(30, ge=1, le=200)):
+    """Generic foods (Agribalyse x CIQUAL x Open Prices) by name and meal role."""
+    return [clean({**{k: r[k] for k in FOOD_FIELDS}, 'roles': sorted(r['roles'])})
+            for r in load_foods().search(q, role, limit)]
+
+
+@app.get('/personas', tags=['week planner'])
+def personas():
+    return [{'id': k, 'label': v[0], 'description': v[1]} for k, v in PERSONAS.items()]
+
+
+@app.post('/plans/optimize', tags=['week planner'])
+def optimize_week(body: PlanBody):
+    """Plan a week that meets every nutrient target; returns the plan, the abatement options and the uncertainty."""
+    foods = load_foods()
+    if body.usual_week:
+        usual = {(i.day, i.meal, i.slot): (i.code, i.grams) for i in body.usual_week}
+        unknown = sorted({i.code for i in body.usual_week if i.code not in foods.rows})
+        if unknown:
+            raise HTTPException(422, f'unknown food codes: {unknown}')
+    else:
+        persona = body.persona or 'omnivore'
+        if persona not in PERSONAS:
+            raise HTTPException(422, f'persona must be one of {sorted(PERSONAS)}')
+        usual = persona_week(persona)
+    request = PlanRequest(profile=Profile(sex=body.sex, energy_kcal=body.energy_kcal,
+                                          b12_supplement=body.b12_supplement),
+                          pattern=body.pattern, objective=body.objective, country=body.country, baseline=usual,
+                          max_changes=body.max_changes, max_cost_eur=body.max_cost_eur,
+                          eat_lancet_bounds=body.eat_lancet_bounds)
+    try:
+        plan = solve(foods, request)
+    except (ValueError, KeyError) as error:
+        raise HTTPException(422, str(error)) from error
+    if plan.status not in ('optimal', 'feasible'):
+        return {'status': plan.status, 'message': plan.message}
+    before = baseline_items(usual)
+    options = abatement.measures(foods, before, plan.items, body.country)
+    mc = uncertainty.compare(foods, before, plan.items)
+    mc.pop('saving_samples', None)
+    return clean({
+        'status': plan.status, 'solve_seconds': plan.solve_seconds, 'changes': plan.changes,
+        'items': plan.items, 'totals_week': plan.totals,
+        'nutrition': {k: plan.nutrition[k] for k in ('mar', 'mer', 'below', 'above', 'ratios', 'limits')},
+        'abatement_options': [{k: o[k] for k in ('label', 'kind', 'occurrences', 'co2_saved_kg', 'extra_cost_eur',
+                                                 'eur_per_kg_saved')} for o in options],
+        'uncertainty': mc,
+    })

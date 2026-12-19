@@ -48,6 +48,10 @@ jobs:
         run: python scripts/build_general_catalog.py --verify
       - name: Verify stored general-catalog embeddings against their manifest
         run: python scripts/encode_general.py --verify
+      - name: Verify CIQUAL, Poore & Nemecek, taxonomy and food price extracts against their manifests
+        run: python scripts/fetch_diet_data.py --verify
+      - name: Verify the generic food table of the week planner against a rebuild
+        run: python scripts/build_food_table.py --verify
       - name: Reproduce held-out pilot scores with the published AI draft
         run: |
           benchmark=output/Session2/showcase/benchmark

@@ -1,0 +1,18 @@
+{
+  "duplicate": 4732,
+  "eur_rows": 258813,
+  "file": "food_prices.json",
+  "file_sha256": "aebbb2653775a6a21f88c3c6e72d2abc46e1dffd7f58bfa676d313f2724053b0",
+  "foods_priced": 1622,
+  "implausible": 506,
+  "kept_category": 5432,
+  "kept_product": 165629,
+  "licence": "ODbL",
+  "no_agribalyse_category": 69430,
+  "not_per_kg": 13084,
+  "revision": "ce52f767e6472118c10fc88ca9b4a9c540d1c388",
+  "rules": "EUR rows only, duplicates dropped. Priced categories count when sold per kilogram; priced products when their quantity is recorded in g or ml (ml counted as g). Regular price before discount when recorded. Each row is linked to an Agribalyse food through the Open Food Facts taxonomy (most specific category with a code). Values outside (0.05, 200.0) EUR/kg dropped. Median per food; per-country medians for ('FR', 'ES') with at least 3 observations.",
+  "source": "Open Prices (Open Food Facts) on Hugging Face, openfoodfacts/open-prices",
+  "source_sha256": "ad24260ce3101523b5503f83ac84c312e661c58fcdede41b6768365689356472",
+  "taxonomy_file_sha256": "f95acc7c4105d15db8bf2ece748e6a47ea41a1fe54b4a4de4528060d05870aeb"
+}

@@ -1,0 +1,13 @@
+{
+  "categories_total": 14992,
+  "categories_with_code": 2987,
+  "file": "off_category_agribalyse.json",
+  "file_sha256": "f95acc7c4105d15db8bf2ece748e6a47ea41a1fe54b4a4de4528060d05870aeb",
+  "licence": "ODbL",
+  "proxy_codes": 476,
+  "retrieved": "2026-12-19",
+  "rule": "agribalyse_food_code when present, otherwise agribalyse_proxy_food_code (flagged proxy).",
+  "source": "Open Food Facts category taxonomy",
+  "source_sha256": "de545f2e9fa034be2dfe1afc3f94ff0054e63294f84c1de391a92df3199ac24f",
+  "url": "https://static.openfoodfacts.org/data/taxonomies/categories.json"
+}
