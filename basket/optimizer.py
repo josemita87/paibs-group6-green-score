@@ -9,7 +9,9 @@ the team's Session 2 stack:
   the retrieved alternatives of ``GeneralCatalog.alternatives``);
 - locked positions keep the original; at most ``max_changes`` positions change;
 - optional whole-basket limits: sugars and salt maxima, a protein minimum, and a
-  cost limit for positions whose prices are known;
+  cost limit. The cost limit binds over the whole basket: a position whose cost
+  change cannot be computed, because the original or the alternative has no
+  price, is held at its original product, so the bound covers every change made;
 - objective ``score``: maximize the sum of published France-context scores, every
   product weighted equally, as on the breakfast page; objective ``climate``:
   minimize the basket's kg CO2e (Agribalyse kg CO2e per kg times quantity).
@@ -43,7 +45,7 @@ class Limits:
     max_sugars_g: float | None = None
     min_proteins_g: float | None = None
     max_salt_g: float | None = None
-    max_extra_cost_eur: float | None = None   # cost change allowed over priced positions
+    max_extra_cost_eur: float | None = None   # cost increase allowed over the whole basket
 
 
 @dataclass
@@ -117,12 +119,10 @@ def optimize(catalog: GeneralCatalog, items: list[Item], limits: Limits | None =
         delta = []
         for item, opts, flags in zip(items, options, choose):
             before = cost_eur(catalog.rows[item.group_id], item.quantity)
-            if before is None:
-                continue                      # no price for the original: cost unknown, not limited
-            for gid, flag in zip(opts, flags):
+            for gid, flag in zip(opts[1:], flags[1:]):
                 after = cost_eur(catalog.rows[gid], item.quantity)
-                if after is None:
-                    model.Add(flag == 0)      # a priced position may not move to an unpriced product
+                if before is None or after is None:
+                    model.Add(flag == 0)      # cost change unknown: the limit could not hold it
                 else:
                     delta.append(int(round((after - before) * 100)) * flag)
         model.Add(sum(delta) <= int(round(limits.max_extra_cost_eur * 100)))

@@ -59,6 +59,23 @@ class ProvenanceTests(unittest.TestCase):
                 self.assertFalse(independent_human_review([name]))
         self.assertFalse(independent_human_review(['Joan Batllo', 'Codex (AI draft)']))
 
+    def test_a_name_that_merely_contains_a_mark_is_still_a_human(self):
+        from scripts.evaluate_showcase import independent_human_review
+        for name in ('Raissa', 'Zaid', 'Claire', 'Mikail', 'Aisha Rahman', 'Modelina'):
+            with self.subTest(name=name):
+                self.assertTrue(independent_human_review([name]))
+
+    def test_a_malformed_sheet_is_reported_as_a_value_error(self):
+        from scripts.evaluate_showcase import score, validate
+        blind = dict(review_id='a', original='oats', label='', reason='')
+        with self.assertRaises(ValueError):
+            validate([{'review_id': 'a'}], [blind])
+        prediction = dict(method='rules', original='1', candidate='2', review_id='zz',
+                          score_before='10', score_after='11',
+                          protein_before='3', protein_after='3')
+        with self.assertRaises(ValueError):
+            score([prediction], {'a': 'acceptable'})
+
     def test_an_unrecorded_reviewer_is_not_an_independent_human_review(self):
         from scripts.evaluate_showcase import independent_human_review, reviewers
         self.assertEqual(reviewers([dict(review_id='a', reviewer=' ')]), [])

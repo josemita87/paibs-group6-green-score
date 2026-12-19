@@ -35,7 +35,11 @@ it reads them and writes its own files next to them.
   catalog groups do. The 86 MB source stays in `data/cache/` (not committed);
   `--verify` rebuilds the extract from it when present.
 - Groups that step 5 placed in the calibration, validation or test partitions are
-  left out (553 rows), so the held-out benchmark never feeds this demo.
+  left out (553 rows), so the held-out benchmark never feeds this demo. Only the
+  three breakfast families are in `data/partitions.json`, so this hold-out covers
+  the breakfast aisle alone. The other 23 aisles have no partition and therefore
+  no held-out set: nothing here may be used to measure retrieval outside
+  breakfast without first splitting those aisles.
 
 ## What these numbers cannot tell you
 
@@ -49,8 +53,10 @@ it reads them and writes its own files next to them.
   for its use (sausage meat is not sliced ham); the "Not for me" button and
   locks are there for that, and they are recorded only in the session.
 - **Prices** cover a minority of products, mostly French shops in 2024–2025. The
-  cost limit applies only to positions whose original has a price, and such a
-  position may not move to an unpriced product.
+  cost limit holds over the whole basket: a position keeps its original product
+  whenever the cost change cannot be computed, because the original or the
+  alternative has no price. The limit is therefore honest about the total, at the
+  price of a smaller set of alternatives while it is on.
 - **Climate objective** can raise other impacts: in the example basket water use
   goes up while CO2e goes down. The receipt shows both rather than a single score.
 - The yearly figure multiplies one basket by 52. It is a scale, not a forecast.
@@ -68,7 +74,8 @@ uvicorn api.main:app --reload                # needs requirements-api.txt; docs 
 
 Rebuilding from scratch: `python scripts/fetch_impact_data.py` (network),
 `python scripts/build_general_catalog.py`, then `python scripts/encode_general.py`
-(needs `requirements-model.txt`).
+(needs `requirements-model.txt`). The catalog and the embeddings are read once per
+process and cached, so restart the server or the app after a rebuild.
 
 Example request:
 

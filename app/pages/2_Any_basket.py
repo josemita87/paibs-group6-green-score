@@ -97,7 +97,8 @@ objective = c1.radio('Optimize for', ('climate', 'score'),
                      format_func={'climate': 'Lowest kg CO2e', 'score': 'Highest environmental score'}.get)
 max_changes = c2.slider('Most swaps', 0, max(1, len(state.gb_items)), min(3, len(state.gb_items)))
 keep_protein = c3.checkbox('Keep at least the original protein')
-budget = c4.checkbox('No extra cost where prices are known')
+budget = c4.checkbox('No extra cost', help='Swaps only where both prices are known, '
+                                           'so the basket cannot cost more.')
 
 items = [Item(catalog.group_of(it['code']), it['quantity'], it['locked']) for it in state.gb_items]
 if not items:
@@ -106,6 +107,10 @@ before_protein = sum(catalog.rows[i.group_id]['proteins_g_per_100'] * i.quantity
 limits = Limits(max_changes=max_changes, min_proteins_g=before_protein - 1e-6 if keep_protein else None,
                 max_extra_cost_eur=0.0 if budget else None)
 result = optimize(catalog, items, limits, objective, state.gb_rejected)
+if budget and not result.changes:
+    st.info('No swap keeps the cost the same. Open Prices covers 317 of the 2,179 groups, '
+            'and a swap is allowed under this limit only when both products have a price. '
+            'Untick "No extra cost" to see the swaps whose cost is unknown.')
 if result.status == 'infeasible':
     st.warning(result.message + ' Unlock a product, allow more swaps or drop a limit.')
     st.stop()
@@ -128,6 +133,9 @@ g1, g2 = st.columns((1.2, 1), gap='large')
 with g1:
     st.markdown('**Where the kg CO2e come from (life-cycle stage)**')
     st.bar_chart(stage_frame, stack=False, horizontal=True, height=260)
+    st.caption('Stages and the basket total are separate Agribalyse category averages, '
+               'so the stages do not add up to the total exactly. A blank bar means a '
+               'product in the basket has no figure for that stage.')
 with g2:
     st.markdown('**Other impacts and cost**')
     other = []

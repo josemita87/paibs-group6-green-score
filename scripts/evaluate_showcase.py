@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
+import re
 
 BENCH = Path(__file__).resolve().parents[1] / 'output/Session2/showcase/benchmark'
 LABELS = {'acceptable', 'unacceptable', 'ambiguous'}
@@ -19,10 +20,14 @@ def validate(rows, blind):
     expected = {r['review_id']: r for r in blind}
     labels = {}
     for row in rows:
+        if missing := {'review_id', 'label', 'reason'} - row.keys():
+            raise ValueError(f'Review sheet is missing columns: {sorted(missing)}')
         key = row['review_id']
         if key in labels or key not in expected:
             raise ValueError(f'Duplicate or unknown ID: {key}')
         for field in expected[key].keys() - {'label', 'reason'}:
+            if field not in row:
+                raise ValueError(f'Review sheet is missing column {field!r}')
             if row[field] != expected[key][field]:
                 raise ValueError(f'Changed {field} for {key}')
         if row['label'] not in LABELS or not (row['reason'] or '').strip():
@@ -41,12 +46,14 @@ def reviewers(rows):
 def independent_human_review(names):
     """False when a reviewer name marks the sheet as a model draft.
 
-    A sheet that records no reviewer is also false: provenance is unknown, and an
-    unattributed number must not be read as a human result.
+    Marks match whole words, so a person called Raissa or Mikail is not read as
+    a model. A sheet that records no reviewer is also false: provenance is
+    unknown, and an unattributed number must not be read as a human result.
     """
     if not names:
         return False
-    return not any(mark in name.lower() for name in names for mark in DRAFT_MARKS)
+    return not any(set(re.findall(r'[a-z0-9]+', name.lower())) & set(DRAFT_MARKS)
+                   for name in names)
 
 
 def score(predictions, labels):
@@ -63,6 +70,8 @@ def score(predictions, labels):
         if not row['candidate']:
             counts['abstentions'] += 1
             continue
+        if row['review_id'] not in labels:
+            raise ValueError(f"Prediction names an unreviewed pair: {row['review_id']}")
         if (labels[row['review_id']] == 'acceptable'
                 and float(row['score_after']) > float(row['score_before'])
                 and float(row['protein_after']) >= float(row['protein_before'])):
