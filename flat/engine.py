@@ -7,7 +7,8 @@ from typing import Annotated, Literal
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .catalog import ALLERGENS, FIELDS, SEASONS, STOCK, catalog
+from .catalog import ALLERGENS, FIELDS, SEASONS, STOCK, catalog, store_items
+from .learning import scores
 
 Cents = Annotated[int, Field(strict=True, ge=0, le=1000000)]
 Slot = Annotated[int, Field(ge=0, lt=21)]
@@ -50,6 +51,7 @@ class Member(Model):
 
 
 class Week(Model):
+    store: Literal["Research", "DIA", "Carrefour"] = "Research"
     members: list[Member] = Field(min_length=2, max_length=6)
     pantry: dict[str, Cents] = Field(default_factory=dict)
     prices: dict[str, Annotated[int, Field(strict=True, gt=0, le=100000)]] = Field(
@@ -108,6 +110,28 @@ def preference(person, key, book):
         if best[0] > 0
         else "Fits your shared preferences"
     )
+
+
+def recommendations(person):
+    """Use ingredient similarity for sparse profiles, then learn a personal ranking."""
+    data = catalog()
+    book = data["recipes"]
+    if len(person.ratings) < 4:
+        return {k: preference(person, k, book) for k in book}
+    estimates = scores(person.ratings, data)
+    result = {}
+    for key, score in estimates.items():
+        if key in person.ratings:
+            result[key] = (
+                100 * person.ratings[key],
+                "Previously liked" if person.ratings[key] > 0 else "Previously passed",
+            )
+        else:
+            result[key] = (
+                round(100 * score),
+                "Learned from your ratings using protein, fat and carbs per 100 g",
+            )
+    return result
 
 
 def portion(recipe, person, s, items):
@@ -185,9 +209,10 @@ def market_goal(model, req, choices, items, price, checkout, repeats):
 
 
 def plan(req: Week):
-    items, book = catalog()["items"], catalog()["recipes"]
+    items, book = store_items(req.store), catalog()["recipes"]
     price = {n: req.prices.get(n, item["cents"]) for n, item in items.items()}
     people = req.members
+    predictions = [recommendations(person) for person in people]
     model = cp_model.CpModel()
     choices = {}
     use = {n: [] for n in items}
@@ -212,7 +237,7 @@ def plan(req: Week):
                 continue
             x = model.new_bool_var(f"{s}-{key}")
             repeats.setdefault(key, []).append(x)
-            taste = {i: preference(people[i], key, book) for i in home}
+            taste = {i: predictions[i][key] for i in home}
             options.append((key, x, portions, taste))
             for i, (grams, values) in portions.items():
                 objective.append(-taste[i][0] * x)
@@ -361,11 +386,18 @@ def plan(req: Week):
                 "left": have + packs * size - total,
                 "cents": packs * price[n],
                 "price": price[n],
+                "pack": size,
+                "source": "Override"
+                if n in req.prices
+                else req.store
+                if "url" in items[n]
+                else "Research",
                 "co2": total * items[n]["co2"] / 1000,
             }
         )
     return {
         "strategy": req.strategy,
+        "store": req.store,
         "market": {
             "grams": solver.value(benefit),
             "original_cents": original_cost,

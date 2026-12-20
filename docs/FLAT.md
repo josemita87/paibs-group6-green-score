@@ -8,6 +8,35 @@ Choose **Try a sample week** for a disposable three-person household. Alex is aw
 
 For a persistent flat, **Create your flat** and save the private code. Share it only within the household on the same server. Use Sync to reload another device's changes before editing. A stale write returns HTTP 409. A code is a shared bearer credential with full edit access. The browser keeps it in session storage. The server stores its digest and unencrypted household JSON in ~/.green-flat/flats.sqlite (override with FLAT_DB). Use fictional data on a trusted local server. Public deployment would require HTTPS, rate limits, revocation, retention controls, stronger state validation and individual access controls. Sign-out clears the local key only.
 
+## Shop in Spain
+
+Choose DIA or Carrefour under **Week** before building a menu. **Shop** compares the same portions and pantry at both stores, rounding each ingredient up to whole packs. Switching stores here keeps meals fixed and rechecks constraints. Rebuild under Week to optimise again. Store-specific price edits override the snapshot. Settlement carries the purchased pack size through to remaining grams and credit.
+
+The 20 December 2026 snapshot in [catalog.py](../flat/catalog.py) links 15 DIA España and 11 Carrefour España listings. Ten ingredients overlap. For example, 500 g oats cost €0.82 at DIA and €0.84 at Carrefour. Shop shows the common subset separately, excluding overrides. The full estimates include Research prices and assumed packs wherever coverage runs out. In the two-person Monday test these mixed estimates are €19.58 and €20.31 respectively. The other examples below use Research, the default for legacy flats and API calls. New flats start with DIA.
+
+These are manually reviewed online listings. Local availability, discounts and Barcelona checkout prices may differ. Ingredient matches can differ in preparation, brand and edible yield. Generic nutrition and exclusions still apply. Verify actual labels and traces before buying. To refresh, review each linked pack, update grams, cents and date, and rerun the comparison tests.
+
+## Taste lab
+
+Open **Tastes → Test my recommendations** or POST a member to `/flat/recommend`. The top three unseen dishes pass individual exclusions and weekday time limits. Planning checks the entire household. Before four votes the app uses signed ingredient cosine similarity. At four votes it fits kernel ridge regression to that person's likes (+1) and passes (−1), preserving direct votes for known dishes. A Gaussian kernel on log-transformed protein, fat and carbs per 100 g allows similar compositions to share information. Regularisation limits the influence of a few ratings. This works without historical votes on the app's original recipes, though similar macros can hide very different flavours.
+
+At six votes with both signs, each personal trial hides one like and one pass, refits and compares their predicted order with ingredient similarity. Ties count half. These pairs overlap. Swaps can seed missing votes for all diners, so review them before interpreting results. This check is exploratory.
+
+### External evaluation
+
+Run `python -m flat.learning` with internet access. It extracts session one valuations from 124 behavioural files in [OpenNeuro ds007267 v1.1.1](https://github.com/OpenNeuroDatasets/ds007267/tree/e44a0c6ad703a0e82e10c5c1a8dffaed854cbe28) (CC0, [Sugawara et al.](https://doi.org/10.1038/s41597-026-07323-y)), checks the digest and rejects duplicate participant–photo pairs. No images or brain data are needed.
+
+The 5,613 ratings use 3–4 as positive. Each participant contributes their first 15 ratings for personalisation. Participants 1–15 select kernel width 0.5 and penalty 10 from 12 combinations by mean NDCG@10. Participants 16–31 contribute 2,657 remaining ratings for final evaluation. Each person has equal weight. Tied ranks use expected relevance. NDCG rewards positives near the top and precision counts the positive fraction in the first ten.
+
+| Ranking method | NDCG@10 | Precision@10 |
+|---|---:|---:|
+| Expected random | 0.518 | 0.518 |
+| Signed nutrient cosine | 0.508 | 0.525 |
+| Photo popularity from development users | 0.771 | 0.752 |
+| Personal kernel ridge | 0.736 | 0.750 |
+
+Paired 95% bootstrap intervals for the model's NDCG difference (10,000 resamples of participants, seed 42) were [0.138, 0.292] against random, [0.086, 0.368] against cosine and [−0.147, 0.086] against popularity. Popularity uses signed development votes divided by count plus two for each photo. It scored highest, with no clear difference from the personal model. Flat Table lacks those shared item ratings. This is an internal evaluation on independent participants using photo valuations. The small test cohort and different dishes limit generalisation to cooked meals. The external cosine baseline uses nutrients because the ratings lack the app's ingredient keys.
+
 ## Market & fridge
 
 Try the sample, then open Market. The sample starts with 240 g of chickpeas, 200 g of spinach and 300 g of apple at zero historical cost. Click any month to see the same menu against that month's harvest calendar. Preview a different menu or set a priority day for one or more pantry ingredients. Expand the dish and pack changes before accepting. A preview never closes a week.
@@ -48,11 +77,9 @@ The minimized score combines checkout cents, 10 points per purchased product, re
 
 ## Evidence and data limits
 
-The team’s [food table](MEAL_PLANNER.md) supplies CIQUAL nutrients, Agribalyse emissions and Open Prices estimates. See [data terms](../DATA_LICENSE.md). The 28 original recipes map to 27 food codes. Six use Spanish observations (chickpeas, tomato, olive oil, walnuts, yogurt and tofu). Other estimates include international medians and imputed prices. Pack sizes are assumptions in edible grams. The user can override prices. No verified store feed or barcode match is claimed.
+The team’s [food table](MEAL_PLANNER.md) supplies CIQUAL nutrients, Agribalyse emissions and Open Prices estimates. See [data terms](../DATA_LICENSE.md). The 28 original recipes map to 27 food codes. Six use Spanish observations (chickpeas, tomato, olive oil, walnuts, yogurt and tofu). Other estimates include international medians and imputed prices. Research pack sizes are assumptions in edible grams. The user can override prices. No verified store feed or barcode match is claimed.
 
 The fixed test locks banana crunch oats, lemon lentil pilaf and red bean stew for two diners on Monday with no pantry. Joint checkout is €25.59 across 11 products. Buying the same portions separately costs €42.48. The €16.89 gap comes from rounding packs once instead of twice. The estimated consumed footprint is identical at 3.064326 kg CO₂e. This one-day case exaggerates the importance of indivisible packs. It cannot establish sustained savings, avoided waste or emissions reductions. With stock, the separate baseline allocates existing grams in member order.
-
-Taste uses binary ingredient vectors. Sum signed cosine similarities to rated dishes and divide by the square root of the number rated. Empty profiles score zero. Swaps seed missing votes for all diners and never overwrite explicit ratings. The reason is the closest positive example when available. Alternatives pass local filters, then a swap fixes every other dish and rechecks the week. The quiz and editable ratings supply signals without needing cross-household data. The weekly like fraction counts distinct person–recipe votes made in the menu. A Food.com model, embedding comparison and held-out ranking evaluation remain untested. Do not claim measured recommendation accuracy.
 
 ## Settlement and tests
 

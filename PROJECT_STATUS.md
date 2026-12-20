@@ -11,7 +11,7 @@ version history; this file explains what is ready and what to do next.
 
 [Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
 shared household, available at /flat/ in FastAPI. Compare explores the cost,
-carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. These extensions are outside steps 1–13.
+carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. Shop compares Spanish packs and Tastes tests personal rankings. These extensions are outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -188,7 +188,7 @@ Order exception (2026-12-01): the expo requires a usable demonstration while ind
 ## Next action
 
 Flat Table: check pack mappings and prices against a real receipt and gather
-independent taste feedback before making savings or recommendation claims.
+prospective recipe ratings from actual diners before making savings or recommendation claims.
 
 Week planner (outside the pipeline): review the three illustrative usual weeks in
 `basket/personas.py` as a team, since every reported saving is relative to them, and
@@ -240,6 +240,17 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-20 — Spanish shopping and personal recommendations
+
+User-requested extension outside steps 1–13. Added 26 linked DIA and Carrefour
+listings, store-specific whole packs, fixed-menu comparisons and pantry credit.
+Implemented personal kernel ridge ranking and pair holdouts. The external
+OpenNeuro photo benchmark scored 0.736 NDCG@10 versus 0.771 for popularity.
+See [methods and limits](docs/FLAT.md) for reproduction and coverage.
+All 29 local tests passed. Checked store changes, ratings, comparisons,
+settlement and rollover in Chromium. CI pending. No live feed or independent
+audit of household outcomes. Validate with local receipts and prospective votes.
 
 ### 2026-12-20 — Seasonal menus and pantry priorities
 

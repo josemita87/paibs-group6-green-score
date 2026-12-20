@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from flat.catalog import catalog
+import numpy as np
+
+from flat.catalog import OFFERS, catalog, store_items
 from flat.engine import Member, Week, plan, preference
 
 try:
@@ -29,6 +31,44 @@ class HouseholdTests(unittest.TestCase):
                 all(v is not None and v >= 0 for v in item["nutrients"].values())
             )
             self.assertGreater(item["cents"], 0)
+
+    def test_store_quotes(self):
+        members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        for store, expected in [("DIA", 1958), ("Carrefour", 2031), ("Research", 2559)]:
+            result = plan(
+                Week(
+                    members=members,
+                    locks={0: "sunrise", 1: "pulse", 2: "chilli"},
+                    store=store,
+                )
+            )
+            self.assertEqual(result["total"], expected)
+        self.assertEqual(store_items("DIA")["yogurt"]["pack"], 750)
+        self.assertEqual(store_items("Research")["yogurt"]["pack"], 500)
+        self.assertEqual(len(OFFERS["DIA"].keys() & OFFERS["Carrefour"].keys()), 10)
+        for offers in OFFERS.values():
+            for key, offer in offers.items():
+                self.assertIn(key, catalog()["items"])
+                self.assertTrue(offer["url"].startswith("https://"))
+                self.assertGreater(min(offer["pack"], offer["cents"]), 0)
+
+    def test_ranking_ties_and_perfect_order(self):
+        from flat.learning import metric
+
+        y = np.array([1, -1] * 10)
+        np.testing.assert_allclose(metric(y, y), [1, 1])
+        np.testing.assert_allclose(metric(y, np.zeros(20)), [0.5, 0.5])
+        np.testing.assert_allclose(metric(y, -y), [0, 0])
+
+    def test_model_and_data_integrity(self):
+        from flat.learning import load, predict
+
+        x = [[10, 20, 1], [1, 1, 80]]
+        a, b = predict(x, [1, -1], x)
+        self.assertGreater(a, 0)
+        self.assertLess(b, 0)
+        with self.assertRaises(ValueError):
+            load(b"changed input")
 
     def test_fixed_pack_comparison(self):
         members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
@@ -309,6 +349,40 @@ class FlatApiTests(unittest.TestCase):
             ).status_code,
             422,
         )
+
+    def test_store_credit(self):
+        bill = {
+            "receipt": 100,
+            "payer": 0,
+            "store": "DIA",
+            "lines": [{"name": "yogurt", "grams": [0, 600], "packs": 1, "cents": 100}],
+        }
+        result = self.client.post("/flat/settle", json=bill).json()
+        self.assertEqual(result["due"], [0, 80])
+        self.assertEqual(
+            result["lots"]["yogurt"], [{"grams": 150, "owner": 0, "cents": 20}]
+        )
+        bill["store"] = "Research"
+        self.assertEqual(self.client.post("/flat/settle", json=bill).status_code, 422)
+
+    def test_recommendations(self):
+        from flat.engine import eligible
+
+        book = catalog()["recipes"]
+        person = {"name": "Ada", "diet": "Vegan", "dislikes": ["rice"]}
+        self.assertIsNone(
+            self.client.post("/flat/recommend", json=person).json()["audit"]
+        )
+        person["ratings"] = dict(zip(list(book)[:6], [1, -1] * 3))
+        result = self.client.post("/flat/recommend", json=person).json()
+        self.assertEqual(result["method"], "Kernel ridge")
+        self.assertEqual(result["audit"]["pairs"], 9)
+        for k in ("learned", "ingredient"):
+            self.assertTrue(0 <= result["audit"][k] <= 1)
+        self.assertEqual(len(result["picks"]), 3)
+        for pick in result["picks"]:
+            self.assertNotIn(pick["key"], person["ratings"])
+            self.assertTrue(eligible(Member(**person), book[pick["key"]], 0))
 
     def test_credit_carries(self):
         first = {

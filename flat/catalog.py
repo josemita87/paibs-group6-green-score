@@ -108,6 +108,178 @@ SEASONS = {
 }
 
 
+# Public Spanish listings reviewed 2026-12-20. Each row is a pricing proxy,
+# never a claim about a specific store's stock, nutrients or allergen safety.
+PRICE_DATE = "2026-12-20"
+OFFERS = {
+    "DIA": {
+        "oats": {
+            "pack": 500,
+            "cents": 82,
+            "label": "Gran Dia integral",
+            "url": "https://www.dia.es/galletas-cereales-y-mermeladas/cereales-integrales-y-muesli/p/105429",
+        },
+        "rice": {
+            "pack": 250,
+            "cents": 125,
+            "label": "Brillante integral 2×125",
+            "url": "https://www.dia.es/arroz-pastas-y-legumbres/arroz/p/145913",
+        },
+        "quinoa": {
+            "pack": 250,
+            "cents": 173,
+            "label": "Brillante blanca y roja",
+            "url": "https://www.dia.es/arroz-pastas-y-legumbres/quinoa-couscous-y-soja/p/222177",
+        },
+        "lentils": {
+            "pack": 400,
+            "cents": 90,
+            "label": "Vegecampo cocidas",
+            "url": "https://www.dia.es/arroz-pastas-y-legumbres/lentejas/p/58809",
+        },
+        "spinach": {
+            "pack": 250,
+            "cents": 149,
+            "label": "Vegecampo lavadas",
+            "url": "https://www.dia.es/verduras/lechugas-y-hojas-verdes/p/105301",
+        },
+        "feta": {
+            "pack": 150,
+            "cents": 249,
+            "label": "Selección Mundial DOP",
+            "url": "https://www.dia.es/quesos/fresco/p/293265",
+        },
+        "walnuts": {
+            "pack": 150,
+            "cents": 180,
+            "label": "Naturmundo troceadas",
+            "url": "https://www.dia.es/aperitivos-y-frutos-secos/frutos-secos/p/309779",
+        },
+        "yogurt": {
+            "pack": 750,
+            "cents": 100,
+            "label": "Láctea natural 6×125",
+            "url": "https://www.dia.es/yogures-y-postres/naturales-y-desnatados/p/310847",
+        },
+        "chicken": {
+            "pack": 125,
+            "cents": 215,
+            "label": "La Pila tiras asadas",
+            "url": "https://www.dia.es/charcuteria/pavo-y-pollo/p/105462",
+        },
+        "seeds": {
+            "pack": 200,
+            "cents": 110,
+            "label": "Naturmundo fritas saladas",
+            "url": "https://www.dia.es/aperitivos-y-frutos-secos/frutos-secos/p/271639",
+        },
+        "bread": {
+            "pack": 400,
+            "cents": 129,
+            "label": "El Molino espelta integral",
+            "url": "https://www.dia.es/panaderia/pan-de-molde-y-especiales/p/309631",
+        },
+        "tomato": {
+            "pack": 250,
+            "cents": 149,
+            "label": "Cherry pera",
+            "url": "https://www.dia.es/verduras/tomates-pimientos-y-pepinos/p/161628",
+        },
+        "passata": {
+            "pack": 400,
+            "cents": 55,
+            "label": "Vegecampo triturado",
+            "url": "https://www.dia.es/aceites-salsas-y-especias/salsas-de-tomate-y-pasta/p/326",
+        },
+        "beans": {
+            "pack": 400,
+            "cents": 120,
+            "label": "Vegecampo rojas",
+            "url": "https://www.dia.es/arroz-pastas-y-legumbres/garbanzos-y-alubias/p/210523",
+        },
+        "chickpeas": {
+            "pack": 400,
+            "cents": 80,
+            "label": "Vegecampo cocidos",
+            "url": "https://www.dia.es/arroz-pastas-y-legumbres/garbanzos-y-alubias/p/1232",
+        },
+    },
+    "Carrefour": {
+        "oats": {
+            "pack": 500,
+            "cents": 84,
+            "label": "Original avena integral",
+            "url": "https://www.carrefour.es/supermercado/copos-de-avena-integral-original-carrefour-500-g/R-641402048/p",
+        },
+        "rice": {
+            "pack": 250,
+            "cents": 125,
+            "label": "Brillante integral 2×125",
+            "url": "https://www.carrefour.es/supermercado/arroz-integral-para-microondas-brillante-pack-de-2-unidades-de-125-g/R-521005544/p",
+        },
+        "quinoa": {
+            "pack": 250,
+            "cents": 169,
+            "label": "Brillante blanca y roja",
+            "url": "https://www.carrefour.es/supermercado/quinoa-blanca-y-roja-para-microondas-brillante-pack-de-2-unidades-de-125-g/R-834407519/p",
+        },
+        "lentils": {
+            "pack": 400,
+            "cents": 90,
+            "label": "Classic cocidas",
+            "url": "https://www.carrefour.es/supermercado/lentejas-cocidas-categoria-extra-classic-carrefour-400-g/R-521005501/p",
+        },
+        "tofu": {
+            "pack": 250,
+            "cents": 245,
+            "label": "Soria Natural ecológico",
+            "url": "https://www.carrefour.es/supermercado/tofu-natural-ecologico-soria-natural-sin-gluten-250-g/R-544101732/p",
+        },
+        "walnuts": {
+            "pack": 150,
+            "cents": 170,
+            "label": "Original troceadas",
+            "url": "https://www.carrefour.es/supermercado/nuez-pelada-troceada-original-carrefour-doy-pack-150-g/R-VC4AECOMM-696886/p",
+        },
+        "chickpeas": {
+            "pack": 400,
+            "cents": 80,
+            "label": "Classic cocidos",
+            "url": "https://www.carrefour.es/supermercado/garbanzos-cocidos-categoria-extra-classic-carrefour-400-g/R-521005495/p",
+        },
+        "beans": {
+            "pack": 400,
+            "cents": 120,
+            "label": "Classic rojas",
+            "url": "https://www.carrefour.es/supermercado/alubias-rojas-cocidas-classic-carrefour-400-g/R-VC4AECOMM-784128/p",
+        },
+        "chicken": {
+            "pack": 140,
+            "cents": 225,
+            "label": "Pechuga al horno en tiras",
+            "url": "https://www.carrefour.es/supermercado/pechuga-de-pollo-al-horno-en-tiras-carrefour-sin-gluten-140-g/R-VC4AECOMM-476943/p",
+        },
+        "bread": {
+            "pack": 400,
+            "cents": 215,
+            "label": "El Mercado espelta integral",
+            "url": "https://www.carrefour.es/supermercado/media-hogaza-de-pan-integral-de-trigo-espelta-carrefour-el-mercado-400-g/R-VC4AECOMM-516203/p",
+        },
+        "passata": {
+            "pack": 390,
+            "cents": 54,
+            "label": "Classic triturado",
+            "url": "https://www.carrefour.es/supermercado/tomate-triturado-classic-carrefour-lata-de-390-g/R-fprod1190604/p",
+        },
+    },
+}
+
+
+def store_items(store):
+    base = catalog()["items"]
+    return {n: {**item, **OFFERS.get(store, {}).get(n, {})} for n, item in base.items()}
+
+
 @lru_cache
 def catalog():
     db = foods()
@@ -142,6 +314,8 @@ def catalog():
     return {
         "seasons": SEASONS,
         "calendar_url": CALENDAR_URL,
+        "offers": OFFERS,
+        "price_date": PRICE_DATE,
         "items": items,
         "recipes": recipes,
         "allergens": ALLERGENS,

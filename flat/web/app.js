@@ -55,6 +55,7 @@ const fresh = () => ({
   lots: {},
   locks: {},
   prices: {},
+  store: "DIA",
   green: 1,
   cap: 27,
   budget: null,
@@ -470,6 +471,220 @@ function voteButtons(i, k, advance = false) {
     ),
   );
 }
+const stores = ["DIA", "Carrefour", "Research"];
+const actualStore = () => F?.store || "Research";
+function itemsFor(store) {
+  return Object.fromEntries(
+    keys(C.items).map((n) => [n, { ...C.items[n], ...C.offers[store]?.[n] }]),
+  );
+}
+function overrides(store) {
+  return store === actualStore() ? F.prices : F.storePrices?.[store] || {};
+}
+function chooseStore(next, store) {
+  next.storePrices ??= {};
+  next.storePrices[actualStore()] = { ...F.prices };
+  next.prices = { ...overrides(store) };
+  next.store = store;
+}
+function bindStore() {
+  let current = actualStore();
+  const edits = {};
+  $("store").onchange = () => {
+    edits[current] = Object.fromEntries(keys(I).map((n) => [n, val("p" + n)]));
+    current = selected("store");
+    const items = itemsFor(current);
+    for (const n of keys(items)) {
+      const box = $("p" + n),
+        item = items[n];
+      box.parentNode.firstChild.textContent = "€ / " + item.pack + " g";
+      box.placeholder = (item.cents / 100).toFixed(2);
+      box.value =
+        edits[current]?.[n] ??
+        (overrides(current)[n] ? overrides(current)[n] / 100 : "");
+    }
+  };
+}
+async function reprice(store) {
+  if (
+    (F.checked.length || F.bill) &&
+    !confirm(
+      "Changing stores resets the checklist and draft receipt. Continue?",
+    )
+  )
+    return;
+  const next = structuredClone(F);
+  chooseStore(next, store);
+  const { members, pantry, prices, cap, budget, green } = next;
+  const locks = Object.fromEntries(F.plan.meals.map((m) => [m.slot, m.key]));
+  const result = await api("plan", {
+    members,
+    pantry,
+    prices,
+    cap,
+    budget,
+    green,
+    locks,
+    store,
+  });
+  // A fixed-menu reprice makes no claim of optimality for the new store.
+  result.optimal = false;
+  next.plan = result;
+  next.checked = [];
+  delete next.bill;
+  await save(next);
+  go("Shop");
+}
+function compareStores(lines) {
+  const matched = lines.filter(
+    (l) =>
+      C.offers.DIA[l.name] &&
+      C.offers.Carrefour[l.name] &&
+      !overrides("DIA")[l.name] &&
+      !overrides("Carrefour")[l.name],
+  );
+  return card(
+    tag("Spain · " + C.price_date) +
+      sub("Same menu, different packs") +
+      hint(
+        "Retailer prices are snapshots. Missing products use the research table. Matching ingredients may differ by brand or preparation. Check labels, drained weights and actual local prices.",
+      ) +
+      grid(
+        map(stores, (store) => {
+          const selected = store === actualStore(),
+            items = itemsFor(store),
+            manual = overrides(store);
+          const cost = (l) =>
+            Math.ceil(
+              Math.max(0, sum(l.grams) - (F.pantry[l.name] || 0)) /
+                items[l.name].pack,
+            ) * (manual[l.name] || items[l.name].cents);
+          const count = lines.filter(
+            (l) => items[l.name].url && !manual[l.name],
+          ).length;
+          return card(
+            tag(store) +
+              (selected ? '<span class="pill">Selected</span>' : "") +
+              '<div class="big">' +
+              money(sum(lines.map(cost))) +
+              "</div>" +
+              hint(
+                count + " / " + lines.length + " products with retailer prices",
+              ) +
+              (store !== "Research"
+                ? hint(
+                    "Shared " +
+                      matched.length +
+                      "-product subtotal · " +
+                      money(sum(matched.map(cost))),
+                  )
+                : "") +
+              (selected ? "" : btn("Use " + store, () => reprice(store))),
+          );
+        }),
+      ) +
+      fold(
+        "Compare matched packs",
+        map(matched, (l) =>
+          line(
+            esc(l.name),
+            map(stores.slice(0, 2), (s) => offerLink(s, l.name)),
+          ),
+        ) || hint("No shared listings in this shop."),
+      ) +
+      hint(
+        "Switching checks the exact menu against your limits. Use Week to optimise a new menu for that store.",
+      ),
+    "accent",
+  );
+}
+function offerLink(store, n) {
+  const offer = C.offers[store]?.[n];
+  if (!offer) return "";
+  return (
+    '<small><a target="_blank" rel="noopener noreferrer" href="' +
+    esc(offer.url) +
+    '">' +
+    esc(
+      store +
+        " · " +
+        offer.label +
+        " · " +
+        offer.pack +
+        " g · " +
+        money(offer.cents),
+    ) +
+    "</a></small>"
+  );
+}
+let tasteReport = null;
+function modelPanel(m) {
+  const signature = JSON.stringify(m);
+  const result =
+    tasteReport?.signature === signature ? tasteReport.value : null;
+  return card(
+    tag("Taste lab · " + keys(m.ratings).length + " signals") +
+      sub("What would you try next?") +
+      hint(
+        "From four ratings, a personal kernel ridge model learns from protein, carbs and fat per 100 g. Earlier suggestions use ingredient overlap. Swaps may seed votes. Review them below.",
+      ) +
+      main("Test my recommendations", async () => {
+        tasteReport = { signature, value: await api("recommend", m) };
+        render();
+      }) +
+      (result
+        ? "<p></p>" +
+          sub(result.method) +
+          hint(
+            "Solo suggestions within your exclusions and weekday time. Shared planning checks the whole flat.",
+          ) +
+          (map(result.picks, (p) =>
+            line(
+              esc(R[p.key].title) + hint(keys(R[p.key].parts).join(" · ")),
+              voteButtons(who, p.key),
+            ),
+          ) || hint("No new compatible dishes left.")) +
+          (result.audit
+            ? grid(
+                metric(
+                  "Personal model",
+                  Math.round(result.audit.learned * 100) + "%",
+                  "Pairs ranked correctly",
+                ),
+                metric(
+                  "Ingredient similarity",
+                  Math.round(result.audit.ingredient * 100) + "%",
+                  result.audit.pairs + " held-out pairs",
+                ),
+              ) +
+              hint(
+                "Each trial hides one like and one pass before fitting. Ties count half. These pairs overlap, so treat this as a personal check.",
+              )
+            : hint(
+                "Rate at least six dishes including a like and a pass to compare models.",
+              ))
+        : "") +
+      fold(
+        "External benchmark",
+        hint(
+          "OpenNeuro ds007267 · 16 held-out people · 2,657 test ratings. NDCG@10 measures whether liked foods rank near the top. Higher is better.",
+        ) +
+          map(
+            [
+              ["Photo popularity", 0.771],
+              ["Kernel ridge", 0.736],
+              ["Random", 0.518],
+              ["Nutrient cosine", 0.508],
+            ],
+            ([name, v]) => line(name + progress(1000 * v, 1000), v.toFixed(3)),
+          ) +
+          hint(
+            "Popularity performed best numerically, but requires other people’s ratings of the same photos. Flat Table has new recipes. Photo choices may not predict cooked-meal satisfaction.",
+          ) +
+          '<a href="https://doi.org/10.18112/openneuro.ds007267.v1.1.1" target="_blank" rel="noopener">View dataset</a>',
+      ),
+  );
+}
 function tastes() {
   const setup = page === "Quiz",
     m = F.members[who],
@@ -481,6 +696,7 @@ function tastes() {
   return (
     (setup ? tag("04 / 04 · Optional") : title("Taste profiles")) +
     people() +
+    (!setup ? modelPanel(m) : "") +
     card(
       sub(
         m.name + " · " + (r ? quiz + 1 + " / " + a.length : "Quiz complete"),
@@ -563,6 +779,10 @@ function access() {
 function week() {
   return (
     title("Who’s home?") +
+    pick("store", "Pack prices · Spain", stores, actualStore()) +
+    hint(
+      "DIA and Carrefour use dated Spanish product listings where matched, then research estimates. Overrides apply to the selected store only.",
+    ) +
     hint(
       "Open each day to mark meals out and cooking availability. Everyone is home by default.",
     ) +
@@ -609,7 +829,7 @@ function week() {
         fold(
           "Pantry & pack prices",
           hint(
-            "Add free stock in edible grams. A lower amount discards oldest stock at its owner's expense. Check freshness first. Blank prices use the research table.",
+            "Add free stock in edible grams. A lower amount discards oldest stock at its owner's expense. Check freshness first. Blank prices use the selected price source.",
           ) +
             map(keys(I), (n) =>
               row(
@@ -642,6 +862,7 @@ async function collect(build) {
       if ($("o" + i + "_" + s).checked) m.off.push(s);
     }
   });
+  chooseStore(next, selected("store"));
   next.shop = selected("shop");
   next.cap = +val("cap");
   next.green = +val("green");
@@ -702,6 +923,7 @@ async function generate(next = structuredClone(F), swap = null) {
     fixed[swap.slot] = swap.key;
   }
   const plan = await api("plan", {
+    store: next.store || "Research",
     members,
     pantry,
     prices,
@@ -945,6 +1167,7 @@ async function explore() {
       "Comparing " + (results.length + 1) + " of 3 · " + goals[strategy];
     try {
       const candidate = await api("plan", {
+        store: actualStore(),
         members,
         pantry,
         prices,
@@ -1116,6 +1339,7 @@ async function replanMarket(strategy) {
     F.plan.meals.map((m) => [m.slot, m.key]),
   );
   const result = await api("plan", {
+    store: actualStore(),
     members,
     pantry,
     prices,
@@ -1413,7 +1637,10 @@ function sensitivity(p) {
   const exposed = sum(
     p.lines
       .filter(
-        (l) => !F.prices[l.name] && I[l.name].source.startsWith("imputed"),
+        (l) =>
+          !F.prices[l.name] &&
+          !I[l.name].url &&
+          I[l.name].source.startsWith("imputed"),
       )
       .map((l) => l.cents),
   );
@@ -1431,7 +1658,9 @@ function stress() {
   const pct = +val("shock"),
     total = sum(
       F.plan.lines.map((l) =>
-        !F.prices[l.name] && I[l.name].source.startsWith("imputed")
+        !F.prices[l.name] &&
+        !I[l.name].url &&
+        I[l.name].source.startsWith("imputed")
           ? Math.round((l.price * (100 + pct)) / 100) * l.packs
           : l.cents,
       ),
@@ -1464,7 +1693,12 @@ function impactChart(p) {
 }
 function downloadList(lines) {
   const contents = [
-    "Flat Table · " + F.shop + " · " + money(F.plan.total),
+    "Flat Table · " +
+      actualStore() +
+      " · " +
+      F.shop +
+      " · " +
+      money(F.plan.total),
     ...lines.map(
       (l) =>
         (F.checked.includes(l.name) ? "✓ " : "□ ") +
@@ -1650,7 +1884,7 @@ function shop() {
       btn("Save offline list", () => downloadList(lines)),
     ) +
     card(
-      tag(F.shop + " · Estimated packs") +
+      tag(F.shop + " · " + actualStore() + " · Estimated packs") +
         '<div class="big">' +
         money(
           sum(
@@ -1673,6 +1907,7 @@ function shop() {
         '"></progress>',
       "hero",
     ) +
+    compareStores(lines) +
     map(lines, (l) => {
       const n = l.name,
         item = I[n],
@@ -1699,14 +1934,17 @@ function shop() {
             hint(
               (F.prices[n]
                 ? "Your pack price"
-                : item.source.startsWith("imputed")
-                  ? "Estimated from similar products"
-                  : item.source === "ES observed"
-                    ? "Spanish price observation"
-                    : "International estimate") +
+                : item.url
+                  ? actualStore() + " · " + C.price_date
+                  : item.source.startsWith("imputed")
+                    ? "Estimated from similar products"
+                    : item.source === "ES observed"
+                      ? "Spanish price observation"
+                      : "International estimate") +
                 " · " +
                 item.label,
             ) +
+            (!F.prices[n] ? offerLink(actualStore(), n) : "") +
             map(l.grams, (g, i) => (g ? badge(i) : "")) +
             fold(
               "Why this quantity?",
@@ -1796,6 +2034,7 @@ function split() {
             ) +
             main("Calculate split", async () => {
               const data = {
+                store: actualStore(),
                 receipt: euros("receipt"),
                 payer: +val("payer"),
                 mode: selected("split"),
@@ -1962,17 +2201,18 @@ function method() {
     ) +
     card(
       sub("What the numbers mean") +
-        "Original recipes map to CIQUAL nutrients, Agribalyse impacts and Open Prices via the team’s food table. Spanish observations take priority over other prices and imputations. Pack sizes are assumptions. No live store feed. Portions use a 2,000 kcal example unless changed, split 26/37/37%. This does not certify dietary adequacy. No personalised medical advice or trace screening.",
+        "Original recipes map to CIQUAL nutrients, Agribalyse impacts and Open Prices via the team’s food table. Matched DIA and Carrefour snapshots override research estimates for prices and pack sizes only. Unmatched sizes are assumptions. No live inventory, store-specific nutrition or label screening. Portions use a 2,000 kcal example unless changed, split 26/37/37%. This does not certify dietary adequacy. No personalised medical advice or trace screening.",
     ) +
     card(
       sub("Feedback and accountability") +
-        "Ratings add or subtract ingredient cosine similarity. A swap seeds missing votes for the diners. Explicit exclusions are checked first. No external ratings model has been trained. The receipt is allocated proportionally and older stock is used first. See docs/FLAT.md for assumptions, tests and AI assistance.",
+        "From four votes, kernel ridge learns a personal ranking from macronutrients. Fewer votes use ingredient similarity. A swap seeds missing votes for the diners. Explicit exclusions are checked first. No external ratings model has been trained. The receipt is allocated proportionally and older stock is used first. See docs/FLAT.md for assumptions, tests and AI assistance.",
     ) +
     '<a href="/docs">Explore the API</a>' +
     (F ? "" : btn("Back", () => go("Welcome")))
   );
 }
 function render() {
+  I = itemsFor(actualStore());
   handlers = [];
   const setup =
     ["Name", "Names", "Setup", "Quiz", "Welcome"].includes(page) || !F;
@@ -2034,6 +2274,7 @@ function render() {
     (blocked
       ? card(sub("No menu yet") + main("Plan a week", () => go("Week")))
       : layout[page]());
+  if ($("store")) bindStore();
   if ($("marketLimit")) bindMarket();
   if ($("shock")) {
     $("shock").oninput = stress;

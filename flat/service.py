@@ -13,8 +13,18 @@ from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import Field
 
-from .catalog import STOCK, catalog
-from .engine import Cents, Model, Week, plan
+from .catalog import STOCK, catalog, store_items
+from .engine import (
+    Cents,
+    Member,
+    Model,
+    Week,
+    eligible,
+    plan,
+    preference,
+    recommendations,
+)
+from .learning import scores
 
 router = APIRouter(prefix="/flat", tags=["Shared flat"])
 WEB = Path(__file__).parent / "web"
@@ -41,6 +51,60 @@ def generate(week: Week):
         return plan(week)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@router.post("/recommend")
+def recommend(person: Member):
+    """Solo suggestions; household feasibility is checked when building a week."""
+
+    book = catalog()["recipes"]
+    estimates = recommendations(person)
+    ranked = sorted(
+        (
+            k
+            for k, r in book.items()
+            if k not in person.ratings and eligible(person, r, 0)
+        ),
+        key=lambda k: -estimates[k][0],
+    )
+    result = {
+        "method": "Kernel ridge"
+        if len(person.ratings) >= 4
+        else (
+            "Ingredient similarity"
+            if person.ratings
+            else "Unranked · rate a dish to personalise"
+        ),
+        "picks": [{"key": k, "reason": estimates[k][1]} for k in ranked[:3]],
+        "audit": None,
+    }
+    # Each pair is predicted by a single fit that sees neither held-out label.
+    if len(person.ratings) >= 6:
+        wins = [0.0, 0.0]
+        pairs = 0
+        for a, v in person.ratings.items():
+            for b, w in person.ratings.items():
+                if v <= w:
+                    continue
+                remaining = {k: r for k, r in person.ratings.items() if k not in (a, b)}
+                profile = person.model_copy(update={"ratings": remaining})
+                ml = scores(remaining, catalog())
+                for j, margin in enumerate(
+                    [
+                        ml[a] - ml[b],
+                        preference(profile, a, book)[0]
+                        - preference(profile, b, book)[0],
+                    ]
+                ):
+                    wins[j] += 0.5 if abs(margin) < 1e-10 else float(margin > 0)
+                pairs += 1
+        if pairs:
+            result["audit"] = {
+                "learned": wins[0] / pairs,
+                "ingredient": wins[1] / pairs,
+                "pairs": pairs,
+            }
+    return result
 
 
 def database():
@@ -161,6 +225,7 @@ class Line(Model):
 
 
 class Bill(Model):
+    store: Literal["Research", "DIA", "Carrefour"] = "Research"
     payer: Index
     receipt: Cents
     mode: Literal["Usage", "Equal", "Half each"] = "Usage"
@@ -173,6 +238,7 @@ class Bill(Model):
 
 @router.post("/settle")
 def settle(bill: Bill):
+    items = store_items(bill.store)
     n = len(bill.lines[0].grams)
     payer = bill.payer
     if (
@@ -200,7 +266,9 @@ def settle(bill: Bill):
         queue = lots.setdefault(line.name, [])
         if line.packs:
             queue.append(
-                Lot(grams=line.packs * STOCK[line.name][1], cents=paid, owner=payer)
+                Lot(
+                    grams=line.packs * items[line.name]["pack"], cents=paid, owner=payer
+                )
             )
         grams = sum(line.grams)
         amount = 0
