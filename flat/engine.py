@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .catalog import ALLERGENS, FIELDS, STOCK, catalog
+from .catalog import ALLERGENS, FIELDS, SEASONS, STOCK, catalog
 
 Cents = Annotated[int, Field(strict=True, ge=0, le=1000000)]
 Slot = Annotated[int, Field(ge=0, lt=21)]
@@ -58,7 +58,11 @@ class Week(Model):
     locks: dict[Slot, str] = Field(default_factory=dict)
     cap: int = Field(default=27, ge=1, le=27)
     budget: Cents | None = None
-    strategy: Literal["balanced", "cost", "carbon", "time"] = "balanced"
+    strategy: Literal["balanced", "cost", "carbon", "time", "season", "rescue"] = (
+        "balanced"
+    )
+    month: int | None = Field(default=None, ge=1, le=12)
+    use_by: dict[str, Annotated[int, Field(ge=0, le=6)]] = Field(default_factory=dict)
     reference: dict[Slot, str] = Field(default_factory=dict)
     max_changes: int = Field(default=21, ge=0, le=21)
     green: int = Field(default=0, ge=0, le=5)
@@ -79,6 +83,14 @@ class Week(Model):
             raise ValueError(
                 "Reference must cover every occupied meal with known recipes"
             )
+        if self.strategy in ("season", "rescue") and not self.reference:
+            raise ValueError("Provide the original menu for a no-extra-spend search")
+        if self.strategy == "season" and self.month is None:
+            raise ValueError("Choose a calendar month")
+        if self.strategy == "rescue" and not self.use_by:
+            raise ValueError("Choose at least one pantry item")
+        if any(not self.pantry.get(n) for n in self.use_by):
+            raise ValueError("Only set priorities for ingredients in stock")
         return self
 
 
@@ -124,6 +136,52 @@ def eligible(person, r, s):
         or person.dislikes.intersection(r["parts"])
         or (s < 15 and r["minutes"] > person.minutes)
     )
+
+
+def market_goal(model, req, choices, items, price, checkout, repeats):
+    """Rebuild the reference cost from eligible plates, independently of client totals."""
+    baseline = Counter()
+    peak = []
+    produce = []
+    early = {name: [] for name in req.use_by}
+    for slot, options in choices.items():
+        found = False
+        for key, x, plates, _ in options:
+            original = key == req.reference[slot]
+            found |= original
+            amounts = Counter()
+            for grams, _ in plates.values():
+                amounts.update(grams)
+            if original:
+                baseline.update(amounts)
+            for n, g in amounts.items():
+                if n in SEASONS:
+                    produce.append(g * x)
+                    if req.month and SEASONS[n][1][req.month - 1] == "X":
+                        peak.append(g * x)
+                if n in early and slot // 3 <= req.use_by[n]:
+                    early[n].append(g * x)
+        if not found:
+            raise ValueError(
+                "Original menu no longer matches profiles. Rebuild the week."
+            )
+    original_cost = sum(
+        price[n] * max(0, ceil((g - req.pantry.get(n, 0)) / items[n]["pack"]))
+        for n, g in baseline.items()
+    )
+    model.add(sum(checkout) <= original_cost)
+    counts = Counter(req.reference.values())
+    for key, xs in repeats.items():
+        model.add(sum(xs) <= max(2, counts[key]))
+    if req.strategy == "season":
+        model.add(sum(produce) >= sum(baseline[n] for n in SEASONS))
+        return sum(peak), original_cost
+    credited = []
+    for n, terms in early.items():
+        grams = model.new_int_var(0, req.pantry[n], "used_" + n)
+        model.add_min_equality(grams, [sum(terms), req.pantry[n]])
+        credited.append(grams)
+    return sum(credited), original_cost
 
 
 def plan(req: Week):
@@ -234,7 +292,13 @@ def plan(req: Week):
             carbon.append(round(grams * 1000) * x)
     model.add(sum(changes) <= req.max_changes)
     targets = {"cost": sum(checkout), "carbon": sum(carbon), "time": sum(minutes)}
-    if req.strategy == "balanced":
+    market = req.strategy in ("season", "rescue")
+    if market:
+        benefit, original_cost = market_goal(
+            model, req, choices, items, price, checkout, repeats
+        )
+        model.maximize(22 * benefit - sum(changes))
+    elif req.strategy == "balanced":
         model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
     else:
         # Lexicographic minimisation: at most 21 changes, so one objective unit always wins.
@@ -302,12 +366,21 @@ def plan(req: Week):
         )
     return {
         "strategy": req.strategy,
+        "market": {
+            "grams": solver.value(benefit),
+            "original_cents": original_cost,
+            "month": req.month,
+            "use_by": req.use_by,
+            "upper_grams": (round(solver.best_objective_bound) + 21) // 22,
+        }
+        if market
+        else None,
         "changed": solver.value(sum(changes)),
         "minutes": solver.value(sum(minutes)),
         "distinct_recipes": len({m["key"] for m in meals}),
         "lower_bound": (
             max(0, int(solver.best_objective_bound) // 22)
-            if req.strategy != "balanced"
+            if req.strategy in targets
             else None
         ),
         "meals": meals,

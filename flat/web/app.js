@@ -206,6 +206,9 @@ async function openFlat(key) {
 }
 function go(next, scroll = true) {
   alternatives = [];
+  preview = null;
+  priority = {};
+  marketLimit = 3;
   page = next;
   render();
   if (scroll) window.scrollTo(0, 0);
@@ -240,6 +243,9 @@ function welcome() {
             btn("Try a sample week", async () => {
               F = fresh();
               F.name = "Casa Gràcia";
+              F.pantry = { chickpeas: 240, spinach: 200, apple: 300 };
+              for (const [name, grams] of Object.entries(F.pantry))
+                F.lots[name] = [{ grams, cents: 0, owner: 0 }];
               F.members = [person("Laia"), person("Alex"), person("Sam")];
               F.members[0].diet = "Vegetarian";
               F.members[1].away = [14];
@@ -881,7 +887,7 @@ function home() {
                 .map((n) => n + " " + F.pantry[n] + " g")
                 .join(" · ") || "Pantry empty",
             ) +
-            btn("Review pantry", () => go("Week")),
+            btn("Market & fridge", () => go("Market")),
         ),
     )
   );
@@ -960,6 +966,340 @@ async function explore() {
 }
 const signed = (n, fmt) =>
   Math.abs(n) < 0.00001 ? "Unchanged" : (n > 0 ? "+" : "−") + fmt(Math.abs(n));
+// Market previews are ephemeral. Saving a new menu is always an explicit action.
+const months =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+let marketMonth = new Date().getMonth(),
+  priority = {},
+  marketLimit = 3,
+  preview = null;
+function seasonal(p, month) {
+  let covered = 0,
+    peak = 0,
+    transition = 0;
+  for (const line of p.lines) {
+    const row = C.seasons[line.name];
+    if (!row) continue;
+    const grams = sum(line.grams);
+    covered += grams;
+    if (row[1][month] === "X") peak += grams;
+    if (row[1][month] === "Y") transition += grams;
+  }
+  return { covered, peak, transition };
+}
+function pantryUse(p, n, d) {
+  return Math.min(
+    F.pantry[n],
+    sum(
+      p.meals
+        .filter((m) => Math.floor(m.slot / 3) <= d)
+        .map((m) => sum(Object.values(m.plates).map((x) => x.grams[n] || 0))),
+    ),
+  );
+}
+function marketPreview() {
+  if (!preview) return "";
+  const p = preview,
+    season = p.strategy === "season",
+    base = F.plan,
+    before = season
+      ? seasonal(base, marketMonth).peak
+      : sum(keys(priority).map((n) => pantryUse(base, n, priority[n]))),
+    after = p.market.grams,
+    delta = after - before;
+  const changes = season
+    ? map(keys(C.seasons), (n) => {
+        const grams = (q) =>
+          sum(q.lines.find((l) => l.name === n)?.grams || []);
+        const a = grams(base),
+          b = grams(p);
+        return a === b
+          ? ""
+          : line(
+              esc(n) +
+                hint(
+                  { X: "In season", Y: "Transition", "-": "Outside calendar" }[
+                    C.seasons[n][1][marketMonth]
+                  ],
+                ),
+              a + " → " + b + " g",
+            );
+      })
+    : map(keys(priority), (n) =>
+        line(
+          esc(n) +
+            hint(
+              "By " + days[priority[n]] + " · " + F.pantry[n] + " g in stock",
+            ),
+          pantryUse(base, n, priority[n]) +
+            " → " +
+            pantryUse(p, n, priority[n]) +
+            " g",
+        ),
+      );
+  return card(
+    tag(
+      "Preview · " +
+        (season
+          ? months[marketMonth] + " in season"
+          : "Pantry use by target day"),
+    ) +
+      "<h2>" +
+      before +
+      " g → " +
+      after +
+      " g</h2>" +
+      hint(
+        p.optimal
+          ? "Solver verified the best score under these limits."
+          : "Time-limited result · upper bound " + p.market.upper_grams + " g.",
+      ) +
+      grid(
+        metric(
+          "Checkout",
+          money(p.total),
+          money(base.total - p.total) + " below the current estimate",
+        ) +
+          metric(
+            "Changes",
+            p.changed + " meals",
+            variety(p) + " distinct recipes",
+          ) +
+          metric(
+            "Cooking",
+            minutes(p) + " min",
+            signed(minutes(p) - minutes(base), (v) => v + " min"),
+          ) +
+          metric(
+            "Food footprint",
+            carbon(p).toFixed(2) + " kg",
+            signed(carbon(p) - carbon(base), (v) => v.toFixed(2) + " kg CO₂e"),
+          ),
+      ) +
+      (changes ? fold("Ingredient breakdown", changes) : "") +
+      (delta > 0
+        ? fold("Review meal changes", differences(p)) +
+          fold("Review pack changes", packDiff(p)) +
+          row(
+            main("Use this menu", async () => {
+              if (
+                !confirm(
+                  "Replace this week and clear shopping checks and any draft split?",
+                )
+              )
+                return;
+              const next = structuredClone(F);
+              next.plan = p;
+              next.checked = [];
+              delete next.bill;
+              await save(next);
+              go("Home");
+            }),
+            btn("Keep current plan", () => {
+              preview = null;
+              render();
+            }),
+          )
+        : sub(
+            !season && before === sum(keys(priority).map((n) => F.pantry[n]))
+              ? "Your current menu already uses all priority stock on time."
+              : "No improvement found. Try allowing more changes or reviewing locks.",
+          )),
+    "marketpreview",
+  );
+}
+async function replanMarket(strategy) {
+  const { members, pantry, prices, cap, budget, green, locks } = F;
+  const reference = Object.fromEntries(
+    F.plan.meals.map((m) => [m.slot, m.key]),
+  );
+  const result = await api("plan", {
+    members,
+    pantry,
+    prices,
+    cap,
+    budget,
+    green,
+    locks,
+    reference,
+    strategy,
+    max_changes: marketLimit,
+    month: strategy === "season" ? marketMonth + 1 : null,
+    use_by: strategy === "rescue" ? priority : {},
+  });
+  if (
+    result.market.original_cents !== F.plan.total ||
+    result.total > F.plan.total
+  )
+    throw Error("Prices have changed. Rebuild the week before comparing.");
+  preview = result;
+  render();
+  document.querySelector(".marketpreview").scrollIntoView({ block: "start" });
+}
+function market() {
+  const p = F.plan,
+    current = seasonal(p, marketMonth),
+    stock = keys(I).filter((n) => F.pantry[n] > 0),
+    free = p.meals.filter((m) => !F.locks[m.slot]).length;
+  marketLimit = Math.min(marketLimit, free);
+  const key = months[marketMonth];
+  const bars = map(months, (m, j) => {
+    const s = seasonal(p, j),
+      pct = Math.round((100 * s.peak) / (s.covered || 1));
+    return (
+      '<button class="month ' +
+      (marketMonth === j ? "chosen" : "") +
+      '" aria-label="' +
+      m +
+      " · " +
+      s.peak +
+      ' grams in season" data-act="' +
+      (handlers.push(() => {
+        marketMonth = j;
+        preview = null;
+        render();
+      }) -
+        1) +
+      '"><b>' +
+      pct +
+      '%</b><span><i style="height:' +
+      pct +
+      '%"></i></span>' +
+      m.slice(0, 3) +
+      "</button>"
+    );
+  });
+  const labels = { X: "In season", Y: "Transition", "-": "Outside calendar" };
+  const rows = map(keys(C.seasons), (n) => {
+    const [source, months, count] = C.seasons[n],
+      kind = months[marketMonth],
+      grams = sum(p.lines.find((l) => l.name === n)?.grams || []);
+    return line(
+      "<b>" +
+        esc(n) +
+        "</b>" +
+        hint(
+          grams +
+            " g planned · " +
+            count +
+            " source response" +
+            (count === 1 ? "" : "s"),
+        ),
+      '<span class="pill flag' + kind + '">' + labels[kind] + "</span>",
+    );
+  });
+  return (
+    tag("Spanish produce · Pantry planning") +
+    title("Market & fridge") +
+    card(
+      sub("Keep the shop at " + money(p.total) + " or less") +
+        hint(
+          "Both searches preserve locks and personal constraints. Your plan stays unchanged until you accept a preview.",
+        ) +
+        pick(
+          "marketLimit",
+          "Maximum meals to change",
+          Array.from({ length: free + 1 }, (_, i) => i),
+          marketLimit,
+        ),
+      "accent",
+    ) +
+    marketPreview() +
+    card(
+      tag("01 / Seasonal calendar") +
+        "<h2>" +
+        key +
+        " at your table</h2>" +
+        hint(
+          "Choose a month to see the in-season share of the same menu, measured by edible weight across eight matched ingredients.",
+        ) +
+        '<div class="months">' +
+        bars +
+        "</div>" +
+        (current.covered
+          ? sub(
+              current.peak +
+                " g in season out of " +
+                current.covered +
+                " g mapped",
+            ) +
+            hint(
+              current.transition +
+                " g entering or leaving season. Unmapped ingredients are excluded.",
+            )
+          : hint(
+              "No matched produce in this plan. Try searching for a seasonal menu.",
+            )) +
+        main("Find a seasonal menu", () => replanMarket("season")) +
+        fold(
+          "Which ingredients count?",
+          rows +
+            hint(
+              "This search maximises in-season grams and keeps at least as much mapped produce. A single response supports avocado. Dates vary by region and harvest.",
+            ),
+        ) +
+        '<small>Adapted from <a href="' +
+        esc(C.calendar_url) +
+        '" target="_blank" rel="noopener">Soy de Temporada</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Spanish calendar only. Origin, store availability and emissions are separate questions.</small>',
+    ) +
+    card(
+      tag("02 / Use what you have") +
+        "<h2>Fridge rescue</h2>" +
+        hint(
+          "Choose a target day for each priority item. The solver tries to use those grams first. These are planning preferences. Check actual food dates and condition separately.",
+        ) +
+        (stock.length
+          ? map(stock, (n, i) =>
+              line(
+                esc(n) +
+                  hint(
+                    F.pantry[n] +
+                      " g available" +
+                      (priority[n] !== undefined
+                        ? " · " +
+                          pantryUse(p, n, priority[n]) +
+                          " g already planned by then"
+                        : ""),
+                  ),
+                pick(
+                  "target" + i,
+                  "Use " + n + " by",
+                  ["No priority", ...days],
+                  days[priority[n]] || "No priority",
+                ),
+              ),
+            ) +
+            (keys(priority).length
+              ? main("Rescue pantry stock", () => replanMarket("rescue"))
+              : hint(
+                  "Pick at least one target day to preview a different menu.",
+                ))
+          : hint("Your pantry is empty. Add ingredients in Week.")) +
+        btn("Manage pantry", () => go("Week")),
+    )
+  );
+}
+function bindMarket() {
+  $("marketLimit").onchange = () => {
+    marketLimit = +val("marketLimit");
+    preview = null;
+    render();
+  };
+  keys(I)
+    .filter((n) => F.pantry[n] > 0)
+    .forEach((n, i) => {
+      $("target" + i).onchange = () => {
+        const d = +val("target" + i) - 1;
+        if (d < 0) delete priority[n];
+        else priority[n] = d;
+        preview = null;
+        render();
+      };
+    });
+}
+
 function compare() {
   const base = F.plan,
     free = base.meals.filter((m) => !F.locks[m.slot]).length;
@@ -1609,6 +1949,10 @@ function method() {
   return (
     title("How it works") +
     card(
+      sub("Market and fridge") +
+        "The Spanish calendar adds eight fresh produce rows. Seasonal planning maximises in-season grams while preserving mapped produce weight. Fridge rescue counts only stock used by your target day. Each search keeps the original checkout ceiling, limits repeats and favours fewer changes in a tie.",
+    ) +
+    card(
       sub("What can change?") +
         "Compare solves three separate problems. Each keeps locked meals and limits how many shared dishes may change. It minimises checkout cents, milligrams of CO₂e or recipe minutes, with fewer changes breaking ties. For these searches only, variety and taste are shown or reflected in your original week, not rewarded in the objective.",
     ) +
@@ -1637,6 +1981,7 @@ function render() {
     "Week",
     "Menu",
     "Compare",
+    "Market",
     "Shop",
     "Split",
     "Tastes",
@@ -1654,6 +1999,7 @@ function render() {
     Week: week,
     Menu: menu,
     Compare: compare,
+    Market: market,
     Shop: shop,
     Split: split,
     Tastes: tastes,
@@ -1677,7 +2023,8 @@ function render() {
       map(tabs, (t) => btn(t, () => go(t), page === t ? "active" : "")) +
       "</nav>";
   const blocked =
-    !F?.plan && ["Menu", "Shop", "Insights", "Compare"].includes(page);
+    !F?.plan &&
+    ["Menu", "Shop", "Insights", "Compare", "Market"].includes(page);
   root.innerHTML =
     header +
     nav +
@@ -1687,6 +2034,7 @@ function render() {
     (blocked
       ? card(sub("No menu yet") + main("Plan a week", () => go("Week")))
       : layout[page]());
+  if ($("marketLimit")) bindMarket();
   if ($("shock")) {
     $("shock").oninput = stress;
     stress();

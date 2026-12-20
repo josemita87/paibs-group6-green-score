@@ -11,7 +11,7 @@ version history; this file explains what is ready and what to do next.
 
 [Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
 shared household, available at /flat/ in FastAPI. Compare explores the cost,
-carbon and cooking time of changing a limited number of meals. It is outside steps 1–13.
+carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. These extensions are outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -240,6 +240,17 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-20 — Seasonal menus and pantry priorities
+
+User-assigned household extension outside the substitution roadmap. Added an
+eight-ingredient Soy de Temporada calendar excerpt (CC BY-NC 4.0), Market UI,
+two CP-SAT objectives with a reference spending ceiling and five tests. No
+numbered step or historical data changed. Codex assisted throughout. Local
+checks passed for 17 flat tests and 7 API tests, lint, and desktop/mobile
+Chromium previews, adoption, settlement and rollover. Remote CI pending at
+commit time. Next, compare forecast stock use to actual discarded grams over
+several weeks and verify seasonal origins with local shops.
 
 ### 2026-12-20 — Compare household menus under a change limit
 

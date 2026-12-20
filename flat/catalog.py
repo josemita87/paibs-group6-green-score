@@ -92,6 +92,22 @@ salad|M|Apple walnut lentil salad|10|lentils 230 apple 120 walnuts 35 spinach 80
 """
 
 
+# Data excerpt only: Soy de Temporada, calendario.csv, CC BY-NC 4.0.
+# https://creativecommons.org/licenses/by-nc/4.0/ • academic, non-commercial use.
+# Translated keys, Jan–Dec (X in season, Y transition, - blank), source COUNT.
+CALENDAR_URL = "https://github.com/soydetemporada/website/blob/5d2d05782342f2d6117785295095bd8c4d946bb0/data/seasons/calendario.csv"
+SEASONS = {
+    "avocado": ("aguacate", "XXXXY----YXX", 1),
+    "spinach": ("espinaca", "XXXXYY-YXXXX", 13),
+    "strawberry": ("fresa", "---YXXXYY---", 9),
+    "lemon": ("limon", "XXXYYY---YXX", 4),
+    "apple": ("manzana", "------YYXYYY", 8),
+    "cucumber": ("pepino", "-----XXXX---", 16),
+    "tomato": ("tomate", "-----YXXXY--", 22),
+    "carrot": ("zanahoria", "YYYXXXXXXXXX", 14),
+}
+
+
 @lru_cache
 def catalog():
     db = foods()
@@ -124,6 +140,8 @@ def catalog():
             "steps": steps,
         }
     return {
+        "seasons": SEASONS,
+        "calendar_url": CALENDAR_URL,
         "items": items,
         "recipes": recipes,
         "allergens": ALLERGENS,

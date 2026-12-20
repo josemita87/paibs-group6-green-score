@@ -125,6 +125,88 @@ class HouseholdTests(unittest.TestCase):
                     )
                 )
 
+    def test_calendar_mapping(self):
+        data = catalog()
+        self.assertEqual(len(data["seasons"]), 8)
+        self.assertEqual(
+            set(data["seasons"]),
+            {n for n, item in data["items"].items() if item["aisle"] == "Produce"}
+            - {"banana"},
+        )
+        for _, months, count in data["seasons"].values():
+            self.assertEqual(len(months), 12)
+            self.assertFalse(set(months) - set("XY-"))
+            self.assertGreater(count, 0)
+        self.assertEqual(data["seasons"]["tomato"][1][5:8], "YXX")
+
+    def test_december_no_extra_spend(self):
+        args = {
+            "members": [Member(name=n, away=set(range(3, 21))) for n in "AB"],
+            "reference": {0: "sunrise", 1: "pulse", 2: "chilli"},
+            "month": 12,
+            "strategy": "season",
+            "pantry": {"chickpeas": 240},
+        }
+        base = plan(Week(**args, max_changes=0))
+        candidate = plan(Week(**args, max_changes=1))
+        self.assertEqual([r["market"]["grams"] for r in [base, candidate]], [372, 554])
+        self.assertEqual(candidate["market"]["original_cents"], base["total"])
+        self.assertEqual(candidate["total"], 2009)
+        self.assertEqual(candidate["changed"], 1)
+        self.assertEqual(candidate["market"]["upper_grams"], 554)
+        for r in [base, candidate]:
+            grams = sum(
+                sum(line["grams"])
+                for line in r["lines"]
+                if line["name"] in ("carrot", "spinach", "lemon", "avocado")
+            )
+            self.assertEqual(grams, r["market"]["grams"])
+
+    def test_deadlines_and_stock_caps(self):
+        args = {
+            "members": [Member(name=n, away=set(range(21)) - {0, 4}) for n in "AB"],
+            "reference": {0: "sunrise", 4: "mezze"},
+            "strategy": "rescue",
+            "pantry": {"oats": 15, "chickpeas": 240},
+            "max_changes": 0,
+        }
+        for day, expected in [(0, 15), (1, 255)]:
+            p = plan(Week(**args, use_by={"oats": 0, "chickpeas": day}))
+            self.assertEqual(p["market"]["grams"], expected)
+            self.assertEqual(p["total"], p["market"]["original_cents"])
+
+    def test_rescue_with_exclusions_and_locks(self):
+        args = {
+            "members": [
+                Member(name=n, diet="Vegan", away=set(range(3, 21))) for n in "AB"
+            ],
+            "reference": {0: "sunrise", 1: "pulse", 2: "chilli"},
+            "strategy": "rescue",
+            "pantry": {"chickpeas": 240, "egg": 300},
+            "use_by": {"chickpeas": 0, "egg": 0},
+            "max_changes": 1,
+        }
+        p = plan(Week(**args, locks={0: "sunrise"}))
+        self.assertEqual(p["market"]["grams"], 240)
+        self.assertLessEqual(p["total"], p["market"]["original_cents"])
+        self.assertEqual(p["meals"][0]["key"], "sunrise")
+        self.assertNotIn("egg", [l["name"] for l in p["lines"]])
+
+    def test_market_inputs(self):
+        for opts in [
+            {"strategy": "season"},
+            {"strategy": "season", "month": 13},
+            {"strategy": "rescue"},
+            {"strategy": "rescue", "use_by": {"apple": 0}},
+            {"strategy": "rescue", "use_by": {"oats": 7}, "pantry": {"oats": 100}},
+        ]:
+            with self.assertRaises(ValueError):
+                Week(
+                    members=[breakfast(), Member(name="B", away=set(range(1, 21)))],
+                    reference={0: "sunrise"},
+                    **opts,
+                )
+
     def test_full_week(self):
         members = [
             Member(

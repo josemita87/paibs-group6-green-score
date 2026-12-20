@@ -708,3 +708,68 @@ progress {
   white-space: nowrap;
   font-size: 14px;
 }
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  margin: 24px 0;
+}
+.month {
+  border-radius: 16px;
+  background: #f6f7f0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 12px 0;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.month span {
+  display: flex;
+  align-items: end;
+  width: 45%;
+  background: #dee6da;
+  height: 94px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.month i {
+  display: block;
+  width: 100%;
+  background: #598f65;
+  border-radius: 8px;
+}
+.month.chosen {
+  color: white;
+  background: var(--ink);
+}
+.month.chosen i {
+  background: var(--lime);
+}
+.month.chosen span {
+  background: #386152;
+}
+.flagX {
+  background: #dcf7ac;
+}
+.flagY {
+  background: var(--peach);
+}
+.marketpreview {
+  background: #e8f5d6;
+  scroll-margin-top: 94px;
+}
+@media (max-width: 740px) {
+  .months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .month {
+    font-size: 11px;
+    padding: 8px 0;
+    border-radius: 10px;
+  }
+  .month span {
+    height: 52px;
+  }
+}
