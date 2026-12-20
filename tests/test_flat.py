@@ -81,7 +81,7 @@ class HouseholdTests(unittest.TestCase):
     def test_decisions_against_exhaustive_search(self):
         # Independent arithmetic and enumeration, without calling the planner for each alternative.
         from collections import Counter
-        from itertools import product
+        from itertools import combinations, product
         from math import ceil
 
         data = catalog()
@@ -111,10 +111,40 @@ class HouseholdTests(unittest.TestCase):
             cost = sum(
                 ceil(g / items[n]["pack"]) * items[n]["cents"] for n, g in grams.items()
             )
+            # Independent adversary enumerates every pair instead of using the solver threshold.
+            increases = [
+                ceil(g / items[n]["pack"]) * ((3 * items[n]["cents"] + 5) // 10)
+                for n, g in grams.items()
+            ]
+            worst = cost + max(a + b for a, b in combinations(increases, 2))
             possibilities.append(
-                {"cost": cost, "carbon": carbon, "time": minutes, "changes": changes}
+                {
+                    "robust": worst,
+                    "cost": cost,
+                    "carbon": carbon,
+                    "time": minutes,
+                    "changes": changes,
+                }
             )
         self.assertEqual(len(possibilities), 44)
+        allowed = [x for x in possibilities if x["cost"] <= 2559]
+        robust = plan(
+            Week(
+                members=members,
+                reference=reference,
+                strategy="robust",
+                max_changes=1,
+                shock_count=2,
+                shock_pct=30,
+            )
+        )
+        self.assertTrue(robust["optimal"])
+        self.assertEqual(
+            (robust["risk"]["worst"], robust["changed"]),
+            min((x["robust"], x["changes"]) for x in allowed),
+        )
+        self.assertEqual((robust["total"], robust["lower_bound"]), (1999, 2250))
+        self.assertEqual(min((x["cost"], x["robust"]) for x in allowed), (1994, 2281))
         for goal in ("cost", "carbon", "time"):
             result = plan(
                 Week(members=members, reference=reference, strategy=goal, max_changes=1)
@@ -128,6 +158,39 @@ class HouseholdTests(unittest.TestCase):
                 "time": result["minutes"],
             }[goal]
             self.assertAlmostEqual(value, optimum[0], delta=1.5)
+
+    def test_robust_bounds_and_stock(self):
+        members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        members[1].away.add(2)
+        reference = {0: "sunrise", 1: "pulse", 2: "chilli"}
+        args = {
+            "members": members,
+            "reference": reference,
+            "store": "DIA",
+            "strategy": "robust",
+            "locks": {1: "pulse"},
+            "pantry": {"oats": 5000},
+            "prices": {"rice": 193},
+            "max_changes": 0,
+        }
+        for k in (0, 1, 27):
+            result = plan(Week(**args, shock_count=k, shock_pct=100))
+            risk = result["risk"]
+            self.assertEqual(
+                risk["worst"],
+                result["total"]
+                + sum(sorted((l["cents"] for l in result["lines"]), reverse=True)[:k]),
+            )
+            self.assertEqual(risk["original_worst"], risk["worst"])
+            self.assertEqual(risk["original"], result["total"])
+            self.assertNotIn("oats", risk["impacts"])
+            self.assertEqual(list(result["meals"][2]["plates"]), [0])
+            self.assertEqual(result["changed"], 0)
+        with self.assertRaises(ValueError):
+            plan(Week(**args, budget=0))
+        for invalid in [{"shock_count": 28}, {"shock_pct": -1}, {"reference": {}}]:
+            with self.assertRaises(ValueError):
+                Week(**(args | invalid))
 
     def test_comparison_respects_locks_and_change_cap(self):
         people = [Member(name=x, away=set(range(3, 21))) for x in "AB"]

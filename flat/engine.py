@@ -60,9 +60,11 @@ class Week(Model):
     locks: dict[Slot, str] = Field(default_factory=dict)
     cap: int = Field(default=27, ge=1, le=27)
     budget: Cents | None = None
-    strategy: Literal["balanced", "cost", "carbon", "time", "season", "rescue"] = (
-        "balanced"
-    )
+    strategy: Literal[
+        "balanced", "cost", "carbon", "time", "season", "rescue", "robust"
+    ] = "balanced"
+    shock_pct: int = Field(default=30, ge=0, le=100, strict=True)
+    shock_count: int = Field(default=3, ge=0, le=27, strict=True)
     month: int | None = Field(default=None, ge=1, le=12)
     use_by: dict[str, Annotated[int, Field(ge=0, le=6)]] = Field(default_factory=dict)
     reference: dict[Slot, str] = Field(default_factory=dict)
@@ -85,7 +87,7 @@ class Week(Model):
             raise ValueError(
                 "Reference must cover every occupied meal with known recipes"
             )
-        if self.strategy in ("season", "rescue") and not self.reference:
+        if self.strategy in ("season", "rescue", "robust") and not self.reference:
             raise ValueError("Provide the original menu for a no-extra-spend search")
         if self.strategy == "season" and self.month is None:
             raise ValueError("Choose a calendar month")
@@ -162,6 +164,18 @@ def eligible(person, r, s):
     )
 
 
+def exposure(purchases, req):
+    """Adversary picks product lines, with increases rounded once per pack."""
+    impacts = sorted(
+        (
+            (packs * ((price * req.shock_pct + 50) // 100), name)
+            for name, packs, price in purchases
+        ),
+        reverse=True,
+    )
+    return {name: cents for cents, name in impacts[: req.shock_count] if cents}
+
+
 def market_goal(model, req, choices, items, price, checkout, repeats):
     """Rebuild the reference cost from eligible plates, independently of client totals."""
     baseline = Counter()
@@ -197,6 +211,12 @@ def market_goal(model, req, choices, items, price, checkout, repeats):
     counts = Counter(req.reference.values())
     for key, xs in repeats.items():
         model.add(sum(xs) <= max(2, counts[key]))
+    if req.strategy == "robust":
+        purchases = [
+            (n, max(0, ceil((g - req.pantry.get(n, 0)) / items[n]["pack"])), price[n])
+            for n, g in baseline.items()
+        ]
+        return exposure(purchases, req), original_cost
     if req.strategy == "season":
         model.add(sum(produce) >= sum(baseline[n] for n in SEASONS))
         return sum(peak), original_cost
@@ -282,6 +302,7 @@ def plan(req: Week):
                     model.add(amount <= int(target * (1 + tol)))
     checkout = []
     distinct = []
+    increases = []
     for n, item in items.items():
         size = item["pack"]
         packs = model.new_int_var(0, 1000, n)
@@ -293,6 +314,8 @@ def plan(req: Week):
         model.add(packs <= 1000 * buy)
         checkout.append(price[n] * packs)
         distinct.append(buy)
+        if req.strategy == "robust":
+            increases.append(((price[n] * req.shock_pct + 50) // 100) * packs)
     model.add(sum(distinct) <= req.cap)
     if req.budget is not None:
         model.add(sum(checkout) <= req.budget)
@@ -318,10 +341,21 @@ def plan(req: Week):
     model.add(sum(changes) <= req.max_changes)
     targets = {"cost": sum(checkout), "carbon": sum(carbon), "time": sum(minutes)}
     market = req.strategy in ("season", "rescue")
-    if market:
+    if market or req.strategy == "robust":
         benefit, original_cost = market_goal(
             model, req, choices, items, price, checkout, repeats
         )
+    if req.strategy == "robust":
+        # Sum of the k largest increases = min_t k*t + sum(max(0, increase-t)).
+        # Max line cost is 1000 packs times 100000 cents.
+        threshold = model.new_int_var(0, 100000000, "threshold")
+        excess = []
+        for increase in increases:
+            over = model.new_int_var(0, 100000000, "excess")
+            model.add(over >= increase - threshold)
+            excess.append(over)
+        targets["robust"] = sum(checkout) + req.shock_count * threshold + sum(excess)
+    if market:
         model.maximize(22 * benefit - sum(changes))
     elif req.strategy == "balanced":
         model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
@@ -395,7 +429,21 @@ def plan(req: Week):
                 "co2": total * items[n]["co2"] / 1000,
             }
         )
+    risk = None
+    if req.strategy == "robust":
+        # Recompute exact exposure even if the solver returned an early incumbent.
+        impacted = exposure([(l["name"], l["packs"], l["price"]) for l in lines], req)
+        risk = {
+            "original": original_cost,
+            "original_worst": original_cost + sum(benefit.values()),
+            "worst": sum(l["cents"] for l in lines) + sum(impacted.values()),
+            "impacts": impacted,
+            "before": benefit,
+            "count": req.shock_count,
+            "pct": req.shock_pct,
+        }
     return {
+        "risk": risk,
         "strategy": req.strategy,
         "store": req.store,
         "market": {

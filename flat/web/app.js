@@ -206,6 +206,8 @@ async function openFlat(key) {
   }
 }
 function go(next, scroll = true) {
+  rehearsal = null;
+  absence = 0;
   alternatives = [];
   preview = null;
   priority = {};
@@ -1524,6 +1526,195 @@ function bindMarket() {
     });
 }
 
+// A preview is scoped to the current flat and never changes attendance on its own.
+let rehearsal = null,
+  absence = 0,
+  shockSize = 30,
+  shockCount = 2;
+function absences() {
+  const choices = [{ label: "Everyone as planned" }];
+  for (const { slot, plates } of F.plan.meals) {
+    for (const i of keys(plates)) {
+      choices.push({
+        label:
+          F.members[i].name +
+          " away · " +
+          days[Math.floor(slot / 3)] +
+          " " +
+          slots[slot % 3],
+        slot,
+        i,
+        empty: keys(plates).length === 1,
+      });
+    }
+  }
+  return choices;
+}
+async function rehearse() {
+  const a = absences()[absence];
+  const next = structuredClone(F);
+  const reference = Object.fromEntries(
+    next.plan.meals.map((m) => [m.slot, m.key]),
+  );
+  if (absence) {
+    next.members[a.i].away.push(a.slot);
+    if (a.empty) {
+      if (next.locks[a.slot])
+        throw Error("Unlock this meal in Menu before removing its last diner.");
+      delete reference[a.slot];
+      if (!keys(reference).length)
+        throw Error("Keep at least one meal at home.");
+    }
+  }
+  const { members, pantry, prices, cap, budget, green, locks } = next;
+  next.plan = await api("plan", {
+    members,
+    pantry,
+    prices,
+    cap,
+    budget,
+    green,
+    locks,
+    reference,
+    store: actualStore(),
+    strategy: "robust",
+    max_changes: +val("changes"),
+    shock_count: shockCount,
+    shock_pct: shockSize,
+  });
+  rehearsal = next;
+  render();
+  $("riskResult").scrollIntoView({ block: "start" });
+}
+function riskPanel() {
+  const options = absences(),
+    selectedAbsence = options[absence];
+  let result = "";
+  if (rehearsal) {
+    const p = rehearsal.plan,
+      r = p.risk;
+    const impacts = (data) =>
+      map(keys(data), (n) => line(esc(n), "+" + money(data[n]))) ||
+      hint("No additional cost.");
+    result =
+      '<div id="riskResult">' +
+      sub(selectedAbsence.label) +
+      (selectedAbsence.empty
+        ? hint("The empty meal is removed before counting recipe changes.")
+        : "") +
+      (absence
+        ? line("Attendance alone", signed(r.original - F.plan.total, money))
+        : "") +
+      grid(
+        metric(
+          "Same dishes",
+          money(r.original_worst),
+          "Worst case · normally " + money(r.original),
+        ) +
+          metric(
+            "Replanned",
+            money(r.worst),
+            "Worst case · normally " + money(p.total),
+          ),
+      ) +
+      line("Worst-case change", signed(r.worst - r.original_worst, money)) +
+      line("New checkout at listed prices", money(p.total)) +
+      (F.budget === null
+        ? ""
+        : line(
+            "Worst case vs flat budget",
+            signed(r.worst - F.budget, money),
+          )) +
+      hint(
+        p.optimal
+          ? "Proven minimum worst-case checkout within your limits."
+          : "Best found before timeout. Lower bound " +
+              money(p.lower_bound) +
+              ".",
+      ) +
+      fold(
+        "Which prices matter most?",
+        sub("Same dishes") +
+          impacts(r.before) +
+          sub("Replanned") +
+          impacts(r.impacts),
+      ) +
+      (p.changed
+        ? fold(
+            p.changed +
+              (p.changed === 1 ? " recipe change" : " recipe changes"),
+            differences(p),
+          )
+        : hint("No recipe swaps.")) +
+      fold("Shopping changes vs saved week", packDiff(p)) +
+      ((absence || p.changed) && r.worst <= r.original_worst
+        ? main("Apply this scenario", async () => {
+            if (
+              !confirm(
+                "Save these meals and attendance, clear shopping checks and reset any draft split? Prices stay unchanged.",
+              )
+            )
+              return;
+            const next = structuredClone(rehearsal);
+            next.checked = [];
+            delete next.bill;
+            await save(next);
+            go("Shop");
+          })
+        : hint("Your saved week is unchanged.")) +
+      "</div>";
+  }
+  return card(
+    tag("Before you shop") +
+      sub("What if plans change?") +
+      hint(
+        "Try one cancellation and a price spike. We look for the lowest worst-case bill without increasing the normal shop for the remaining diners. The dish limit above applies.",
+      ) +
+      pick(
+        "absence",
+        "Attendance",
+        options.map((x) => x.label),
+        selectedAbsence.label,
+      ) +
+      row(
+        pick(
+          "shockCount",
+          "Products affected",
+          [1, 2, 3, 5, 10, 27],
+          shockCount,
+        ),
+        pick(
+          "shockSize",
+          "Maximum rise",
+          ["10%", "20%", "30%", "50%", "100%"],
+          shockSize + "%",
+        ),
+      ) +
+      main("Stress-test my week", rehearse) +
+      hint(
+        "Any product can rise, including overrides. All packs of that product rise together. Budgets apply at normal prices. This scenario is not a forecast.",
+      ) +
+      fold(
+        "Is the cheapest shop always the safest?",
+        hint(
+          "In a two-person Monday test, spending €19.99 instead of €19.94 cut the worst bill from €22.81 to €22.50. We checked 44 possible menus and every pair of 30% price rises. This example uses Research prices and one allowed swap.",
+        ),
+      ) +
+      result,
+  );
+}
+function bindRisk() {
+  for (const id of ["absence", "shockCount", "shockSize"]) {
+    $(id).onchange = () => {
+      absence = +val("absence");
+      shockSize = parseInt(selected("shockSize"), 10);
+      shockCount = +selected("shockCount");
+      rehearsal = null;
+      render();
+    };
+  }
+}
+
 function compare() {
   const base = F.plan,
     free = base.meals.filter((m) => !F.locks[m.slot]).length;
@@ -1630,6 +1821,7 @@ function compare() {
       );
     }) +
     "</div>" +
+    riskPanel() +
     sensitivity(base)
   );
 }
@@ -2159,6 +2351,19 @@ function insights() {
         hint(
           "Same dishes and portions, different pack rounding. Separate shoppers draw from shared stock in profile order. Pantry use does not measure waste prevented.",
         ) +
+        (p.risk
+          ? line(
+              "Saved stress test",
+              money(p.risk.worst) +
+                hint(
+                  "Up to " +
+                    p.risk.count +
+                    " products rising " +
+                    p.risk.pct +
+                    "%",
+                ),
+            )
+          : "") +
         hint(
           p.optimal
             ? "Solver proved the objective optimal."
@@ -2193,11 +2398,11 @@ function method() {
     ) +
     card(
       sub("What can change?") +
-        "Compare solves three separate problems. Each keeps locked meals and limits how many shared dishes may change. It minimises checkout cents, milligrams of CO₂e or recipe minutes, with fewer changes breaking ties. For these searches only, variety and taste are shown or reflected in your original week, not rewarded in the objective.",
+        "Compare offers three standard searches. Each keeps locked meals and limits how many shared dishes may change. It minimises checkout cents, milligrams of CO₂e or recipe minutes, with fewer changes breaking ties. For these searches only, variety and taste are shown or reflected in your original week, not rewarded in the objective.",
     ) +
     card(
       sub("Why a solver?") +
-        "One binary choice per recipe and slot links all diners to the same dish. OR-Tools CP-SAT buys whole packs across the week, with pantry credits, budgets, exclusions and weekday time limits. It trades checkout cost against repeats, product count, ingredient similarity and optional emissions. A feasible time-limited result may have cheaper alternatives.",
+        "One binary choice per recipe and slot links all diners to the same dish. OR-Tools CP-SAT buys whole packs across the week, with pantry credits, budgets, exclusions and weekday time limits. It trades checkout cost against repeats, product count, personal taste scores and optional emissions. A feasible time-limited result may have cheaper alternatives.",
     ) +
     card(
       sub("What the numbers mean") +
@@ -2277,9 +2482,11 @@ function render() {
   if ($("store")) bindStore();
   if ($("marketLimit")) bindMarket();
   if ($("shock")) {
+    bindRisk();
     $("shock").oninput = stress;
     stress();
     $("changes").onchange = () => {
+      rehearsal = null;
       changeLimit = +val("changes");
       alternatives = [];
       render();
