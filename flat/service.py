@@ -228,6 +228,7 @@ class Bill(Model):
     store: Literal["Research", "DIA", "Carrefour"] = "Research"
     payer: Index
     receipt: Cents
+    paid_lines: dict[str, Cents] = Field(default_factory=dict, max_length=len(STOCK))
     mode: Literal["Usage", "Equal", "Half each"] = "Usage"
     lines: list[Line] = Field(max_length=len(STOCK), min_length=1)
     lots: dict[str, list[Lot]] = Field(default_factory=dict)
@@ -254,8 +255,16 @@ def settle(bill: Bill):
         raise HTTPException(422, "Invalid household, products or pack charges")
     if bill.adjustments and (len(bill.adjustments) != n or sum(bill.adjustments)):
         raise HTTPException(422, "Adjustments must add up to zero")
+    known = bill.paid_lines
+    if known.keys() - {l.name for l in bill.lines if l.packs}:
+        raise HTTPException(422, "Enter prices only for purchased products")
+    remaining = bill.receipt - sum(known.values())
+    weights = [0 if l.name in known else l.cents for l in bill.lines]
+    if remaining < 0 or (known and remaining and not sum(weights)):
+        raise HTTPException(422, "Item totals do not reconcile with the receipt")
     try:
-        actual = divide(bill.receipt, [l.cents for l in bill.lines])
+        remainder = divide(remaining, weights)
+        actual = [known.get(l.name, amount) for l, amount in zip(bill.lines, remainder)]
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     lots = {k: list(v) for k, v in bill.lots.items()}
@@ -305,6 +314,21 @@ def settle(bill: Bill):
         if min(due) < 0:
             raise HTTPException(422, "A charge cannot be negative")
     return {
+        "audit": [
+            {
+                "name": l.name,
+                "packs": l.packs,
+                "pack_grams": items[l.name]["pack"],
+                "estimate": l.cents,
+                "paid": paid,
+                "entered": l.name in known,
+                "unit": (2 * paid + l.packs) // (2 * l.packs)
+                if l.name in known
+                else None,
+            }
+            for l, paid in zip(bill.lines, actual)
+            if l.packs
+        ],
         "lots": lots,
         "credit": credit,
         "due": due,

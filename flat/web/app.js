@@ -2415,6 +2415,226 @@ function transfers(b, h = null) {
     ) || hint("All square.")
   );
 }
+function receiptEditor(p, b) {
+  const purchased = p.lines.filter((l) => l.packs);
+  if (!purchased.length) return "";
+  return fold(
+    "Check individual prices · optional",
+    hint(
+      "Enter the total paid for each product across all packs, including discounts. Use the same pack sizes and quantities as planned. Leave unknown amounts blank. Only the remaining balance is shared across blanks.",
+    ) +
+      map(purchased, (l, i) =>
+        input(
+          "paid" + i,
+          l.name + " × " + l.packs + " · estimate " + money(l.cents),
+          b?.paid_lines?.[l.name] === undefined
+            ? ""
+            : (b.paid_lines[l.name] / 100).toFixed(2),
+          "number",
+          'inputmode="decimal"',
+        ),
+      ) +
+      '<p id="reconcile" role="status"></p>' +
+      btn("Use item sum as receipt", () => {
+        const paid = readLines();
+        if (keys(paid).length !== purchased.length)
+          throw Error("Fill every product before using the sum.");
+        $("receipt").value = (sum(Object.values(paid)) / 100).toFixed(2);
+        $("receipt").dispatchEvent(new Event("input", { bubbles: true }));
+      }),
+  );
+}
+function readLines() {
+  const entries = {};
+  F.plan.lines
+    .filter((l) => l.packs)
+    .forEach((l, i) => {
+      const id = "paid" + i;
+      if (
+        !$(id).validity.valid ||
+        Math.abs(Number(val(id)) * 100 - euros(id)) > 1e-6
+      )
+        throw Error(
+          "Check " + l.name + " · enter euros with up to two decimals.",
+        );
+      if (val(id) !== "") entries[l.name] = euros(id);
+    });
+  return entries;
+}
+function reconcile() {
+  if (!$("reconcile")) return;
+  try {
+    const paid = readLines(),
+      balance = (euros("receipt") ?? 0) - sum(Object.values(paid)),
+      unknown = F.plan.lines.filter((l) => l.packs).length - keys(paid).length;
+    $("reconcile").textContent =
+      balance < 0
+        ? money(-balance) + " over the receipt total"
+        : unknown
+          ? money(balance) + " left to allocate across " + unknown + " products"
+          : balance
+            ? money(balance) + " still unmatched"
+            : "Receipt matches all items.";
+  } catch (e) {
+    $("reconcile").textContent = e.message;
+  }
+}
+function receiptReport(b) {
+  if (!b.audit?.length) return "";
+  const observed = b.audit
+    .filter((l) => l.entered)
+    .sort(
+      (a, b) => Math.abs(b.paid - b.estimate) - Math.abs(a.paid - a.estimate),
+    );
+  const reusable = observed.filter((l) => l.unit > 0 && l.unit <= 100000);
+  return (
+    sub("Receipt check") +
+    line(
+      "Planned → paid",
+      money(sum(b.audit.map((l) => l.estimate))) + " → " + money(b.receipt),
+    ) +
+    hint(
+      observed.length +
+        " / " +
+        b.audit.length +
+        " product totals entered. Other amounts are allocated estimates.",
+    ) +
+    map(observed, (l) =>
+      line(
+        esc(l.name) + hint(money(l.estimate) + " → " + money(l.paid)),
+        signed(l.paid - l.estimate, money),
+      ),
+    ) +
+    (reusable.length
+      ? fold(
+          "Remember prices for " + actualStore(),
+          hint(
+            "Select regular prices to reuse after closing the week. Skip promotions. Each selected price replaces the current override for that store. Edit or clear it in Week.",
+          ) +
+            map(reusable, (l) =>
+              check(
+                "reuse" + l.name,
+                l.name + " · " + money(l.unit) + " / pack",
+                false,
+              ),
+            ),
+        )
+      : "") +
+    fold(
+      "All allocated amounts",
+      map(b.audit, (l) =>
+        line(
+          esc(l.name),
+          money(l.paid) + hint(l.entered ? "Entered" : "Allocated"),
+        ),
+      ),
+    )
+  );
+}
+function receiptHistory() {
+  const rows = F.history.flatMap((h, i) =>
+    (h.audit || [])
+      .filter((l) => l.entered)
+      .map((l) => ({ ...l, week: i + 1, store: h.store })),
+  );
+  if (!rows.length) return "";
+  const last = new Map(),
+    repeated = [];
+  for (const l of rows) {
+    if (!l.pack_grams) continue;
+    const k = JSON.stringify([l.store, l.name, l.pack_grams]);
+    const prior = last.get(k);
+    if (prior) {
+      l.previous = Math.round((prior.paid * l.packs) / prior.packs);
+      repeated.push(l);
+    }
+    last.set(k, l);
+  }
+  const miss = (field) =>
+    money(
+      Math.round(
+        sum(repeated.map((l) => Math.abs(l.paid - l[field]))) / repeated.length,
+      ),
+    );
+  const absolute = sum(rows.map((l) => Math.abs(l.paid - l.estimate))),
+    paid = sum(rows.map((l) => l.paid));
+  return card(
+    tag("Price accuracy") +
+      sub("How close were our estimates?") +
+      grid(
+        metric(
+          "Average miss",
+          money(Math.round(absolute / rows.length)),
+          rows.length + " entered product totals",
+        ) +
+          metric(
+            "Weighted error",
+            paid ? ((100 * absolute) / paid).toFixed(1) + "%" : "—",
+            "Absolute errors ÷ amount paid",
+          ),
+      ) +
+      hint(
+        "Closed weeks only. Blank prices and inferred allocations are excluded. Entering only surprising prices can bias the result.",
+      ) +
+      (repeated.length
+        ? sub("Can we beat the last receipt?") +
+          line("Plan · average miss", miss("estimate")) +
+          line("Last paid · average miss", miss("previous")) +
+          hint(
+            repeated.length +
+              " repeat purchases matched by store, product and pack size. Previous prices are scaled to today’s pack count.",
+          )
+        : hint(
+            "Record a product again at the same store and pack size to compare with the last receipt.",
+          )) +
+      fold(
+        "By week",
+        map(F.history, (h, i) => {
+          const observed = rows.filter((l) => l.week === i + 1);
+          return observed.length
+            ? line(
+                "Week " + (i + 1) + " · " + esc(h.store),
+                money(sum(observed.map((l) => Math.abs(l.paid - l.estimate)))) +
+                  " absolute error",
+              )
+            : "";
+        }),
+      ) +
+      btn("Download price evidence", () => {
+        const csv = [
+          "week,store,product,packs,estimated_cents,paid_cents,error_cents,pack_grams,last_receipt_prediction_cents",
+          ...rows
+            .filter(
+              (l) =>
+                Object.hasOwn(C.items, l.name) &&
+                stores.includes(l.store) &&
+                [l.packs, l.estimate, l.paid].every(Number.isSafeInteger),
+            )
+            .map((l) =>
+              [
+                l.week,
+                l.store,
+                l.name,
+                l.packs,
+                l.estimate,
+                l.paid,
+                l.paid - l.estimate,
+                Number.isSafeInteger(l.pack_grams) ? l.pack_grams : "",
+                Number.isSafeInteger(l.previous) ? l.previous : "",
+              ].join(","),
+            ),
+        ].join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([csv], { type: "text/csv;charset=utf-8" }),
+        );
+        link.download = "flat-table-prices.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }),
+  );
+}
+
 function split() {
   const b = F.bill,
     p = F.plan;
@@ -2456,10 +2676,18 @@ function split() {
                 ),
               ),
             ) +
+            receiptEditor(p, b) +
             main("Calculate split", async () => {
+              if (
+                euros("receipt") === null ||
+                !$("receipt").validity.valid ||
+                Math.abs(Number(val("receipt")) * 100 - euros("receipt")) > 1e-6
+              )
+                throw Error("Enter a receipt total with up to two decimals.");
               const data = {
                 store: actualStore(),
                 receipt: euros("receipt"),
+                paid_lines: readLines(),
                 payer: +val("payer"),
                 mode: selected("split"),
                 adjustments: F.members.map((_, i) => euros("adj" + i) || 0),
@@ -2475,6 +2703,7 @@ function split() {
               F.bill = {
                 ...result,
                 receipt: data.receipt,
+                paid_lines: data.paid_lines,
                 payer: data.payer,
                 mode: data.mode,
                 adjustments: data.adjustments,
@@ -2485,7 +2714,8 @@ function split() {
       : hint("Build a week to enter a receipt.")) +
     (p && b
       ? card(
-          sub("Food consumed · " + money(sum(b.due))) +
+          receiptReport(b) +
+            sub("Food consumed · " + money(sum(b.due))) +
             map(b.due, (v, i) => line(badge(i), money(v))) +
             fold(
               "Usage before sharing or adjustments",
@@ -2516,7 +2746,18 @@ function split() {
                   sum(b.lots[n].map((l) => l.grams)),
                 ]),
               );
+              for (const l of b.audit || []) {
+                if (
+                  l.entered &&
+                  l.unit > 0 &&
+                  l.unit <= 100000 &&
+                  $("reuse" + l.name)?.checked
+                )
+                  next.prices[l.name] = l.unit;
+              }
               next.history.push({
+                audit: b.audit || [],
+                store: actualStore(),
                 transfers: b.transfers,
                 due: b.due,
                 receipt: b.receipt,
@@ -2538,6 +2779,7 @@ function split() {
           "hero",
         )
       : "") +
+    receiptHistory() +
     sub("Past weeks") +
     map(F.history, (h, j) =>
       card(
@@ -2636,7 +2878,7 @@ function method() {
     ) +
     card(
       sub("Feedback and accountability") +
-        "From four votes, kernel ridge learns a personal ranking from macronutrients. Fewer votes use ingredient similarity. A swap seeds missing votes for the diners. Explicit exclusions are checked first. No external ratings model has been trained. The receipt is allocated proportionally and older stock is used first. See docs/FLAT.md for assumptions, tests and AI assistance.",
+        "From four votes, kernel ridge learns a personal ranking from macronutrients. Fewer votes use ingredient similarity. A swap seeds missing votes for the diners. Explicit exclusions are checked first. No external ratings model has been trained. Entered product totals are preserved. The remaining balance is allocated proportionally and older stock is used first. See docs/FLAT.md for assumptions, tests and AI assistance.",
     ) +
     '<a href="/docs">Explore the API</a>' +
     (F ? "" : btn("Back", () => go("Welcome")))
@@ -2724,8 +2966,11 @@ function render() {
       $("targets").hidden = val("mode") === "0";
       $("preset").hidden = val("mode") !== "2";
     };
+  reconcile();
   if ($("receipt"))
-    root.oninput = () => {
+    root.oninput = (e) => {
+      if (e.target.id.startsWith("reuse")) return;
+      reconcile();
       if (F.bill) {
         delete F.bill;
         const result = root.querySelector("section.hero");

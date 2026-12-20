@@ -509,6 +509,42 @@ class FlatApiTests(unittest.TestCase):
             self.assertNotIn(pick["key"], person["ratings"])
             self.assertTrue(eligible(Member(**person), book[pick["key"]], 0))
 
+    def test_itemised_receipt(self):
+        bill = {
+            "receipt": 501,
+            "payer": 0,
+            "paid_lines": {"oats": 101},
+            "lines": [
+                {"name": "oats", "grams": [0, 500], "packs": 2, "cents": 200},
+                {"name": "rice", "grams": [200, 0], "packs": 1, "cents": 100},
+                {"name": "apple", "grams": [0, 50], "packs": 1, "cents": 200},
+            ],
+        }
+
+        def settle():
+            return self.client.post("/flat/settle", json=bill)
+
+        result = settle().json()
+        self.assertEqual([x["paid"] for x in result["audit"]], [101, 133, 267])
+        self.assertEqual([x["unit"] for x in result["audit"]], [51, None, None])
+        self.assertEqual(result["lots"]["oats"][0]["cents"], 50)
+        self.assertEqual(
+            sum(result["due"])
+            + sum(lot["cents"] for lots in result["lots"].values() for lot in lots),
+            501,
+        )
+        bill["paid_lines"] = {"oats": 0, "rice": 500, "apple": 1}
+        self.assertEqual(settle().json()["audit"][0]["paid"], 0)
+        for entries in [
+            {"oats": 502},
+            {"oats": 1, "rice": 2, "apple": 3},
+            {"banana": 10},
+            {"rice": -1},
+            {"rice": 1.5},
+        ]:
+            bill["paid_lines"] = entries
+            self.assertEqual(settle().status_code, 422)
+
     def test_credit_carries(self):
         first = {
             "receipt": 101,

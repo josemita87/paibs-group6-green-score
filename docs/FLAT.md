@@ -105,7 +105,17 @@ The fixed test locks banana crunch oats, lemon lentil pilaf and red bean stew fo
 
 ## Settlement and tests
 
-The app distributes the actual receipt across estimated line prices using largest remainders. Each pantry lot retains its buyer and residual cents. Consumption draws oldest stock first and credits the original funder. New leftovers stay financed by the buyer. Billing supports proportional usage, equal shares and their 50/50 blend, followed by balanced manual adjustments. The transfer search tries opposite balances recursively, keeping the shortest result. Closing assumes every planned meal was eaten. Discarding pantry stock writes off its remaining value to the funder.
+In **Split → Check individual prices**, enter the net total for each purchased product across all packs. Include discounts, use zero for free products and leave unknown amounts blank. Match the planned pack counts and sizes first. If every line is entered, use the sum button or enter an identical total. With a partial receipt, always update the total at the top. Unrelated purchases must be excluded.
+
+POST /flat/settle accepts optional `paid_lines` keyed by ingredient with nonnegative integer cents. Entered amounts are fixed. The remaining receipt is allocated only to unknown lines in proportion to estimates using largest remainders. Excess amounts, unmatched full receipts and entries for unpurchased products fail validation. A €5.01 receipt with oats fixed at €1.01 leaves €4 for unknown lines weighted 1 to 2, yielding €1.33 and €2.67. With no entries the original proportional split applies.
+
+Before closing, choose which prices to remember for this store. The next plan uses the selected paid total divided by packs, rounded half up to whole cents. Zero prices and prices exceeding the override limit are excluded. Avoid saving temporary promotions. These overrides can be cleared in Week. Closing archives the original line estimates separately.
+
+**Price accuracy** in Split includes only explicitly entered product totals from closed weeks. Average miss is mean absolute error per product line. Weighted absolute percentage error divides total absolute error by total paid and is undefined when all paid totals are zero. The repeat-purchase comparison uses only identical store, ingredient and pack grams, predicting each line from the most recent earlier matching receipt scaled to the current pack count. For example, two packs for €1.81 predict €2.72 for three. This evaluates the plan as used, including overrides. It cannot isolate the effect of overrides. Matching ingredients may cover different brands.
+
+**Download price evidence** exports entered rows, pack sizes, week numbers and signed errors (paid minus planned) in cents, without member names or flat codes. For a prospective test, record every line for several consecutive weeks with consent, keep demo records separate and compare both average misses on the same repeat rows. Selective price entry can bias results. No real household outcomes are claimed.
+
+ Each pantry lot retains its buyer and residual cents. Consumption draws oldest stock first and credits the original funder. New leftovers stay financed by the buyer. Billing supports proportional usage, equal shares and their 50/50 blend, followed by balanced manual adjustments. The transfer search tries opposite balances recursively, keeping the shortest result. Closing assumes every planned meal was eaten. Discarding pantry stock writes off its remaining value to the funder.
 
 Run `python -m unittest discover -s tests -p 'test_flat.py'` and `python -m unittest discover -s tests -p 'test_api.py'`. Interactive API examples are at [/docs](http://127.0.0.1:8000/docs). For a minimal request:
 
