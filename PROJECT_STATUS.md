@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 This is the shared handoff for contributors and AI assistants. Read
 [AGENTS.md](AGENTS.md) before editing and update this file in every commit.
@@ -8,6 +8,9 @@ The numbered roadmap is [docs/PIPELINE.md](docs/PIPELINE.md). Git is the authori
 version history; this file explains what is ready and what to do next.
 
 ## Current focus
+
+[Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
+shared household, available at /flat/ in FastAPI. It is outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -183,6 +186,9 @@ Order exception (2026-12-01): the expo requires a usable demonstration while ind
 
 ## Next action
 
+Flat Table: check pack mappings and prices against a real receipt and gather
+independent taste feedback before making savings or recommendation claims.
+
 Week planner (outside the pipeline): review the three illustrative usual weeks in
 `basket/personas.py` as a team, since every reported saving is relative to them, and
 decide whether to replace them with weeks from a public consumption survey (for
@@ -233,6 +239,17 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-20 — Flat Table household extension
+
+User-assigned parallel scope using the committed food table. No numbered step
+advanced. Added 28 recipes, CP-SAT household planning, feedback, shared stock,
+receipt settlement, a mobile web UI, API routes and method notes. Codex assisted
+throughout. Local checks passed for 9 flat tests and 7 existing API tests, plus a
+390 px Chromium walkthrough of onboarding, planning, swap, shopping, settlement,
+rollover and reopening. Remote CI unverified. Store prices, medical suitability
+and recommendation quality remain unvalidated. Next, run the receipt comparison
+and diner review in docs/FLAT.md.
 
 ### 2026-12-19 — Week planner: a week of meals with nutrition, cost, acceptability and uncertainty (outside the pipeline)
 

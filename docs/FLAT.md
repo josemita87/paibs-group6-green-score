@@ -1,0 +1,42 @@
+# Flat Table | Group 6
+
+## Run the demo
+
+From the repository root, install both requirements-app.txt and requirements-api.txt in the same environment. Run `python -m uvicorn api.main:app` and open [Flat Table](http://127.0.0.1:8000/flat/). The existing Streamlit and API flows remain available. No key, build step or external inference service is required.
+
+Choose **Try a sample week** for a disposable three-person household. Alex is away on Friday evening, Laia is vegetarian and Sam has explicit targets. Check the portions on one dish, swap it and check the new pack totals. Mark the shopping list, enter a different receipt, inspect the transfers and close the week. Build again to see pantry deductions. Try setting a zero checkout budget with an empty pantry. The app should refuse that request.
+
+For a persistent flat, **Create your flat** and save the private code. Share it only within the household on the same server. Use Sync to reload another device's changes before editing. A stale write returns HTTP 409. A code is a shared bearer credential with full edit access. The browser keeps it in session storage. The server stores its digest and unencrypted household JSON in ~/.green-flat/flats.sqlite (override with FLAT_DB). Use fictional data on a trusted local server. Public deployment would require HTTPS, rate limits, revocation, retention controls, stronger state validation and individual access controls. Sign-out clears the local key only.
+
+## Why this problem needs a solver
+
+Two people can like different meals and still use the same bag of rice. Ranking recipes independently cannot measure that saving. For each occupied slot the solver chooses one recipe compatible with everyone present. For each ingredient, a single pack count covers all selected portions after subtracting pantry stock. The inequalities enforce the smallest non-negative number of packs even if the solver stops early. Separate limits apply to checkout cost, number of products purchased and each person's estimated food use at current unit prices. A receipt change can move actual costs outside those planning limits.
+
+Portions scale a recipe's ingredient ratios to each individual's energy allocation. The base example uses 2,000 kcal split 26%, 37%, 37%. The scale must be within 0.45–1.85 and ingredients round to edible grams. Intake constraints use thousandths of a unit. Daily minimum protein and fibre, maximum total sugar and salt, energy within 2% and carbohydrate and fat within 10% apply when entered. Eating out removes that slot's fraction from the targets. These are demo assumptions. The default does not establish micronutrient adequacy. Specific needs accepts personal limits without prescribing clinical targets. The original [week planner](MEAL_PLANNER.md) covers more nutrients.
+
+Recipe exclusions cover the 14 selectable allergen categories using manually declared ingredient flags. Packaged ingredients, derivatives, traces and shared kitchens require independent label and cross-contact checks. There is no pork in the catalog. The halal filter excludes meat and cannot verify certification. The example recipes use ready-cooked and drained foods. Review freshness before carrying food forward.
+
+The minimized score combines checkout cents, 10 points per purchased product, repeat penalties of 100 after the first use and a further 350 after the second, minus 100 times each diner's taste score, plus roughly 25 points per kg CO₂e per green weight unit. These are editable design choices in flat/engine.py. CP-SAT has four workers and a 2.5-second limit, so unlocked menus can vary. The response distinguishes proven optimality from a feasible incumbent. The rota assigns each meal to the least assigned available diner, with ties in profile order. It may leave an uncovered slot.
+
+## Evidence and data limits
+
+The team’s [food table](MEAL_PLANNER.md) supplies CIQUAL nutrients, Agribalyse emissions and Open Prices estimates. See [data terms](../DATA_LICENSE.md). The 28 original recipes map to 27 food codes. Six use Spanish observations (chickpeas, tomato, olive oil, walnuts, yogurt and tofu). Other estimates include international medians and imputed prices. Pack sizes are assumptions in edible grams. The user can override prices. No verified store feed or barcode match is claimed.
+
+The fixed test locks banana crunch oats, lemon lentil pilaf and red bean stew for two diners on Monday with no pantry. Joint checkout is €25.59 across 11 products. Buying the same portions separately costs €42.48. The €16.89 gap comes from rounding packs once instead of twice. The estimated consumed footprint is identical at 3.064326 kg CO₂e. This one-day case exaggerates the importance of indivisible packs. It cannot establish sustained savings, avoided waste or emissions reductions. With stock, the separate baseline allocates existing grams in member order.
+
+Taste uses binary ingredient vectors. Sum signed cosine similarities to rated dishes and divide by the square root of the number rated. Empty profiles score zero. Swaps seed missing votes for all diners and never overwrite explicit ratings. The reason is the closest positive example when available. Alternatives pass local filters, then a swap fixes every other dish and rechecks the week. The quiz and editable ratings supply signals without needing cross-household data. The weekly like fraction counts distinct person–recipe votes made in the menu. A Food.com model, embedding comparison and held-out ranking evaluation remain untested. Do not claim measured recommendation accuracy.
+
+## Settlement and tests
+
+The app distributes the actual receipt across estimated line prices using largest remainders. Each pantry lot retains its buyer and residual cents. Consumption draws oldest stock first and credits the original funder. New leftovers stay financed by the buyer. Billing supports proportional usage, equal shares and their 50/50 blend, followed by balanced manual adjustments. The transfer search tries opposite balances recursively, keeping the shortest result. Closing assumes every planned meal was eaten. Discarding pantry stock writes off its remaining value to the funder.
+
+Run `python -m unittest discover -s tests -p 'test_flat.py'` and `python -m unittest discover -s tests -p 'test_api.py'`. Interactive API examples are at [/docs](http://127.0.0.1:8000/docs). For a minimal request:
+
+```sh
+curl -X POST http://127.0.0.1:8000/flat/plan -H 'Content-Type: application/json' \
+  -d '{"members":[{"name":"Laia","diet":"Vegan"},{"name":"Sam","away":[14]}],"locks":{"0":"sunrise"}}'
+```
+
+## AI disclosure and next experiment
+
+The shared-flat concept came from the team's proposal. Codex generated this extension, its recipes, objective choices, implementation, tests and documentation using the existing project data. The fixed comparison demonstrates an accounting property. It is not independent user validation. Before presenting, have the team verify ingredient mappings against actual packs, record a real receipt with consent, compare against individual shopping over multiple weeks with closing inventory valued, and ask diners to rate suggestions before and after the quiz. Keep those observations separate from generated examples.

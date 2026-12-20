@@ -1,0 +1,273 @@
+"""Shared recipe selection and pack purchasing. All currency inputs are integer cents."""
+
+from collections import Counter
+from math import ceil, sqrt
+from typing import Annotated, Literal
+
+from ortools.sat.python import cp_model
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .catalog import ALLERGENS, FIELDS, STOCK, catalog
+
+Cents = Annotated[int, Field(strict=True, ge=0, le=1000000)]
+Slot = Annotated[int, Field(ge=0, lt=21)]
+SHARES = (26, 37, 37)
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", allow_inf_nan=False, str_strip_whitespace=True
+    )
+
+
+class Member(Model):
+    name: str = Field(min_length=1, max_length=32)
+    diet: Literal["Any", "Vegan", "Vegetarian", "Pescatarian", "No pork", "Halal*"] = (
+        "Any"
+    )
+    mode: Literal["Just eat well", "I track", "Specific needs"] = "Just eat well"
+    avoid: set[str] = Field(default_factory=set)
+    dislikes: set[str] = Field(default_factory=set)
+    away: set[Slot] = Field(default_factory=set)
+    off: set[Slot] = Field(default_factory=set)
+    ratings: dict[str, Literal[-1, 1]] = Field(default_factory=dict)
+    limits: dict[str, Annotated[float, Field(gt=0, le=10000)]] = Field(
+        default_factory=dict
+    )
+    minutes: int = Field(default=60, ge=1, le=180)
+    budget: Cents | None = None
+
+    @model_validator(mode="after")
+    def check(self):
+        if (
+            self.avoid - set(ALLERGENS)
+            or self.dislikes - STOCK.keys()
+            or self.ratings.keys() - catalog()["recipes"].keys()
+            or self.limits.keys() - FIELDS.keys()
+        ):
+            raise ValueError("Unknown exclusion, rating or target")
+        return self
+
+
+class Week(Model):
+    members: list[Member] = Field(min_length=2, max_length=6)
+    pantry: dict[str, Cents] = Field(default_factory=dict)
+    prices: dict[str, Annotated[int, Field(strict=True, gt=0, le=100000)]] = Field(
+        default_factory=dict
+    )
+    locks: dict[Slot, str] = Field(default_factory=dict)
+    cap: int = Field(default=27, ge=1, le=27)
+    budget: Cents | None = None
+    green: int = Field(default=0, ge=0, le=5)
+
+    @model_validator(mode="after")
+    def check(self):
+        if len({m.name.casefold() for m in self.members}) != len(self.members):
+            raise ValueError("Choose distinct names")
+        if (self.pantry.keys() | self.prices.keys()) - STOCK.keys() or set(
+            self.locks.values()
+        ) - catalog()["recipes"].keys():
+            raise ValueError("Unknown product or recipe")
+        return self
+
+
+def preference(person, key, book):
+    """Signed cosine similarity over binary ingredient vectors."""
+    a = book[key]["parts"].keys()
+    signals = []
+    for other, vote in person.ratings.items():
+        b = book[other]["parts"].keys()
+        signals.append((vote * len(a & b) / sqrt(len(a) * len(b)), other))
+    score = sum(x for x, _ in signals) / sqrt(max(1, len(signals)))
+    best = max(signals, default=(0, ""))
+    return round(100 * score), (
+        "Like your pick · " + book[best[1]]["title"]
+        if best[0] > 0
+        else "Fits your shared preferences"
+    )
+
+
+def portion(recipe, person, s, items):
+    base = recipe["parts"]
+    kcal = sum(g * items[n]["nutrients"]["kcal"] / 100 for n, g in base.items())
+    scale = person.limits.get("kcal", 2000) * SHARES[s % 3] / 100 / kcal
+    if not 0.45 <= scale <= 1.85:
+        return None
+    grams = {n: round(g * scale) for n, g in base.items()}
+    values = {
+        f: round(sum(g * items[n]["nutrients"][f] for n, g in grams.items()) * 10)
+        for f in FIELDS
+    }
+    return grams, values
+
+
+def eligible(person, r, s):
+    banned = {
+        "Vegan": {"Meat", "Eggs", "Milk", "Fish"},
+        "Vegetarian": {"Meat", "Fish"},
+        "Pescatarian": {"Meat"},
+        "Halal*": {"Meat"},
+    }.get(person.diet, set())
+    return not (
+        (banned | person.avoid).intersection(r["flags"])
+        or person.dislikes.intersection(r["parts"])
+        or (s < 15 and r["minutes"] > person.minutes)
+    )
+
+
+def plan(req: Week):
+    items, book = catalog()["items"], catalog()["recipes"]
+    price = {n: req.prices.get(n, item["cents"]) for n, item in items.items()}
+    people = req.members
+    model = cp_model.CpModel()
+    choices = {}
+    use = {n: [] for n in items}
+    objective = []
+    costs = [[] for p in people]
+    nutrients = {}
+    repeats = {}
+    for s in range(21):
+        home = [i for i, p in enumerate(people) if s not in p.away]
+        if not home:
+            if s in req.locks:
+                raise ValueError("Unlock the meal with no diners")
+            continue
+        options = []
+        for key, r in book.items():
+            if (s % 3 == 0) != (r["kind"] == "B"):
+                continue
+            if not all(eligible(people[i], r, s) for i in home):
+                continue
+            portions = {i: portion(r, people[i], s, items) for i in home}
+            if not all(portions.values()):
+                continue
+            x = model.new_bool_var(f"{s}-{key}")
+            repeats.setdefault(key, []).append(x)
+            taste = {i: preference(people[i], key, book) for i in home}
+            options.append((key, x, portions, taste))
+            for i, (grams, values) in portions.items():
+                objective.append(-taste[i][0] * x)
+                for n, g in grams.items():
+                    use[n].append(g * x)
+                    costs[i].append(ceil(g * price[n] * 1000 / items[n]["pack"]) * x)
+                    objective.append(round(g * items[n]["co2"] * req.green * 0.025) * x)
+                for f, v in values.items():
+                    nutrients.setdefault((s // 3, i, f), []).append(v * x)
+        if not options:
+            raise ValueError(
+                f"No compatible dish on day {s // 3 + 1} at {('breakfast', 'lunch', 'dinner')[s % 3]}. Check locks, time, portions and attendance. Exclusions were kept."
+            )
+        if s in req.locks:
+            model.add(sum(o[1] for o in options if o[0] == req.locks[s]) == 1)
+        model.add_exactly_one(o[1] for o in options)
+        choices[s] = options
+    if not choices:
+        raise ValueError("Everyone is away. Add a meal at home.")
+    for key, xs in repeats.items():
+        for threshold, weight in [(1, 100), (2, 350)]:
+            extra = model.new_int_var(0, 21, "extra")
+            model.add(extra >= sum(xs) - threshold)
+            objective.append(extra * weight)
+    for i, p in enumerate(people):
+        if p.budget is not None:
+            model.add(sum(costs[i]) <= p.budget * 1000)
+        for day in range(7):
+            share = sum(SHARES[j] for j in range(3) if day * 3 + j not in p.away)
+            if not share:
+                continue
+            for f, t in p.limits.items():
+                amount = sum(nutrients[day, i, f])
+                target = t * share * 10
+                if f in ("protein", "fibre"):
+                    model.add(amount >= ceil(target))
+                elif f in ("sugar", "salt"):
+                    model.add(amount <= int(target))
+                else:
+                    tol = 0.02 if f == "kcal" else 0.1
+                    model.add(amount >= ceil(target * (1 - tol)))
+                    model.add(amount <= int(target * (1 + tol)))
+    checkout = []
+    distinct = []
+    for n, item in items.items():
+        size = item["pack"]
+        packs = model.new_int_var(0, 1000, n)
+        buy = model.new_bool_var(n)
+        need = sum(use[n]) - req.pantry.get(n, 0)
+        model.add(packs * size >= need)
+        model.add(packs * size <= need + size - 1).only_enforce_if(buy)
+        model.add(packs >= buy)
+        model.add(packs <= 1000 * buy)
+        checkout.append(price[n] * packs)
+        distinct.append(buy)
+    model.add(sum(distinct) <= req.cap)
+    if req.budget is not None:
+        model.add(sum(checkout) <= req.budget)
+    model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 2.5
+    solver.parameters.num_search_workers = 4
+    status = solver.solve(model)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        raise ValueError(
+            "No feasible plan within the search time. Try again or review budgets, locks, product cap and nutrition."
+            if status == cp_model.UNKNOWN
+            else "No plan meets the combined limits. Check budgets, locks, product cap and nutrition."
+        )
+    usage = {n: [0] * len(people) for n in items}
+    rota = Counter()
+    meals = []
+    for s, opts in choices.items():
+        key, _, portions, taste = next(o for o in opts if solver.value(o[1]))
+        available = [i for i in portions if s not in people[i].off]
+        cook = min(available, key=lambda i: (rota[i], i), default=None)
+        if cook is not None:
+            rota[cook] += 1
+        plates = {}
+        for i, (grams, values) in portions.items():
+            for n, g in grams.items():
+                usage[n][i] += g
+            plates[i] = {
+                "grams": grams,
+                "nutrients": {f: v / 1000 for f, v in values.items()},
+                "reason": taste[i][1],
+            }
+        ranked = sorted(
+            (o for o in opts if o[0] != key),
+            key=lambda o: -sum(v[0] for v in o[3].values()),
+        )
+        swaps = [{"key": k, "reason": max(t.values())[1]} for k, _, _, t in ranked[:3]]
+        meals.append(
+            {"slot": s, "key": key, "plates": plates, "cook": cook, "swaps": swaps}
+        )
+    lines = []
+    separate = 0
+    for n, grams in usage.items():
+        total = sum(grams)
+        if not total:
+            continue
+        size = items[n]["pack"]
+        have = req.pantry.get(n, 0)
+        packs = max(0, ceil((total - have) / size))
+        # Allocate pantry in member order for a reproducible separate-shopping comparison.
+        remaining = have
+        for g in grams:
+            separate += max(0, ceil((g - remaining) / size)) * price[n]
+            remaining = max(0, remaining - g)
+        lines.append(
+            {
+                "name": n,
+                "grams": grams,
+                "packs": packs,
+                "left": have + packs * size - total,
+                "cents": packs * price[n],
+                "price": price[n],
+                "co2": total * items[n]["co2"] / 1000,
+            }
+        )
+    return {
+        "meals": meals,
+        "lines": sorted(lines, key=lambda l: items[l["name"]]["aisle"]),
+        "total": sum(l["cents"] for l in lines),
+        "separate": separate,
+        "optimal": status == cp_model.OPTIMAL,
+    }

@@ -1,0 +1,299 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f8f6ee;
+  color: #173c31;
+  font:
+    16px/1.48 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 1020px;
+  margin: auto;
+  padding: 20px 24px 100px;
+}
+header,
+.row,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+header b {
+  font: bold 25px Georgia;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #d5ded2;
+  max-width: 100%;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+button:hover {
+  background: #e5efde;
+}
+button.active,
+.primary {
+  background: #175a43;
+  color: #fff;
+  border-color: #175a43;
+}
+.primary:hover {
+  background: #103f30;
+}
+button:disabled {
+  opacity: 0.5;
+}
+nav {
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  background: #f8f6ee;
+  z-index: 2;
+  padding: 8px 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+nav button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 14px;
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 12px;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 65px);
+  margin: 28px 0 18px;
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 18px;
+}
+section,
+details {
+  background: #fff;
+  border: 1px solid #e6e5db;
+  border-radius: 22px;
+  padding: 20px;
+  margin: 12px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+details[open] > summary {
+  margin-bottom: 16px;
+}
+.hero {
+  background: #deebd8;
+  border: 0;
+  padding: clamp(20px, 4vw, 48px);
+  position: relative;
+  overflow: hidden;
+}
+.hero h1 {
+  max-width: 620px;
+}
+.hero p {
+  max-width: 530px;
+}
+.art {
+  float: right;
+  font-size: clamp(50px, 14vw, 150px);
+  transform: rotate(12deg);
+  padding: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.grid > section {
+  margin: 0;
+}
+.tag {
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  font-weight: 750;
+  text-transform: uppercase;
+  color: #496450;
+}
+.pill,
+small {
+  font-size: 13px;
+  font-weight: 530;
+}
+.pill {
+  display: inline-block;
+  background: #f2f4ec;
+  padding: 5px 9px;
+  border-radius: 10px;
+  margin: 3px 4px 3px 0;
+}
+small {
+  color: #51665e;
+  display: block;
+  margin: 6px 0;
+}
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 8px 0;
+}
+label input:not([type="checkbox"]),
+label select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 5px;
+}
+input[type="checkbox"] {
+  accent-color: #175a43;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+.row > label {
+  flex: 1;
+  min-width: 115px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.line > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.line:last-child {
+  border: 0;
+}
+.warn,
+#error {
+  background: #ffe5cb;
+  padding: 14px;
+  border-radius: 15px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.accent {
+  background: #ffdfae;
+}
+.big {
+  font: bold 36px Georgia;
+}
+#busy,
+#error {
+  position: fixed;
+  z-index: 10;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 480px);
+  box-shadow: 0 8px 30px #23382829;
+}
+#busy {
+  background: #173c31;
+  color: white;
+  padding: 18px;
+  border-radius: 15px;
+  text-align: center;
+}
+#busy:before {
+  content: "◌";
+  display: inline-block;
+  margin-right: 10px;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+progress {
+  width: 100%;
+  accent-color: #286b4d;
+}
+a {
+  color: #175a43;
+}
+code {
+  overflow-wrap: anywhere;
+}
+button:focus-visible {
+  outline: 3px solid #c27124;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 12px 14px 96px;
+  }
+  section,
+  details {
+    padding: 15px;
+  }
+  .art {
+    float: none;
+    line-height: 1;
+  }
+  header {
+    margin-bottom: 6px;
+  }
+  .row button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  nav {
+    margin: 0 -14px;
+    padding: 8px 14px;
+  }
+  .hero h1 {
+    margin-top: 12px;
+  }
+}

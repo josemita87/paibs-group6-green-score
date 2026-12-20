@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from basket.general import AISLE_DEPARTMENT, AISLE_LABELS, AISLES, ROOT, load
 from basket.optimizer import Item, Limits, OBJECTIVES, optimize
 from basket.receipt import receipt
+from flat.service import router as flat_router
 
 app = FastAPI(
     title='Basket Optimizer API',
@@ -28,6 +29,8 @@ app = FastAPI(
     description=('Greener grocery swaps from Open Food Facts, Agribalyse and Open Prices. '
                  'PAIBS Group 6, Hackathon 1.'),
 )
+
+app.include_router(flat_router)
 
 PRODUCT_FIELDS = (
     'code', 'name', 'brands', 'aisle', 'department', 'comparison_unit', 'product_quantity',

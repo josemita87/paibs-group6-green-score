@@ -9,6 +9,17 @@ The demo uses real published scores and frozen embeddings. It searches a three-p
 Intended use: “Improve my basket's environmental indicator, maintain a minimum
 protein level and change at most three products.”
 
+## Flat Table · one shop for 2–6 people
+
+**[Try the shared-flat planner](docs/FLAT.md)** for breakfast, lunch and dinner. One menu respects who is home and scales portions per person. Compare buying the same food separately, tick off whole packs, then settle the receipt and carry stock into the next week.
+
+```sh
+python -m pip install -r requirements-app.txt -r requirements-api.txt
+python -m uvicorn api.main:app
+```
+
+Open [Flat Table](http://127.0.0.1:8000/flat/) and choose **Try a sample week**. See [API documentation](http://127.0.0.1:8000/docs) for the household endpoints. This local research demo uses assumed pack sizes and estimated prices. Check packaged ingredients independently.
+
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before starting.
