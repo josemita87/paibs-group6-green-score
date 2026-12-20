@@ -159,6 +159,68 @@ class HouseholdTests(unittest.TestCase):
             }[goal]
             self.assertAlmostEqual(value, optimum[0], delta=1.5)
 
+    def test_fair_menu_and_protected_votes(self):
+        members = [
+            Member(name=x, away=set(range(3, 21)), ratings={key: 1})
+            for x, key in zip("AB", ["pulse", "toast"])
+        ]
+        ref = {0: "sunrise", 1: "pulse", 2: "chilli"}
+
+        def search(**kwargs):
+            return plan(
+                Week(
+                    members=members,
+                    strategy="fair",
+                    reference=ref,
+                    max_changes=1,
+                    **kwargs,
+                )
+            )
+
+        result = search()
+        self.assertTrue(result["optimal"])
+        self.assertEqual(
+            [m["key"] for m in result["meals"]], ["toast", "pulse", "chilli"]
+        )
+        self.assertEqual(result["total"], 1999)
+        locked = search(locks={0: "sunrise"})
+        self.assertEqual(
+            [m["key"] for m in locked["meals"]], ["sunrise", "pulse", "pulse"]
+        )
+        members[0].ratings["toast"] = -1
+        self.assertEqual(search(locks={2: "chilli"})["changed"], 0)
+        members[0].ratings = {"sunrise": 1}
+        self.assertEqual(search()["changed"], 0)
+        for m in members:
+            m.ratings = {}
+        with self.assertRaisesRegex(ValueError, "Like a dish"):
+            search()
+
+    def test_cooking_minutes_against_enumeration(self):
+        from itertools import product
+
+        members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        result = plan(
+            Week(members=members, locks={0: "toast", 1: "pulse", 2: "chilli"})
+        )
+        rota = result["rota"]
+        durations = [catalog()["recipes"][m["key"]]["minutes"] for m in result["meals"]]
+        optimum = min(
+            max(sum(t for t, j in zip(durations, a) if j == i) for i in range(2))
+            for a in product(range(2), repeat=3)
+        )
+        self.assertTrue(rota["optimal"])
+        self.assertEqual(max(rota["after"]), optimum)
+        self.assertLess(optimum, max(rota["before"]))
+        self.assertEqual(sum(rota["after"]), sum(durations))
+        members[0].off = {0, 1}
+        members[1].off = {0, 2}
+        result = plan(
+            Week(members=members, locks={0: "toast", 1: "pulse", 2: "chilli"})
+        )
+        self.assertEqual(result["rota"]["unassigned"], [0])
+        self.assertEqual([m["cook"] for m in result["meals"]], [None, 1, 0])
+
     def test_robust_bounds_and_stock(self):
         members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
         members[1].away.add(2)

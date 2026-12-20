@@ -61,7 +61,7 @@ class Week(Model):
     cap: int = Field(default=27, ge=1, le=27)
     budget: Cents | None = None
     strategy: Literal[
-        "balanced", "cost", "carbon", "time", "season", "rescue", "robust"
+        "balanced", "cost", "carbon", "time", "season", "rescue", "robust", "fair"
     ] = "balanced"
     shock_pct: int = Field(default=30, ge=0, le=100, strict=True)
     shock_count: int = Field(default=3, ge=0, le=27, strict=True)
@@ -87,7 +87,10 @@ class Week(Model):
             raise ValueError(
                 "Reference must cover every occupied meal with known recipes"
             )
-        if self.strategy in ("season", "rescue", "robust") and not self.reference:
+        if (
+            self.strategy in ("season", "rescue", "robust", "fair")
+            and not self.reference
+        ):
             raise ValueError("Provide the original menu for a no-extra-spend search")
         if self.strategy == "season" and self.month is None:
             raise ValueError("Choose a calendar month")
@@ -228,6 +231,79 @@ def market_goal(model, req, choices, items, price, checkout, repeats):
     return sum(credited), original_cost
 
 
+def fair_goal(model, req, choices, changes):
+    """Maximise the lowest share of liked meals, protecting each diner's votes."""
+    floor = model.new_int_var(0, 10000, "liked_share")
+    gains = []
+    eligible_count = 0
+    for i, member in enumerate(req.members):
+        slots = [s for s in choices if s not in member.away]
+        if not slots:
+            continue
+        for sign in (1, -1):
+            voted = {key for key, v in member.ratings.items() if v == sign}
+            count = sum(x for s in slots for key, x, _, _ in choices[s] if key in voted)
+            before = sum(req.reference[s] in voted for s in slots)
+            model.add(sign * (count - before) >= 0)
+            gains.append(sign * (count - before))
+            if sign == 1 and voted:
+                eligible_count += 1
+                model.add(floor * len(slots) <= count * 10000)
+    if not eligible_count:
+        raise ValueError("Like a dish in Tastes for someone eating at home first.")
+    # At most 126 plates can each go from pass to like, and at most 21 swaps.
+    model.maximize((floor * 253 + sum(gains)) * 22 - sum(changes))
+
+
+def schedule(meals, people, book):
+    """Improve on the count-based rota for a fixed menu, keeping it on timeout."""
+    model = cp_model.CpModel()
+    minutes = [[] for _ in people]
+    assignments = []
+    original = [0] * len(people)
+    switches = []
+    for m in meals:
+        if m["cook"] is None:
+            continue
+        duration = book[m["key"]]["minutes"]
+        original[m["cook"]] += duration
+        options = {}
+        for i in m["plates"]:
+            if m["slot"] in people[i].off:
+                continue
+            x = model.new_bool_var(f"cook_{m['slot']}_{i}")
+            options[i] = x
+            minutes[i].append(duration * x)
+            model.add_hint(x, int(i == m["cook"]))
+            if i != m["cook"]:
+                switches.append(x)
+        model.add_exactly_one(list(options.values()))
+        assignments.append((m, options))
+    peak = model.new_int_var(0, max(original), "peak")
+    for terms in minutes:
+        model.add(sum(terms) <= peak)
+    model.minimize(22 * peak + sum(switches))
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 0.25
+    solver.parameters.num_search_workers = 1
+    status = solver.solve(model)
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE) and solver.value(peak) < max(
+        original
+    ):
+        for m, options in assignments:
+            m["cook"] = next(i for i, x in options.items() if solver.value(x))
+    final = [0] * len(people)
+    for m in meals:
+        if m["cook"] is not None:
+            final[m["cook"]] += book[m["key"]]["minutes"]
+    return {
+        "before": original,
+        "after": final,
+        "optimal": status == cp_model.OPTIMAL,
+        "unassigned": [m["slot"] for m in meals if m["cook"] is None],
+    }
+
+
 def plan(req: Week):
     items, book = store_items(req.store), catalog()["recipes"]
     price = {n: req.prices.get(n, item["cents"]) for n, item in items.items()}
@@ -341,7 +417,7 @@ def plan(req: Week):
     model.add(sum(changes) <= req.max_changes)
     targets = {"cost": sum(checkout), "carbon": sum(carbon), "time": sum(minutes)}
     market = req.strategy in ("season", "rescue")
-    if market or req.strategy == "robust":
+    if market or req.strategy in ("robust", "fair"):
         benefit, original_cost = market_goal(
             model, req, choices, items, price, checkout, repeats
         )
@@ -357,6 +433,8 @@ def plan(req: Week):
         targets["robust"] = sum(checkout) + req.shock_count * threshold + sum(excess)
     if market:
         model.maximize(22 * benefit - sum(changes))
+    elif req.strategy == "fair":
+        fair_goal(model, req, choices, changes)
     elif req.strategy == "balanced":
         model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
     else:
@@ -443,6 +521,7 @@ def plan(req: Week):
             "pct": req.shock_pct,
         }
     return {
+        "rota": schedule(meals, people, book),
         "risk": risk,
         "strategy": req.strategy,
         "store": req.store,

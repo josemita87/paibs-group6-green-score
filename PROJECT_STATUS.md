@@ -11,7 +11,7 @@ version history; this file explains what is ready and what to do next.
 
 [Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
 shared household, available at /flat/ in FastAPI. Compare explores the cost,
-carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. Compare now handles a cancelled plate and bounded price spikes. Shop compares Spanish packs and Tastes tests personal rankings. These extensions are outside steps 1–13.
+carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. Compare now handles a cancelled plate and bounded price spikes. Shop compares Spanish packs and Tastes tests personal rankings. Household vote protects individual preferences and the rota balances cooking minutes. These extensions are outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -187,7 +187,7 @@ Order exception (2026-12-01): the expo requires a usable demonstration while ind
 
 ## Next action
 
-Flat Table: compare stress scenarios with observed price changes over multiple weeks, check pack mappings and prices against a real receipt and gather
+Flat Table: ask diners whether the vote and assigned minutes feel fair, compare stress scenarios with observed price changes over multiple weeks, check pack mappings and prices against a real receipt and gather
 prospective recipe ratings from actual diners before making savings or recommendation claims.
 
 Week planner (outside the pipeline): review the three illustrative usual weeks in
@@ -240,6 +240,16 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-20 — Household votes and time-balanced cooking
+
+User-requested Flat Table extension outside steps 1–13. Added a max-min menu
+search using recorded preferences and a second solver for available cooks.
+The [interactive example](docs/FLAT.md) uses fictional ratings and Research
+prices. It lowers peak scheduled minutes from 28 to 23 on the revised menu.
+Checked against all eight assignments. All 32 local tests passed. Mobile
+Chromium covered the demo, applying a swap, rota, shop and split. CI pending.
+Collect prospective ratings and actual cooking times before claiming impact.
 
 ### 2026-12-20 — Replan under price spikes and cancellations
 

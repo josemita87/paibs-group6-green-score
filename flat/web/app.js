@@ -206,6 +206,7 @@ async function openFlat(key) {
   }
 }
 function go(next, scroll = true) {
+  fairPreview = null;
   rehearsal = null;
   absence = 0;
   alternatives = [];
@@ -254,7 +255,19 @@ function welcome() {
               F.members[1].away = [14];
               F.members[2].mode = "I track";
               F.members[2].limits = { kcal: 2300, protein: 55 };
-              F.members[0].ratings = { pulse: 1 };
+              F.members[0].ratings = { pulse: 1, salad: 1, gold: 1, toast: 1 };
+              F.members[1].ratings = {
+                chilli: 1,
+                sunrise: 1,
+                bean: 1,
+                gold: -1,
+              };
+              F.members[2].ratings = {
+                mezze: 1,
+                lime: 1,
+                bircher: 1,
+                pulse: -1,
+              };
               await generate();
             }),
         ),
@@ -288,6 +301,36 @@ function welcome() {
         hint(
           "Anyone with the code can see and edit all profiles. Use fictional data for the demo.",
         ),
+    ) +
+    card(
+      tag("Interactive example · Monday") +
+        sub("Can both diners get a favourite?") +
+        hint(
+          "Laia likes lentil pilaf. Alex likes avocado toast. Try one swap without increasing a €25.59 shop. This disposable example uses Research prices.",
+        ) +
+        main("Try the fairness demo", async () => {
+          const demo = fresh();
+          demo.name = "Monday for two";
+          demo.store = "Research";
+          demo.members = [person("Laia"), person("Alex")];
+          demo.members[0].ratings = { pulse: 1 };
+          demo.members[1].ratings = { toast: 1 };
+          for (const m of demo.members)
+            m.away = Array.from({ length: 18 }, (_, i) => i + 3);
+          demo.plan = await api("plan", {
+            members: demo.members,
+            store: demo.store,
+            locks: { 0: "sunrise", 1: "pulse", 2: "chilli" },
+          });
+          demo.plan.optimal = false;
+          F = demo;
+          code = "";
+          filter = -1;
+          who = 0;
+          changeLimit = 1;
+          go("Compare");
+          $("fairResult").closest("section").scrollIntoView();
+        }),
     ) +
     btn("How it works", () => go("Method"))
   );
@@ -1049,6 +1092,14 @@ function home() {
         row(
           main("See today’s menu", () => openDay(today)),
           btn("Compare plans", () => go("Compare")),
+          btn("Household vote", () => {
+            go("Compare");
+            $("fairResult").closest("section").scrollIntoView();
+          }),
+          btn("Cooking rota", () => {
+            go("Insights");
+            $("rotaPanel").scrollIntoView();
+          }),
         ),
       "feature",
     ) +
@@ -1715,6 +1766,186 @@ function bindRisk() {
   }
 }
 
+let fairPreview = null;
+function tally(plan, i) {
+  const dishes = plan.meals.filter((m) => Object.hasOwn(m.plates, i));
+  const votes = dishes.map((m) => F.members[i].ratings[m.key]);
+  return {
+    total: dishes.length,
+    likes: votes.filter((v) => v === 1).length,
+    passes: votes.filter((v) => v === -1).length,
+  };
+}
+async function balanceVotes() {
+  const { members, pantry, prices, cap, budget, green, locks } = F;
+  fairPreview = await api("plan", {
+    members,
+    pantry,
+    prices,
+    cap,
+    budget,
+    green,
+    locks,
+    store: actualStore(),
+    strategy: "fair",
+    max_changes: +val("changes"),
+    reference: Object.fromEntries(F.plan.meals.map((m) => [m.slot, m.key])),
+  });
+  render();
+  $("fairResult").scrollIntoView({ block: "start" });
+}
+function fairPanel() {
+  const p = fairPreview,
+    rated = F.members.filter(
+      (m, i) => Object.values(m.ratings).includes(1) && tally(F.plan, i).total,
+    );
+  const bars = map(F.members, (m, i) => {
+    const a = tally(F.plan, i),
+      b = p ? tally(p, i) : a;
+    const distribution = (x) =>
+      '<div aria-hidden="true" style="display:flex;gap:2px;height:12px;margin:10px 0">' +
+      Array.from(
+        { length: x.total },
+        (_, j) =>
+          '<span style="flex:1;border-radius:4px;background:' +
+          (j < x.likes
+            ? "#22846a"
+            : j < x.likes + x.passes
+              ? "#bc5a2a"
+              : "#deded5") +
+          '"></span>',
+      ).join("") +
+      "</div>";
+    const counts = (x) =>
+      x.likes +
+      " liked · " +
+      x.passes +
+      " passed · " +
+      (x.total - x.likes - x.passes) +
+      " unrated";
+    return card(
+      line(badge(i), a.total + (a.total === 1 ? " meal" : " meals")) +
+        (a.total
+          ? distribution(a) +
+            hint((p ? "Before · " : "") + counts(a)) +
+            (p ? distribution(b) + hint("After · " + counts(b)) : "") +
+            (!Object.values(m.ratings).includes(1)
+              ? "<br>" + hint("No likes yet · excluded from the minimum")
+              : "")
+          : hint("Away this week")) +
+        btn("Rate as " + m.name, () => {
+          who = i;
+          quiz = 0;
+          go("Tastes");
+        }),
+    );
+  });
+  return card(
+    tag("Household vote") +
+      sub("Who gets their favourites?") +
+      hint(
+        "We maximise the lowest share of liked meals among diners with likes. Each person keeps at least as many liked meals and gets no more passes. The shop cannot cost more. The swap limit above applies.",
+      ) +
+      '<div id="fairResult" style="scroll-margin-top:72px">' +
+      grid(bars) +
+      "</div>" +
+      hint(
+        "Votes include quiz answers and swaps. Unrated meals are neutral. Each segment is a meal at home. Green means liked, orange means passed and grey means unrated.",
+      ) +
+      (rated.length < 2
+        ? hint(
+            "Add likes for at least two diners to compare their preferences.",
+          )
+        : main("Balance our favourites", balanceVotes)) +
+      (p
+        ? line("Checkout", money(F.plan.total) + " → " + money(p.total)) +
+          hint(
+            p.optimal
+              ? "Proven best under these limits."
+              : "Time limit reached. A better balance may exist.",
+          ) +
+          (p.changed
+            ? fold("See meal changes", differences(p)) +
+              fold("Check pack changes", packDiff(p)) +
+              main("Use balanced menu", async () => {
+                if (
+                  !confirm(
+                    "Replace meals and clear shopping checks and the draft split?",
+                  )
+                )
+                  return;
+                const next = structuredClone(F);
+                next.plan = p;
+                next.checked = [];
+                delete next.bill;
+                await save(next);
+                go("Menu");
+              })
+            : hint("No improved menu found. Check locks or allow more swaps."))
+        : ""),
+  );
+}
+function rotaPanel() {
+  const p = F.plan,
+    rota = p.rota;
+  const minutes =
+    rota?.after ||
+    F.members.map((_, i) =>
+      sum(p.meals.filter((m) => m.cook === i).map((m) => R[m.key].minutes)),
+    );
+  const peak = Math.max(...minutes),
+    unfilled = p.meals.filter((m) => m.cook === null);
+  const when = (m) => days[Math.floor(m.slot / 3)] + " · " + slots[m.slot % 3];
+  return card(
+    tag("Kitchen shifts") +
+      sub("Who’s cooking?") +
+      (rota
+        ? line(
+            "Most minutes per cook",
+            Math.max(...rota.before) + " → " + peak + " min",
+          ) +
+          hint(
+            "Balancing turns vs balancing recipe minutes. " +
+              (rota.optimal
+                ? "Minimum peak proven for assigned meals."
+                : "Best available schedule."),
+          )
+        : hint("Rebuild to balance cooking minutes.")) +
+      map(F.members, (m, i) => {
+        const meals = p.meals.filter((x) => x.cook === i);
+        return (
+          line(badge(i), minutes[i] + " min") +
+          progress(minutes[i], peak) +
+          (meals.length
+            ? fold(
+                m.name +
+                  " · " +
+                  meals.length +
+                  (meals.length === 1 ? " shift" : " shifts"),
+                map(meals, (x) =>
+                  line(
+                    when(x) + hint(R[x.key].title),
+                    R[x.key].minutes + " min",
+                  ),
+                ),
+              )
+            : hint("No shifts"))
+        );
+      }) +
+      (unfilled.length
+        ? '<div class="warn">' +
+          sub("No available cook") +
+          map(unfilled, (m) =>
+            line(
+              when(m),
+              btn("Review availability", () => go("Week")),
+            ),
+          ) +
+          "</div>"
+        : hint("Every meal has a cook.")),
+  );
+}
+
 function compare() {
   const base = F.plan,
     free = base.meals.filter((m) => !F.locks[m.slot]).length;
@@ -1821,6 +2052,7 @@ function compare() {
       );
     }) +
     "</div>" +
+    fairPanel() +
     riskPanel() +
     sensitivity(base)
   );
@@ -2378,15 +2610,9 @@ function insights() {
           ),
         ),
     ) +
-    card(
-      sub("Cooking rota") +
-        map(F.members, (_, i) =>
-          line(
-            badge(i),
-            F.plan.meals.filter((m) => m.cook === i).length + " meals",
-          ),
-        ),
-    )
+    '<div id="rotaPanel">' +
+    rotaPanel() +
+    "</div>"
   );
 }
 function method() {
@@ -2487,6 +2713,7 @@ function render() {
     stress();
     $("changes").onchange = () => {
       rehearsal = null;
+      fairPreview = null;
       changeLimit = +val("changes");
       alternatives = [];
       render();
