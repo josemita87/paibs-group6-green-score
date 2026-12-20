@@ -10,7 +10,8 @@ version history; this file explains what is ready and what to do next.
 ## Current focus
 
 [Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
-shared household, available at /flat/ in FastAPI. It is outside steps 1–13.
+shared household, available at /flat/ in FastAPI. Compare explores the cost,
+carbon and cooking time of changing a limited number of meals. It is outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -239,6 +240,16 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-20 — Compare household menus under a change limit
+
+User-requested Flat Table extension outside steps 1–13. Added three constrained
+search objectives, a weekly dashboard, meal and pack previews, price sensitivity,
+emissions breakdown and an offline checklist. No pinned data changed. Local checks
+passed for 12 household and 7 API tests. All three optima agreed with exhaustive
+enumeration of 44 menus. Chromium checks covered desktop and 390 px mobile,
+including adoption, zero changes, export and rollover. Remote CI pending at
+commit time. Next, measure how real households value variety and saved time.
 
 ### 2026-12-20 — Flat Table household extension
 

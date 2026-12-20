@@ -58,6 +58,9 @@ class Week(Model):
     locks: dict[Slot, str] = Field(default_factory=dict)
     cap: int = Field(default=27, ge=1, le=27)
     budget: Cents | None = None
+    strategy: Literal["balanced", "cost", "carbon", "time"] = "balanced"
+    reference: dict[Slot, str] = Field(default_factory=dict)
+    max_changes: int = Field(default=21, ge=0, le=21)
     green: int = Field(default=0, ge=0, le=5)
 
     @model_validator(mode="after")
@@ -68,6 +71,14 @@ class Week(Model):
             self.locks.values()
         ) - catalog()["recipes"].keys():
             raise ValueError("Unknown product or recipe")
+        occupied = {s for s in range(21) if any(s not in m.away for m in self.members)}
+        if (self.reference or self.max_changes < 21) and (
+            self.reference.keys() != occupied
+            or set(self.reference.values()) - catalog()["recipes"].keys()
+        ):
+            raise ValueError(
+                "Reference must cover every occupied meal with known recipes"
+            )
         return self
 
 
@@ -202,7 +213,32 @@ def plan(req: Week):
     model.add(sum(distinct) <= req.cap)
     if req.budget is not None:
         model.add(sum(checkout) <= req.budget)
-    model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
+    # A single change counts once per shared dish, regardless of party size.
+    changes = []
+    carbon = []
+    minutes = []
+    for slot, options in choices.items():
+        for key, x, portions, _ in options:
+            if req.reference:
+                changed = req.reference[slot] != key
+                model.add_hint(x, int(not changed))
+                if changed:
+                    changes.append(x)
+            minutes.append(book[key]["minutes"] * x)
+            # kg CO2e/kg times edible grams gives grams CO2e.
+            grams = sum(
+                g * items[n]["co2"]
+                for part, _ in portions.values()
+                for n, g in part.items()
+            )
+            carbon.append(round(grams * 1000) * x)
+    model.add(sum(changes) <= req.max_changes)
+    targets = {"cost": sum(checkout), "carbon": sum(carbon), "time": sum(minutes)}
+    if req.strategy == "balanced":
+        model.minimize(sum(checkout) + sum(objective) + 10 * sum(distinct))
+    else:
+        # Lexicographic minimisation: at most 21 changes, so one objective unit always wins.
+        model.minimize(22 * targets[req.strategy] + sum(changes))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = 2.5
     solver.parameters.num_search_workers = 4
@@ -265,6 +301,15 @@ def plan(req: Week):
             }
         )
     return {
+        "strategy": req.strategy,
+        "changed": solver.value(sum(changes)),
+        "minutes": solver.value(sum(minutes)),
+        "distinct_recipes": len({m["key"] for m in meals}),
+        "lower_bound": (
+            max(0, int(solver.best_objective_bound) // 22)
+            if req.strategy != "balanced"
+            else None
+        ),
         "meals": meals,
         "lines": sorted(lines, key=lambda l: items[l["name"]]["aisle"]),
         "total": sum(l["cents"] for l in lines),

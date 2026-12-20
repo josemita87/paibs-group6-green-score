@@ -8,6 +8,24 @@ Choose **Try a sample week** for a disposable three-person household. Alex is aw
 
 For a persistent flat, **Create your flat** and save the private code. Share it only within the household on the same server. Use Sync to reload another device's changes before editing. A stale write returns HTTP 409. A code is a shared bearer credential with full edit access. The browser keeps it in session storage. The server stores its digest and unencrypted household JSON in ~/.green-flat/flats.sqlite (override with FLAT_DB). Use fictional data on a trusted local server. Public deployment would require HTTPS, rate limits, revocation, retention controls, stronger state validation and individual access controls. Sign-out clears the local key only.
 
+## Compare alternative weeks
+
+From Home open Compare, set a maximum number of dishes to change and run the three searches. Expand each preview to see exactly which meals and packs change. Applying a result clears shopping ticks and the draft bill after confirmation. The weekly calendar opens each day's recipes. Shop shows the checked subtotal, ingredient quantities by recipe and a downloadable text checklist. Insights ranks the largest emissions contributors.
+
+The existing POST /flat/plan endpoint now accepts a strategy (balanced, cost, carbon or time), a reference mapping occupied slot numbers to recipe IDs and max_changes (0–21). Slot 0 is Monday breakfast. With a change limit below 21, supply all occupied slots. Recipe locks and every hard constraint still apply. The reference seeds the search. One change counts once regardless of diners. For the three comparison runs, minimise 22 times the primary quantity plus changed dishes. Since a week contains at most 21 dishes, fewer changes break ties without overriding one cent, one milligram CO₂e or one recipe minute. The lower_bound field is in those primary units. A time-limited feasible result does not prove optimality. Independent objectives can sacrifice taste or variety. Cooking time sums recipe durations, assuming one batch per dish.
+
+### A check independent of the solver
+
+The test test_decisions_against_exhaustive_search enumerates 44 menus with zero or one change to the two-person Monday below. It independently recomputes portions, pack rounding and the three objectives. Each CP-SAT optimum and tie-break matched enumeration. These are outputs for the committed food table, not a household survey.
+
+| Search | Estimated checkout | kg CO₂e consumed | Recipe minutes |
+| --- | ---: | ---: | ---: |
+| Fixed Monday | €25.59 | 3.064 | 43 |
+| Minimum checkout | €19.94 | 3.226 | 45 |
+| Minimum emissions | €26.49 | 2.165 | 33 |
+
+Replacing the oats with banana rice pudding reduces checkout by €5.65 but adds 0.162 kg CO₂e. Replacing the stew with apple walnut lentil salad instead saves 10 minutes and 0.899 kg CO₂e for €0.90 extra. Other recipes may tie on time. Compare also stress-tests a 0–60% increase in imputed pack prices, holding purchases fixed and rounding each pack price to cents. It does not estimate price probabilities or re-optimise the menu.
+
 ## Why this problem needs a solver
 
 Two people can like different meals and still use the same bag of rice. Ranking recipes independently cannot measure that saving. For each occupied slot the solver chooses one recipe compatible with everyone present. For each ingredient, a single pack count covers all selected portions after subtracting pantry stock. The inequalities enforce the smallest non-negative number of packs even if the solver stops early. Separate limits apply to checkout cost, number of products purchased and each person's estimated food use at current unit prices. A receipt change can move actual costs outside those planning limits.

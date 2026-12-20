@@ -38,6 +38,93 @@ class HouseholdTests(unittest.TestCase):
         self.assertEqual((result["total"], result["separate"]), (2559, 4248))
         self.assertAlmostEqual(sum(line["co2"] for line in result["lines"]), 3.064326)
 
+    def test_decisions_against_exhaustive_search(self):
+        # Independent arithmetic and enumeration, without calling the planner for each alternative.
+        from collections import Counter
+        from itertools import product
+        from math import ceil
+
+        data = catalog()
+        book, items = data["recipes"], data["items"]
+        reference = {0: "sunrise", 1: "pulse", 2: "chilli"}
+        members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        possibilities = []
+        breakfast_keys = [k for k, r in book.items() if r["kind"] == "B"]
+        mains = [k for k, r in book.items() if r["kind"] == "M"]
+        for menu in product(breakfast_keys, mains, mains):
+            changes = sum(k != reference[i] for i, k in enumerate(menu))
+            if changes > 1:
+                continue
+            grams = Counter()
+            carbon = minutes = 0
+            for key, energy in zip(menu, [520, 740, 740]):
+                parts = book[key]["parts"]
+                kcal = sum(
+                    g * items[n]["nutrients"]["kcal"] / 100 for n, g in parts.items()
+                )
+                scaled = {n: 2 * round(g * (energy / kcal)) for n, g in parts.items()}
+                grams.update(scaled)
+                carbon += round(
+                    sum(g * items[n]["co2"] for n, g in scaled.items()) * 1000
+                )
+                minutes += book[key]["minutes"]
+            cost = sum(
+                ceil(g / items[n]["pack"]) * items[n]["cents"] for n, g in grams.items()
+            )
+            possibilities.append(
+                {"cost": cost, "carbon": carbon, "time": minutes, "changes": changes}
+            )
+        self.assertEqual(len(possibilities), 44)
+        for goal in ("cost", "carbon", "time"):
+            result = plan(
+                Week(members=members, reference=reference, strategy=goal, max_changes=1)
+            )
+            self.assertTrue(result["optimal"])
+            optimum = min((x[goal], x["changes"]) for x in possibilities)
+            self.assertEqual((result["lower_bound"], result["changed"]), optimum)
+            value = {
+                "cost": result["total"],
+                "carbon": sum(l["co2"] for l in result["lines"]) * 1e6,
+                "time": result["minutes"],
+            }[goal]
+            self.assertAlmostEqual(value, optimum[0], delta=1.5)
+
+    def test_comparison_respects_locks_and_change_cap(self):
+        people = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        reference = {0: "sunrise", 1: "pulse", 2: "chilli"}
+        for cap in (0, 1, 2):
+            r = plan(
+                Week(
+                    members=people,
+                    reference=reference,
+                    max_changes=cap,
+                    locks={1: "pulse"},
+                    strategy="cost",
+                    budget=2559,
+                )
+            )
+            self.assertEqual(r["meals"][1]["key"], "pulse")
+            self.assertLessEqual(r["total"], 2559)
+            self.assertEqual(
+                sum(m["key"] != reference[m["slot"]] for m in r["meals"]), r["changed"]
+            )
+            self.assertLessEqual(r["changed"], cap)
+            if not cap:
+                self.assertEqual(r["total"], 2559)
+
+    def test_invalid_references_and_infeasible_changes(self):
+        people = [breakfast(avoid={"Milk"}), Member(name="B", away=set(range(1, 21)))]
+        for reference in ({}, {1: "pulse"}, {0: "unknown"}, {0: "bircher"}):
+            with self.assertRaises(ValueError):
+                plan(
+                    Week(
+                        members=people,
+                        reference=reference,
+                        max_changes=0,
+                        strategy="time",
+                    )
+                )
+
     def test_full_week(self):
         members = [
             Member(

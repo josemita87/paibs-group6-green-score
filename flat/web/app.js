@@ -150,6 +150,7 @@ async function run(fn) {
   } catch (e) {
     error(e);
   } finally {
+    $("busy").textContent = "Working on your flat…";
     pending = false;
     $("busy").hidden = true;
     root.inert = false;
@@ -204,6 +205,7 @@ async function openFlat(key) {
   }
 }
 function go(next, scroll = true) {
+  alternatives = [];
   page = next;
   render();
   if (scroll) window.scrollTo(0, 0);
@@ -226,10 +228,10 @@ function people() {
 function welcome() {
   return (
     card(
-      '<div class="art">🥗</div>' +
-        tag("Group 6 · Barcelona") +
-        title("One kitchen. One weekly shop.") +
-        "<p>Share a menu, buy whole packs and settle the bill down to the cent.</p>" +
+      plate() +
+        tag("Plan together  /  Cook once") +
+        "<h1>One kitchen.<br><em>One weekly shop.</em></h1>" +
+        "<p>Plan a week for two to six people. Choose dishes everyone can eat, share the shop and settle the bill.</p>" +
         row(
           main("Create your flat", () => {
             F = fresh();
@@ -247,7 +249,28 @@ function welcome() {
               await generate();
             }),
         ),
-      "hero",
+      "feature intro",
+    ) +
+    grid(
+      card(
+        tag("01 / Plan") +
+          sub("A menu that fits") +
+          hint("Set who’s home, eating preferences and time limits."),
+      ) +
+        card(
+          tag("02 / Compare") +
+            sub("Try a different week") +
+            hint(
+              "Compare cost, prep time and emissions without losing favourite meals.",
+            ),
+        ) +
+        card(
+          tag("03 / Share") +
+            sub("Split each pack") +
+            hint(
+              "Pay for the portions you use. Carry the rest into next week.",
+            ),
+        ),
     ) +
     card(
       sub("Open your flat") +
@@ -402,7 +425,7 @@ function profile() {
             p.avoid = C.allergens.filter((_, i) => $("avoid" + i).checked);
             p.dislikes = keys(I).filter((_, i) => $("dislikes" + i).checked);
             next.plan = null;
-    delete next.bill;
+            delete next.bill;
             next.checked = [];
             await save(next);
             if (setup && ++who < F.members.length) go("Setup");
@@ -657,7 +680,7 @@ async function collect(build) {
     else next.prices[n] = price;
   }
   next.plan = null;
-    delete next.bill;
+  delete next.bill;
   next.checked = [];
   if (build) await generate(next);
   else {
@@ -696,97 +719,437 @@ async function generate(next = structuredClone(F), swap = null) {
   await save(next);
   go(swap ? "Menu" : "Home");
 }
+// The place setting is decorative. All quantities below come from the selected week.
+function plate() {
+  return (
+    '<div class="setting" aria-hidden="true"><div class="napkin"></div><div class="dish">' +
+    map(
+      Array.from({ length: 9 }),
+      (_, j) =>
+        '<i class="leaf" style="transform:rotate(' +
+        40 * j +
+        'deg) translateY(-62%)"></i>',
+    ) +
+    map(
+      [0, 72, 144, 216, 288],
+      (a) =>
+        '<i class="slice" style="transform:rotate(' +
+        a +
+        'deg) translateY(-95%)"></i>',
+    ) +
+    '<i class="yolk"></i></div><i class="sprig">✳</i></div>'
+  );
+}
+const carbon = (p) => sum(p.lines.map((l) => l.co2)),
+  minutes = (p) => sum(p.meals.map((m) => R[m.key].minutes)),
+  variety = (p) => new Set(p.meals.map((m) => m.key)).size;
+const metric = (label, value, detail) =>
+  card(
+    tag(label) + '<div class="big">' + esc(value) + "</div>" + hint(detail),
+    "metric",
+  );
+function openDay(i) {
+  day = i;
+  filter = -1;
+  go("Menu");
+}
+function calendar(p, today) {
+  return (
+    '<div class="calendar">' +
+    map(days, (d, j) => {
+      const items = slots.map((t, i) =>
+        p.meals.find((m) => m.slot === 3 * j + i),
+      );
+      return (
+        '<button class="day ' +
+        (j === today ? "today" : "") +
+        '" data-act="' +
+        (handlers.push(() => openDay(j)) - 1) +
+        '"><b>' +
+        d.slice(0, 3) +
+        "</b>" +
+        map(
+          items,
+          (m, i) =>
+            "<span><small>" +
+            slots[i] +
+            "</small>" +
+            esc(m ? R[m.key].title : "Out") +
+            "</span>",
+        ) +
+        "</button>"
+      );
+    }) +
+    "</div>"
+  );
+}
 function home() {
   const p = F.plan,
     today = (new Date().getDay() + 6) % 7,
     meal = p?.meals.find((m) => m.slot === today * 3 + 2);
+  const intro = tag(
+    "Week " + (F.history.length + 1) + "  /  " + F.name + "  /  " + days[today],
+  );
+  if (!p)
+    return card(
+      plate() +
+        intro +
+        title("Ready for a new week?") +
+        main("Plan together", () => go("Week")),
+      "feature",
+    );
+  const bought = p.lines.filter((l) => l.packs);
   return (
     card(
-      '<div class="art">🍅</div>' +
-        tag("Week " + (F.history.length + 1) + " · Shop on " + F.shop) +
-        title(F.name) +
-        (p
-          ? "<p>" +
-            p.meals.length +
-            " meals · " +
-            p.lines.filter((l) => l.packs).length +
-            " products · " +
-            money(p.total) +
-            " estimated</p>" +
-            main("View meal plan", () => {
-              day = today;
-              go("Menu");
-            })
-          : main("Plan together", () => go("Week"))),
-      "hero",
+      plate() +
+        intro +
+        title(meal ? R[meal.key].title : "Dinner out") +
+        "<p>" +
+        esc(
+          meal
+            ? "Tonight · " +
+                R[meal.key].minutes +
+                " min · " +
+                (meal.cook === null
+                  ? "Cook needed"
+                  : F.members[meal.cook].name + " cooks")
+            : "No shared dinner tonight.",
+        ) +
+        "</p>" +
+        row(
+          main("See today’s menu", () => openDay(today)),
+          btn("Compare plans", () => go("Compare")),
+        ),
+      "feature",
     ) +
-    (p
-      ? grid(
-          card(
-            tag("Tonight") +
-              sub(meal ? R[meal.key].title : "Dinner out") +
-              btn("See today", () => {
-                day = today;
-                go("Menu");
-              }),
-          ) +
-            card(
-              tag("At the shop") +
-                sub(F.checked.length + " items checked") +
-                main("Open checklist", () => go("Shop")),
-              "accent",
-            ) +
-            card(
-              tag("Pack comparison") +
-                sub(money(p.separate - p.total) + " less together") +
-                btn("View insights", () => go("Insights")),
-            ),
-        )
-      : "") +
     grid(
-      map(F.members, (m, i) =>
+      metric(
+        "Estimated shop",
+        money(p.total),
+        bought.length + " items · " + F.shop,
+      ) +
+        metric(
+          "Pack savings",
+          money(p.separate - p.total),
+          "Compared with separate shops",
+        ) +
+        metric(
+          "Cooking time",
+          minutes(p) + " min",
+          variety(p) + " different dishes",
+        ) +
+        metric(
+          "Food footprint",
+          carbon(p).toFixed(1) + " kg",
+          "CO₂e for planned portions",
+        ),
+    ) +
+    line(
+      "<h2>Your week</h2>",
+      btn("Edit week", () => go("Week")),
+    ) +
+    calendar(p, today) +
+    grid(
+      card(
+        sub("Shopping progress") +
+          progress(F.checked.length, bought.length) +
+          hint(
+            F.checked.length + " of " + bought.length + " products checked",
+          ) +
+          main("Open checklist", () => go("Shop")),
+        "accent",
+      ) +
         card(
-          badge(i) +
-            (p
-              ? '<div class="big">' +
+          sub("Food by flatmate") +
+            map(F.members, (m, i) =>
+              line(
+                badge(i),
                 money(
                   sum(
                     p.lines.map((l) => (l.price * l.grams[i]) / I[l.name].pack),
                   ),
-                ) +
-                "</div>" +
-                hint("Food used at estimated prices")
-              : "") +
-            hint(
-              m.away.length
-                ? m.away
-                    .map(
-                      (s) =>
-                        days[Math.floor(s / 3)].slice(0, 3) +
-                        " " +
-                        slots[s % 3],
-                    )
-                    .join(", ") + " away"
-                : "Home for all meals",
-            ),
-        ),
-      ),
-    ) +
-    card(
-      sub("Already at home") +
-        hint(
-          keys(F.pantry)
-            .filter((n) => F.pantry[n])
-            .map((n) => n + " " + F.pantry[n] + " g")
-            .join(" · ") || "Pantry empty",
+                ),
+              ),
+            ) +
+            hint("Planned portions at current unit prices"),
         ) +
-        btn("Edit week & pantry", () => go("Week")),
+        card(
+          sub("Already at home") +
+            hint(
+              keys(F.pantry)
+                .filter((n) => F.pantry[n])
+                .map((n) => n + " " + F.pantry[n] + " g")
+                .join(" · ") || "Pantry empty",
+            ) +
+            btn("Review pantry", () => go("Week")),
+        ),
     )
   );
 }
+function progress(value, total) {
+  return (
+    '<progress aria-label="Share of total" max="' +
+    Math.max(1, total) +
+    '" value="' +
+    Number(value) +
+    '"></progress>'
+  );
+}
+let alternatives = [],
+  changeLimit = 3;
+const goals = {
+  cost: "Lower checkout",
+  carbon: "Lower emissions",
+  time: "Faster cooking",
+};
+function differences(p) {
+  const before = new Map(F.plan.meals.map((m) => [m.slot, m.key]));
+  return p.meals
+    .filter((m) => before.get(m.slot) !== m.key)
+    .map((m) =>
+      line(
+        tag(days[Math.floor(m.slot / 3)] + " · " + slots[m.slot % 3]) +
+          hint(R[before.get(m.slot)].title),
+        "→ " + esc(R[m.key].title),
+      ),
+    )
+    .join("");
+}
+function packDiff(p) {
+  const count = (plan, n) => plan.lines.find((l) => l.name === n)?.packs || 0;
+  return (
+    map(keys(I), (n) => {
+      const a = count(F.plan, n),
+        b = count(p, n);
+      return a === b
+        ? ""
+        : line(esc(n) + " · " + I[n].pack + " g", a + " → " + b + " packs");
+    }) || hint("Same packs as before.")
+  );
+}
+async function explore() {
+  const { members, pantry, prices, cap, budget, green, locks } = F;
+  const reference = Object.fromEntries(
+    F.plan.meals.map((m) => [m.slot, m.key]),
+  );
+  changeLimit = +val("changes");
+  const results = [];
+  for (const strategy of keys(goals)) {
+    $("busy").textContent =
+      "Comparing " + (results.length + 1) + " of 3 · " + goals[strategy];
+    try {
+      const candidate = await api("plan", {
+        members,
+        pantry,
+        prices,
+        cap,
+        budget,
+        green,
+        locks,
+        reference,
+        strategy,
+        max_changes: changeLimit,
+      });
+      results.push({ strategy, candidate });
+    } catch (e) {
+      results.push({ strategy, error: e.message });
+    }
+  }
+  alternatives = results;
+  render();
+}
+const signed = (n, fmt) =>
+  Math.abs(n) < 0.00001 ? "Unchanged" : (n > 0 ? "+" : "−") + fmt(Math.abs(n));
+function compare() {
+  const base = F.plan,
+    free = base.meals.filter((m) => !F.locks[m.slot]).length;
+  const options = Array.from({ length: free + 1 }, (_, i) => i);
+  return (
+    tag("Decision lab") +
+    title("What could we change?") +
+    card(
+      sub("Keep the meals you love.") +
+        "Lock favourites in Menu. Each search keeps the same diners, exclusions, targets, pantry and budgets. It can change breakfast, lunch or dinner." +
+        row(
+          pick(
+            "changes",
+            "Maximum dishes to change",
+            options,
+            Math.min(changeLimit, free),
+          ),
+          main("Compare three plans", explore),
+        ) +
+        hint(
+          "The search focuses on one goal at a time. Compare variety too. Your current plan stays in place until you choose.",
+        ),
+      "accent",
+    ) +
+    line(
+      sub("Current week"),
+      hint(
+        money(base.total) +
+          " · " +
+          carbon(base).toFixed(2) +
+          " kg CO₂e · " +
+          minutes(base) +
+          " min · " +
+          variety(base) +
+          " recipes",
+      ),
+    ) +
+    '<div class="grid scenarios">' +
+    map(alternatives, ({ strategy, candidate: p, error }) => {
+      if (error) return card(sub(goals[strategy]) + hint(error));
+      const delta = p.total - base.total,
+        kg = carbon(p) - carbon(base),
+        mins = minutes(p) - minutes(base);
+      const diff = { cost: delta, carbon: kg, time: mins }[strategy];
+      const bound =
+        strategy === "cost"
+          ? money(p.lower_bound)
+          : strategy === "carbon"
+            ? (p.lower_bound / 1e6).toFixed(3) + " kg CO₂e"
+            : p.lower_bound + " min";
+      return card(
+        tag(goals[strategy]) +
+          '<div class="big">' +
+          (strategy === "cost"
+            ? money(p.total)
+            : strategy === "carbon"
+              ? carbon(p).toFixed(2) + " kg"
+              : mins + minutes(base) + " min") +
+          "</div>" +
+          hint(
+            p.optimal
+              ? "Proven optimum for this goal"
+              : "Time limit · lower bound " + bound,
+          ) +
+          line("Checkout", signed(delta, money)) +
+          line(
+            "CO₂e",
+            signed(kg, (x) => x.toFixed(2) + " kg"),
+          ) +
+          line(
+            "Cooking",
+            signed(mins, (x) => x + " min"),
+          ) +
+          (kg < -0.005
+            ? hint(
+                delta > 0
+                  ? money(delta / -kg) + " extra per kg CO₂e avoided"
+                  : delta < 0
+                    ? money(-delta / -kg) + " saved per kg CO₂e avoided"
+                    : "Lower footprint at the same cost",
+              )
+            : "") +
+          line("Unique recipes", variety(p) + " / " + p.meals.length) +
+          (p.changed
+            ? fold(p.changed + " dish changes", differences(p)) +
+              fold("Pack changes", packDiff(p))
+            : "") +
+          (diff < -0.00001
+            ? main("Use this plan", async () => {
+                if (
+                  !confirm(
+                    "Replace this week and clear shopping checks and any draft split?",
+                  )
+                )
+                  return;
+                const next = structuredClone(F);
+                next.plan = p;
+                next.checked = [];
+                delete next.bill;
+                await save(next);
+                go("Home");
+              })
+            : hint("No improvement found within this change limit.")),
+      );
+    }) +
+    "</div>" +
+    sensitivity(base)
+  );
+}
+function sensitivity(p) {
+  const exposed = sum(
+    p.lines
+      .filter(
+        (l) => !F.prices[l.name] && I[l.name].source.startsWith("imputed"),
+      )
+      .map((l) => l.cents),
+  );
+  return card(
+    sub("How reliable is this price?") +
+      line("Estimated from similar products", money(exposed)) +
+      progress(exposed, p.total) +
+      hint(
+        "Move the slider to stress-test imputed pack prices. Observed prices and your overrides stay fixed. This is a scenario, not a forecast.",
+      ) +
+      '<label>Price increase · <output id="pct">20%</output><input id="shock" type="range" min="0" max="60" step="5" value="20"></label><div class="big" id="stress"></div><small id="room"></small>',
+  );
+}
+function stress() {
+  const pct = +val("shock"),
+    total = sum(
+      F.plan.lines.map((l) =>
+        !F.prices[l.name] && I[l.name].source.startsWith("imputed")
+          ? Math.round((l.price * (100 + pct)) / 100) * l.packs
+          : l.cents,
+      ),
+    );
+  $("pct").textContent = pct + "%";
+  $("stress").textContent = money(total);
+  $("room").textContent =
+    F.budget === null
+      ? money(total - F.plan.total) + " extra"
+      : money(Math.abs(F.budget - total)) +
+        (total > F.budget ? " over budget" : " under budget");
+}
+function impactChart(p) {
+  const sorted = [...p.lines].sort((a, b) => b.co2 - a.co2),
+    total = carbon(p);
+  return card(
+    sub("Where the footprint comes from") +
+      hint(
+        "Top five ingredients by kg CO₂e consumed. Bars show their share of the entire menu.",
+      ) +
+      map(sorted.slice(0, 5), (l) =>
+        line(
+          esc(l.name) +
+            progress(Math.round(l.co2 * 1000), Math.round(total * 1000)),
+          l.co2.toFixed(2) + " kg",
+        ),
+      ) +
+      btn("Try a lower footprint", () => go("Compare")),
+  );
+}
+function downloadList(lines) {
+  const contents = [
+    "Flat Table · " + F.shop + " · " + money(F.plan.total),
+    ...lines.map(
+      (l) =>
+        (F.checked.includes(l.name) ? "✓ " : "□ ") +
+        I[l.name].aisle +
+        " / " +
+        l.name +
+        " · " +
+        l.packs +
+        " × " +
+        I[l.name].pack +
+        " g · " +
+        money(l.cents),
+    ),
+  ];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([contents.join("\n")], { type: "text/plain;charset=utf-8" }),
+  );
+  a.download = "Flat-Table-shopping.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function menu() {
   return (
-    title("At the table") +
+    title(days[day] + "’s menu") +
     row(
       btn(
         "Everyone",
@@ -808,18 +1171,18 @@ function menu() {
         ),
     ) +
     "<p></p>" +
-    row(
-      map(days, (d, j) =>
-        btn(
-          d.slice(0, 3),
-          () => {
-            day = j;
-            render();
-          },
-          day === j ? "active" : "",
-        ),
+    '<div class="daypicker">' +
+    map(days, (d, j) =>
+      btn(
+        d.slice(0, 3),
+        () => {
+          day = j;
+          render();
+        },
+        day === j ? "active" : "",
       ),
     ) +
+    "</div>" +
     map(slots, (t, j) => {
       const s = day * 3 + j,
         m = F.plan.meals.find((x) => x.slot === s);
@@ -839,6 +1202,15 @@ function menu() {
               ? "No cook available"
               : F.members[m.cook].name + " cooks",
           ) +
+          hint(
+            "Batch · " +
+              sum(
+                Object.values(m.plates).flatMap((x) => Object.values(x.grams)),
+              ) +
+              " g · " +
+              diners.length +
+              " servings",
+          ) +
           fold(
             "Recipe & portions",
             "<p>" +
@@ -849,10 +1221,17 @@ function menu() {
               ) +
               map(keys(r.parts), (n) =>
                 line(
-                  esc(n),
+                  esc(n) +
+                    " · " +
+                    sum(diners.map((i) => m.plates[i].grams[n])) +
+                    " g",
                   map(
                     diners,
-                    (i) => badge(i) + esc(m.plates[i].grams[n]) + " g ",
+                    (i) =>
+                      '<span class="serving">' +
+                      badge(i) +
+                      esc(m.plates[i].grams[n]) +
+                      " g</span> ",
                   ),
                 ),
               ) +
@@ -926,10 +1305,19 @@ function shop() {
   const lines = F.plan.lines.filter((l) => l.packs);
   let aisle = "";
   return (
-    title("Shopping list") +
+    line(
+      "<h1>Shopping list</h1>",
+      btn("Save offline list", () => downloadList(lines)),
+    ) +
     card(
       tag(F.shop + " · Estimated packs") +
         '<div class="big">' +
+        money(
+          sum(
+            lines.filter((l) => F.checked.includes(l.name)).map((l) => l.cents),
+          ),
+        ) +
+        " / " +
         money(F.plan.total) +
         "</div>" +
         hint(
@@ -969,11 +1357,40 @@ function shop() {
             money(l.cents),
           ) +
             hint(
-              (F.prices[n] ? "Your pack price" : item.source) +
+              (F.prices[n]
+                ? "Your pack price"
+                : item.source.startsWith("imputed")
+                  ? "Estimated from similar products"
+                  : item.source === "ES observed"
+                    ? "Spanish price observation"
+                    : "International estimate") +
                 " · " +
                 item.label,
             ) +
-            map(l.grams, (g, i) => (g ? badge(i) : "")),
+            map(l.grams, (g, i) => (g ? badge(i) : "")) +
+            fold(
+              "Why this quantity?",
+              hint(
+                sum(l.grams) +
+                  " g needed · " +
+                  (F.pantry[n] || 0) +
+                  " g in stock · " +
+                  l.left +
+                  " g left after use",
+              ) +
+                map(
+                  F.plan.meals.filter((m) => R[m.key].parts[n]),
+                  (m) =>
+                    line(
+                      days[Math.floor(m.slot / 3)].slice(0, 3) +
+                        " · " +
+                        esc(R[m.key].title),
+                      sum(Object.values(m.plates).map((x) => x.grams[n])) +
+                        " g",
+                    ),
+                ),
+            ),
+          "product",
         )
       );
     }) +
@@ -1136,6 +1553,7 @@ function insights() {
   const p = F.plan;
   return (
     title("The week in numbers") +
+    impactChart(p) +
     grid(
       map(
         [
@@ -1191,6 +1609,10 @@ function method() {
   return (
     title("How it works") +
     card(
+      sub("What can change?") +
+        "Compare solves three separate problems. Each keeps locked meals and limits how many shared dishes may change. It minimises checkout cents, milligrams of CO₂e or recipe minutes, with fewer changes breaking ties. For these searches only, variety and taste are shown or reflected in your original week, not rewarded in the objective.",
+    ) +
+    card(
       sub("Why a solver?") +
         "One binary choice per recipe and slot links all diners to the same dish. OR-Tools CP-SAT buys whole packs across the week, with pantry credits, budgets, exclusions and weekday time limits. It trades checkout cost against repeats, product count, ingredient similarity and optional emissions. A feasible time-limited result may have cheaper alternatives.",
     ) +
@@ -1214,6 +1636,7 @@ function render() {
     "Home",
     "Week",
     "Menu",
+    "Compare",
     "Shop",
     "Split",
     "Tastes",
@@ -1230,6 +1653,7 @@ function render() {
     Home: home,
     Week: week,
     Menu: menu,
+    Compare: compare,
     Shop: shop,
     Split: split,
     Tastes: tastes,
@@ -1239,7 +1663,7 @@ function render() {
     Access: access,
   };
   const header =
-    "<header><b>🌱 Flat Table</b>" +
+    '<header><b><i class="logo" aria-hidden="true">✳</i> Flat Table</b>' +
     (setup
       ? tag("Group 6")
       : row(
@@ -1252,7 +1676,8 @@ function render() {
     : "<nav>" +
       map(tabs, (t) => btn(t, () => go(t), page === t ? "active" : "")) +
       "</nav>";
-  const blocked = !F?.plan && ["Menu", "Shop", "Insights"].includes(page);
+  const blocked =
+    !F?.plan && ["Menu", "Shop", "Insights", "Compare"].includes(page);
   root.innerHTML =
     header +
     nav +
@@ -1262,6 +1687,15 @@ function render() {
     (blocked
       ? card(sub("No menu yet") + main("Plan a week", () => go("Week")))
       : layout[page]());
+  if ($("shock")) {
+    $("shock").oninput = stress;
+    stress();
+    $("changes").onchange = () => {
+      changeLimit = +val("changes");
+      alternatives = [];
+      render();
+    };
+  }
   if ($("mode"))
     $("mode").onchange = () => {
       $("targets").hidden = val("mode") === "0";
