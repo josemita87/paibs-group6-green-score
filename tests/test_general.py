@@ -101,15 +101,18 @@ class OptimizerChecks(unittest.TestCase):
         impossible = optimize(self.catalog, self.items, Limits(min_proteins_g=10 * protein), 'climate')
         self.assertEqual(impossible.status, 'infeasible')
 
-    def test_zero_extra_cost_over_priced_positions(self):
+    def test_zero_extra_cost_holds_over_the_whole_basket(self):
         result = optimize(self.catalog, self.items, Limits(max_changes=5, max_extra_cost_eur=0), 'climate')
         delta = 0.0
         for item, gid in zip(self.items, result.ids):
             before = cost_eur(self.catalog.rows[item.group_id], item.quantity)
-            if before is not None:
-                after = cost_eur(self.catalog.rows[gid], item.quantity)
-                self.assertIsNotNone(after)
-                delta += after - before
+            after = cost_eur(self.catalog.rows[gid], item.quantity)
+            if item.group_id == gid:
+                continue
+            # A changed position has both prices, so the limit covers every change.
+            self.assertIsNotNone(before)
+            self.assertIsNotNone(after)
+            delta += after - before
         self.assertLessEqual(delta, 0.01)
 
     def test_rejected_swap_is_not_proposed_again(self):
@@ -130,6 +133,21 @@ class ReceiptChecks(unittest.TestCase):
         self.assertAlmostEqual(rc['co2_kg']['saved_per_year_if_weekly'], 52 * rc['co2_kg']['saved'])
         self.assertEqual(rc['changes'], result.changes)
         self.assertTrue(CATALOG.exists())
+
+    def test_a_missing_figure_makes_the_total_none_rather_than_zero(self):
+        from basket.receipt import summed
+        self.assertEqual(summed([1.0, 2.0]), 3.0)
+        self.assertIsNone(summed([1.0, None]))
+
+    def test_every_stage_total_reads_the_same_way_as_water_and_land(self):
+        catalog = GeneralCatalog()
+        items = [Item(gid, 250) for gid in sorted(catalog.rows)[:4]]
+        rc = receipt(catalog, items, [it.group_id for it in items])
+        for stage, sides in rc['co2_stages_kg'].items():
+            for side, total in sides.items():
+                lines = [ln['co2_stages_kg'][stage][side] for ln in rc['lines']]
+                with self.subTest(stage=stage, side=side):
+                    self.assertEqual(total, None if None in lines else sum(lines))
 
 
 if __name__ == '__main__':

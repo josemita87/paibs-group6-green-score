@@ -31,7 +31,10 @@ _CEREAL_COOKING_NAME = re.compile(r'\b(porridge|a cuire|semoule|polenta|farine|f
 _CEREAL_SNACK_NAME = re.compile(
     r'\b(barre|barres|bar|bars|barrita|barritas|riegel|barretta|barrette|galette|galettes|'
     r'crackers?|snack|aperitif|bread|pain)\b')
-_CEREAL_BRAN_NAME = re.compile(r'\b(son|bran|salvado|kleie|crusca|germe|germen|keime)\b')
+# French "son" needs its grain: on its own the word is common in Spanish and French.
+_CEREAL_BRAN_NAME = re.compile(
+    r'\b(son (?:de |d )?(?:ble|avoine|froment|mais|riz|seigle|orge)|'
+    r'bran|salvado|kleie|crusca|germe|germen|keime)\b')
 _CEREAL_BRAN_FLAKES = re.compile(r'\b(all bran|flakes|petales|muesli|fibre|fibres)\b')
 _COCONUT_PERCENT = re.compile(rf'{COCONUT}\w*(?: \w+){{0,3}}? (\d{{1,3}})(?: \d)?(?= |$)')
 
