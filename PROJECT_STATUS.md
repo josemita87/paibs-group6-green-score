@@ -11,7 +11,7 @@ version history; this file explains what is ready and what to do next.
 
 [Flat Table](docs/FLAT.md) now extends the week planner data to a recipe-based
 shared household, available at /flat/ in FastAPI. Compare explores the cost,
-carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. Compare now handles a cancelled plate and bounded price spikes. Shop compares Spanish packs and Tastes tests personal rankings. Household vote protects individual preferences and the rota balances cooking minutes. Split now reconciles product receipts and tracks forecast errors. These extensions are outside steps 1–13.
+carbon and cooking time of changing a limited number of meals. Market adds seasonal planning and pantry priorities. Compare now handles a cancelled plate and bounded price spikes. Shop compares Spanish packs and Tastes tests personal rankings. Household vote protects individual preferences and the rota balances cooking minutes. Split now reconciles product receipts and tracks forecast errors. Prices replays Spanish food indices and a guided demo uses the live solver. These extensions are outside steps 1–13.
 
 Steps 1–3 are implemented. Step 4 has a reproducible calibration pilot of 36 pairs
 with model-drafted labels; a human review agreeing with them is reported but no
@@ -187,7 +187,7 @@ Order exception (2026-12-01): the expo requires a usable demonstration while ind
 
 ## Next action
 
-Flat Table: collect consented full receipts across consecutive weeks to evaluate the repeat-price baseline, ask diners whether the vote and assigned minutes feel fair, compare stress scenarios with observed price changes over multiple weeks, check pack mappings and prices against a real receipt and gather
+Flat Table: score December when the new indices are available, then collect consented full receipts across consecutive weeks to evaluate the repeat-price baseline, ask diners whether the vote and assigned minutes feel fair, compare stress scenarios with observed price changes over multiple weeks, check pack mappings and prices against a real receipt and gather
 prospective recipe ratings from actual diners before making savings or recommendation claims.
 
 Week planner (outside the pipeline): review the three illustrative usual weeks in
@@ -240,6 +240,17 @@ partitions (107 such group pairs cross train and test). A change of rule means a
 new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
+
+### 2026-12-21 — Food price scenarios and guided presentation
+
+User-requested Flat Table extension outside steps 1–13. Added eight Eurostat
+Spain food series via FRED, expanding-window ridge forecasts, a downloadable
+480-row evaluation, historical replay and constrained menu search. See
+[methods](docs/FLAT.md#spanish-food-price-outlook). Mean absolute error was
+1.009 pp versus 1.380 pp for no change. National indices cannot validate
+store prices. The four-stage guided demo uses fictional diners. All 36 local
+tests passed. Chromium checked 390 and 1280 px screens, the CSV, swaps and
+settlement. Ruff and JavaScript syntax passed. CI pending.
 
 ### 2026-12-21 — Reconcile receipts and measure price errors
 

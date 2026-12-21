@@ -25,6 +25,7 @@ from .engine import (
     recommendations,
 )
 from .learning import scores
+from .outlook import outlook
 
 router = APIRouter(prefix="/flat", tags=["Shared flat"])
 WEB = Path(__file__).parent / "web"
@@ -38,6 +39,12 @@ def home():
 @router.get("/assets/{filename}", include_in_schema=False)
 def asset(filename: Literal["app.js", "style.css"]):
     return FileResponse(WEB / filename)
+
+
+@router.get("/outlook")
+def price_outlook():
+    """Spanish food price movements and walk-forward errors in percentage points."""
+    return outlook()
 
 
 @router.get("/catalog")

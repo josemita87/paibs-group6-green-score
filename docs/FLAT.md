@@ -8,6 +8,34 @@ Choose **Try a sample week** for a disposable three-person household. Alex is aw
 
 For a persistent flat, **Create your flat** and save the private code. Share it only within the household on the same server. Use Sync to reload another device's changes before editing. A stale write returns HTTP 409. A code is a shared bearer credential with full edit access. The browser keeps it in session storage. The server stores its digest and unencrypted household JSON in ~/.green-flat/flats.sqlite (override with FLAT_DB). Use fictional data on a trusted local server. Public deployment would require HTTPS, rate limits, revocation, retention controls, stronger state validation and individual access controls. Sign-out clears the local key only.
 
+## Spanish food price outlook
+
+For a presentation, choose **Guided demo**. It calls the planner, fairness optimiser and settlement service on a disposable two-person Monday. Walk through pack sharing, the vote, the forecast and buyer credit. Choose **Explore this menu** to open Prices on the revised menu. Select **Highest annual replay** (February 2023 in this fixture) and allow one swap. The original annual scenario costs €24.13. Swapping the bean stew for chickpea toasts reduces this to €21.96, while the ordinary checkout falls from €19.99 to €18.18. This is a hypothetical comparison with Research prices. Applying the change keeps normal prices, resets checks and clears the draft split.
+
+### Data and scope
+
+Source Eurostat, Harmonised Index of Consumer Prices for Spain, via Federal Reserve Bank of St. Louis [FRED](https://fred.stlouisfed.org/data/CP0110ESM086NEST), retrieved 21 December 2026. [Eurostat reuse notice](https://ec.europa.eu/eurostat/help/copyright-notice). Our transformations, estimates and mappings have no official endorsement. [flat/outlook.py](../flat/outlook.py) stores 371 monthly observations per column from January 1996 to November 2026, index 2025 = 100, unadjusted, encoded in hundredths. The Prices page links the eight tables. Columns CP0110ESM086NEST through CP0117ESM086NEST correspond to all food, cereals, meat, fish, dairy and eggs, fats and oils, fruits and nuts, and vegetables.
+
+All 27 products have explicit category proxies. Tofu and seeds use the broad food index. Pulses use vegetables and quinoa uses cereals. Imputed, retailer and manual pack prices all receive the corresponding percentage move. Differences in processing, product mix, retailer, locality and timing matter. The December 2026 scenario applies one modelled change to the user's listed prices, even if those already include December movements. Annual replay instead applies the observed change over the 12 months ending on the selected date. Neither mode estimates historical or future shelf prices directly.
+
+### Evaluation
+
+Use `python -m flat.outlook`, GET `/flat/outlook` or **Prices → Export 480 predictions**. For each category, ridge regression predicts the monthly log change in percent from calendar indicators and changes lagged 1, 2, 3 and 12 months. A fixed L2 penalty of 10 regularises all coefficients without a separate intercept. This small linear model can capture recurring seasonality and recent momentum with limited monthly data. Predictions are converted back to simple percentage changes before scoring.
+
+For each month from December 2021 through November 2026, refit on the expanding history ending in the previous month. The snapshot may include subsequent revisions. This is a historical backtest, not a reconstruction of data releases in real time. Averaging absolute errors equally across 60 months and eight overlapping series gives the following results in percentage points.
+
+| Method | Mean absolute error |
+|---|---:|
+| Ridge regression | 1.009 |
+| No change | 1.380 |
+| Same monthly change a year earlier | 1.580 |
+
+The 480 predictions are correlated. The aggregate overlaps its components. Errors for fruit and nuts (2.158 pp) are much larger than for cereals (0.354 pp). Use the separate receipt evaluation for store accuracy. To update the snapshot, append complete aligned monthly rows for all series, verify the index base and mappings, then update the dates, benchmarks and fixtures together.
+
+### Planning
+
+POST `/flat/plan` with `strategy="outlook"`, the complete occupied-slot reference and a swap limit. Use `replay="next"` for the one-month prediction or a listed YYYY-MM for the annual replay. The solver rounds adjusted prices to cents per pack, floors them at one cent, minimises adjusted checkout and breaks ties by fewer swaps. Ordinary checkout may never exceed the original reference cost. Ordinary budgets, attendance, eligibility, nutrition, locks and repeat limits apply. Scenario cost can exceed a budget. A cheaper alternative can change preferences, time and emissions. Review before applying.
+
 ## Household vote and cooking rota
 
 Choose **Try the fairness demo → Balance our favourites** on the welcome screen. Two fictional diners share three Monday meals at Research prices. Only Laia starts with a favourite. One breakfast swap to tomato avocado toast gives Alex a favourite too while keeping Laia’s lentil pilaf. The modelled basket falls from €25.59 to €19.99. Apply the preview, open Home and choose **Cooking rota**. The longest assignment total falls from 28 to 23 minutes for the same revised menu. These are deterministic examples, not measured outcomes.

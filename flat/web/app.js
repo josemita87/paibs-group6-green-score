@@ -206,6 +206,7 @@ async function openFlat(key) {
   }
 }
 function go(next, scroll = true) {
+  outlookPlan = null;
   fairPreview = null;
   rehearsal = null;
   absence = 0;
@@ -232,6 +233,468 @@ function people() {
     ),
   );
 }
+let series = null,
+  replay = "next",
+  outlookPlan = null,
+  outlookLimit = 2,
+  focusGroup = 0;
+const percent = (n) => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+async function openPrices() {
+  series ??= await api("outlook");
+  go("Prices");
+}
+function priceAt(p, rates) {
+  return sum(
+    p.lines.map(
+      (l) =>
+        l.packs *
+        Math.max(
+          1,
+          Math.floor(l.price * (1 + rates[series.mapping[l.name]] / 100) + 0.5),
+        ),
+    ),
+  );
+}
+function trend(observed, forecast) {
+  const all = observed.concat(forecast),
+    low = Math.min(0, ...all),
+    high = Math.max(0, ...all);
+  const y = (v) => 137 - (120 * (v - low)) / (high - low || 1);
+  const curve = (a, color) =>
+    '<polyline points="' +
+    a.map((v, i) => 6 + (588 * i) / (a.length - 1) + "," + y(v)).join(" ") +
+    '" fill="none" stroke="' +
+    color +
+    '" stroke-width="3" stroke-linejoin="round"/>';
+  return (
+    '<svg class="trend" viewBox="0 0 600 150" role="img" aria-label="Monthly changes. Values in the table below."><path stroke="#b6c4b8" stroke-dasharray="5 6" d="M6 ' +
+    y(0) +
+    'H594"/>' +
+    curve(observed, "#9befcc") +
+    curve(forecast, "#ffab71") +
+    "</svg>"
+  );
+}
+function accuracyPanel() {
+  const d = series,
+    g = focusGroup,
+    h = d.actual.map((row) => row[g]),
+    f = d.model.map((row) => row[g]);
+  return card(
+    tag("Forecast check · " + d.dates.length + " months") +
+      sub("Could we have predicted it?") +
+      pick("focusGroup", "Food category", d.labels, d.labels[g]) +
+      '<div class="chartbox">' +
+      line(
+        '<span class="mint">● Observed</span>',
+        '<span class="apricot">● Ridge model</span>',
+      ) +
+      trend(h, f) +
+      line(d.dates[0], d.dates.at(-1)) +
+      "</div>" +
+      hint(
+        "Monthly change · observed range " +
+          percent(Math.min(...h)) +
+          " to " +
+          percent(Math.max(...h)),
+      ) +
+      map(
+        ["Ridge regression", "No price change", "Last year’s monthly change"],
+        (label, i) => line(label, d.mae[i][g].toFixed(2) + " pp"),
+      ) +
+      hint(
+        "Mean absolute error in percentage points. Lower is better. Each prediction uses only earlier months of this data snapshot.",
+      ) +
+      fold(
+        "Inspect all 60 predictions",
+        map(d.dates, (date, i) =>
+          line(date, percent(h[i]) + " observed · " + percent(f[i]) + " model"),
+        ),
+      ) +
+      btn("Export 480 predictions", () => {
+        const rows = [
+          "month,series,actual_pct,ridge_pct,unchanged_pct,prior_year_pct,absolute_error_pp",
+        ];
+        d.dates.forEach((date, i) =>
+          d.labels.forEach((_, j) =>
+            rows.push(
+              [
+                date,
+                "CP011" + j + "ESM086NEST",
+                d.actual[i][j],
+                d.model[i][j],
+                0,
+                d.seasonal[i][j],
+                Math.abs(d.actual[i][j] - d.model[i][j]),
+              ].join(","),
+            ),
+          ),
+        );
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8" }),
+        );
+        link.download = "spain-hicp-backtest.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }) +
+      fold(
+        "Data and method",
+        hint(
+          "Eight Spanish food indices · January 1996 to November 2026 · 2025 = 100. Separate ridge models use calendar month and 1, 2, 3 and 12 month lags. The last 60 months are evaluated one step at a time. National categories are broad proxies. Errors on indices do not measure supermarket accuracy.",
+        ) +
+          map(d.labels, (label, i) =>
+            line(
+              '<a target="_blank" rel="noopener" href="https://fred.stlouisfed.org/data/CP011' +
+                i +
+                'ESM086NEST">' +
+                esc(label) +
+                "</a>",
+              hint(
+                keys(d.mapping)
+                  .filter((n) => d.mapping[n] === i)
+                  .join(", "),
+              ),
+            ),
+          ),
+      ),
+  );
+}
+async function priceSearch() {
+  const { members, pantry, prices, cap, budget, green, locks } = F;
+  outlookPlan = await api("plan", {
+    members,
+    pantry,
+    prices,
+    cap,
+    budget,
+    green,
+    locks,
+    store: actualStore(),
+    strategy: "outlook",
+    replay,
+    reference: Object.fromEntries(F.plan.meals.map((m) => [m.slot, m.key])),
+    max_changes: +val("priceLimit"),
+  });
+  render();
+  $("pricePreview").scrollIntoView({ block: "start" });
+}
+function pricePanel() {
+  const p = F.plan,
+    d = series,
+    future = replay === "next",
+    rates = future ? d.next : d.annual[d.dates.indexOf(replay)],
+    cost = priceAt(p, rates),
+    q = outlookPlan;
+  const worst = d.annual
+    .map((r, i) => ({ cost: priceAt(p, r), date: d.dates[i] }))
+    .sort((a, b) => b.cost - a.cost)[0];
+  const changeTo = (value) => {
+    replay = value;
+    outlookPlan = null;
+    render();
+  };
+  const parts = d.labels
+    .map((label, i) => {
+      const lines = p.lines.filter((l) => l.packs && d.mapping[l.name] === i);
+      const delta = priceAt({ lines }, rates) - sum(lines.map((l) => l.cents));
+      return { label, delta, lines, rate: rates[i] };
+    })
+    .filter((x) => x.lines.length)
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  const max = Math.max(1, ...parts.map((x) => Math.abs(x.delta)));
+  const free = p.meals.filter((m) => !F.locks[m.slot]).length;
+  return (
+    tag("Spain · Eurostat HICP via FRED") +
+    title("Your basket through time") +
+    card(
+      tag(
+        future
+          ? "One-month scenario · " + d.target
+          : "12-month change ending " + replay,
+      ) +
+        '<div class="forecastTotal">' +
+        money(cost) +
+        "</div>" +
+        line("Current shop " + money(p.total), signed(cost - p.total, money)) +
+        hint(
+          future
+            ? "December 2026 model movement applied once to your listed pack prices. This is a scenario, not a local quote."
+            : "Historical annual changes applied to the same packs at current prices. This does not reconstruct past receipts.",
+        ) +
+        row(
+          btn("Model month", () => changeTo("next")),
+          btn("Highest annual replay · " + worst.date, () =>
+            changeTo(worst.date),
+          ),
+        ) +
+        pick(
+          "replay",
+          "Select a scenario",
+          ["Model · " + d.target, ...d.dates.map((x) => "Year to " + x)],
+          future ? "Model · " + d.target : "Year to " + replay,
+        ),
+      "pricehero",
+    ) +
+    '<div class="priceColumns"><div>' +
+    card(
+      sub("What moves the bill?") +
+        (map(parts, (x) =>
+          line(
+            esc(x.label) +
+              " · " +
+              percent(x.rate) +
+              '<div class="slope"><i style="width:' +
+              (Math.abs(x.delta) * 100) / max +
+              "%;background:" +
+              (x.delta > 0 ? "#cc6641" : "#27866a") +
+              '"></i></div>' +
+              hint(x.lines.map((l) => l.name).join(" ")),
+            signed(x.delta, money),
+          ),
+        ) || hint("No packs to buy.")) +
+        hint(
+          "Bars show the absolute change in euros. Each pack is rounded to cents. Your saved prices stay unchanged.",
+        ),
+    ) +
+    card(
+      sub("Adapt the menu") +
+        hint(
+          "Keep the normal checkout at or below your current total. Locks, personal limits and attendance stay in place. Taste and emissions may change.",
+        ) +
+        pick(
+          "priceLimit",
+          "Maximum recipe swaps",
+          Array.from({ length: free + 1 }, (_, i) => i),
+          Math.min(free, outlookLimit),
+        ) +
+        main("Find a cheaper basket", priceSearch) +
+        (q
+          ? '<div id="pricePreview">' +
+            line("Scenario", money(cost) + " → " + money(q.projected)) +
+            line("Normal checkout", money(p.total) + " → " + money(q.total)) +
+            line(
+              "Food footprint",
+              signed(carbon(q) - carbon(p), (v) => v.toFixed(2) + " kg CO₂e"),
+            ) +
+            hint(
+              q.optimal
+                ? "Proven minimum for this scenario."
+                : "Time limit reached. Lower bound " + money(q.lower_bound),
+            ) +
+            (q.projected < cost
+              ? differences(q) +
+                fold("Pack changes", packDiff(q)) +
+                main("Use these meals", async () => {
+                  if (
+                    !confirm(
+                      "Replace meals and clear checks and draft split? Your original prices stay in place.",
+                    )
+                  )
+                    return;
+                  const next = structuredClone(F);
+                  next.plan = q;
+                  next.checked = [];
+                  delete next.bill;
+                  await save(next);
+                  go("Shop");
+                })
+              : hint("No cheaper basket found under these limits.")) +
+            "</div>"
+          : ""),
+    ) +
+    "</div><div>" +
+    accuracyPanel() +
+    "</div></div>"
+  );
+}
+function bindPrices() {
+  $("replay").onchange = () => {
+    replay = series.dates[+val("replay") - 1] || "next";
+    outlookPlan = null;
+    render();
+  };
+  $("priceLimit").onchange = () => {
+    outlookLimit = +val("priceLimit");
+    outlookPlan = null;
+    render();
+  };
+  $("focusGroup").onchange = () => {
+    focusGroup = +val("focusGroup");
+    render();
+  };
+}
+
+let tourStep = 0,
+  tour = null;
+async function startTour() {
+  series ??= await api("outlook");
+  const members = [person("Laia"), person("Alex")];
+  members[0].ratings = { pulse: 1 };
+  members[1].ratings = { toast: 1 };
+  for (const m of members) m.away = Array.from({ length: 18 }, (_, i) => i + 3);
+  const reference = { 0: "sunrise", 1: "pulse", 2: "chilli" };
+  const base = await api("plan", { members, locks: reference });
+  const fair = await api("plan", {
+    members,
+    reference,
+    max_changes: 1,
+    strategy: "fair",
+  });
+  const bill = await api("settle", {
+    receipt: fair.total,
+    payer: 0,
+    lines: fair.lines.map(({ name, grams, packs, cents }) => ({
+      name,
+      grams,
+      packs,
+      cents,
+    })),
+  });
+  tour = { base, fair, bill };
+  tourStep = 0;
+  go("Tour");
+}
+function guided() {
+  const { base, fair, bill } = tour,
+    d = series;
+  const next = (n) => {
+    tourStep = n;
+    render();
+    window.scrollTo(0, 0);
+  };
+  const step = (title, value, detail) =>
+    card(
+      tag("Live demo · " + (tourStep + 1) + " / 4") +
+        "<h1>" +
+        esc(title) +
+        '</h1><div class="forecastTotal">' +
+        esc(value) +
+        "</div><p>" +
+        esc(detail) +
+        "</p>",
+      "showcase",
+    );
+  const panels = [
+    () =>
+      step(
+        "One trip or two?",
+        money(base.separate - base.total),
+        "Difference from buying the same portions separately. Two diners, three shared meals and an empty pantry.",
+      ) +
+      grid(
+        metric("Together", money(base.total), "One shared checkout") +
+          metric("Apart", money(base.separate), "Each buys whole packs") +
+          metric("Meals", base.meals.length, "Monday for two"),
+      ) +
+      fold(
+        "Inspect the shared shop",
+        map(base.lines, (l) =>
+          line(esc(l.name) + " × " + l.packs, money(l.cents)),
+        ),
+      ),
+    () =>
+      step(
+        "Whose favourite wins?",
+        [base, fair]
+          .map(
+            (p) =>
+              Number(p.meals.some((m) => m.key === "pulse")) +
+              Number(p.meals.some((m) => m.key === "toast")),
+          )
+          .join(" → ") + " diners",
+        "Laia wants lentil pilaf. Alex wants avocado toast. The solver can swap one dish without raising the bill or taking a favourite away.",
+      ) +
+      card(
+        map(fair.meals, (m, i) =>
+          line(
+            slots[i % 3],
+            (base.meals[i].key !== m.key
+              ? "<s>" + esc(R[base.meals[i].key].title) + "</s> → "
+              : "") + esc(R[m.key].title),
+          ),
+        ) +
+          line("Checkout", money(base.total) + " → " + money(fair.total)) +
+          line(
+            "Busiest cook on revised menu",
+            Math.max(...fair.rota.before) +
+              " → " +
+              Math.max(...fair.rota.after) +
+              " min",
+          ),
+      ),
+    () =>
+      step(
+        "What if prices move?",
+        money(priceAt(fair, d.next)),
+        "December 2026 scenario for the revised basket. National category changes are applied once to each pack. Actual shop prices can differ.",
+      ) +
+      grid(
+        map(
+          ["Ridge regression", "No change", "Last year’s change"],
+          (label, i) =>
+            metric(
+              label,
+              d.pooled[i].toFixed(2) + " pp",
+              "Mean absolute error",
+            ),
+        ),
+      ) +
+      hint(
+        "Eurostat via FRED · 60 months × 8 overlapping series. Lower error is better. These scores evaluate national indices, not individual products.",
+      ),
+    () =>
+      step(
+        "Who pays for leftovers?",
+        money(fair.total - sum(bill.due)),
+        "Laia pays at checkout. The unconsumed balance stays with the buyer until someone uses that stock.",
+      ) +
+      card(
+        line("Laia’s food", money(bill.due[0])) +
+          line("Alex’s food", money(bill.due[1])) +
+          line("Alex pays Laia", money(bill.transfers[0]?.cents || 0)) +
+          line("Full receipt", money(fair.total)),
+      ),
+  ];
+  return (
+    row(
+      btn("Exit demo", () => {
+        tour = null;
+        go("Welcome");
+      }),
+      hint("Fictional household · Research prices · no saved changes"),
+    ) +
+    panels[tourStep]() +
+    row(
+      tourStep ? btn("Previous", () => next(tourStep - 1)) : "",
+      tourStep < 3
+        ? main(
+            ["Balance the menu", "Test price changes", "Settle the bill"][
+              tourStep
+            ],
+            () => next(tourStep + 1),
+          )
+        : main("Explore this menu", () => {
+            F = fresh();
+            F.name = "Monday for two";
+            F.store = "Research";
+            F.members = [person("Laia"), person("Alex")];
+            F.members[0].ratings = { pulse: 1 };
+            F.members[1].ratings = { toast: 1 };
+            for (const m of F.members)
+              m.away = Array.from({ length: 18 }, (_, i) => i + 3);
+            F.plan = fair;
+            code = "";
+            who = 0;
+            filter = -1;
+            tour = null;
+            replay = "next";
+            go("Prices");
+          }),
+    )
+  );
+}
+
 function welcome() {
   return (
     card(
@@ -244,6 +707,7 @@ function welcome() {
             F = fresh();
             go("Name");
           }) +
+            btn("Guided demo", startTour) +
             btn("Try a sample week", async () => {
               F = fresh();
               F.name = "Casa Gràcia";
@@ -1091,6 +1555,7 @@ function home() {
         "</p>" +
         row(
           main("See today’s menu", () => openDay(today)),
+          btn("Price outlook", openPrices),
           btn("Compare plans", () => go("Compare")),
           btn("Household vote", () => {
             go("Compare");
@@ -2861,6 +3326,13 @@ function method() {
   return (
     title("How it works") +
     card(
+      sub("Price outlook") +
+        hint(
+          "Eurostat food indices for Spain via FRED, January 1996 to November 2026. Refit a ridge model at each monthly cutoff, then test one month ahead. Prices also lets you replay annual category movements on the same packs.",
+        ) +
+        '<a href="/flat/outlook">Inspect the model results</a>',
+    ) +
+    card(
       sub("Market and fridge") +
         "The Spanish calendar adds eight fresh produce rows. Seasonal planning maximises in-season grams while preserving mapped produce weight. Fridge rescue counts only stock used by your target day. Each search keeps the original checkout ceiling, limits repeats and favours fewer changes in a tie.",
     ) +
@@ -2888,13 +3360,14 @@ function render() {
   I = itemsFor(actualStore());
   handlers = [];
   const setup =
-    ["Name", "Names", "Setup", "Quiz", "Welcome"].includes(page) || !F;
+    ["Tour", "Name", "Names", "Setup", "Quiz", "Welcome"].includes(page) || !F;
   const tabs = [
     "Home",
     "Week",
     "Menu",
     "Compare",
     "Market",
+    "Prices",
     "Shop",
     "Split",
     "Tastes",
@@ -2904,6 +3377,8 @@ function render() {
   ];
   const layout = {
     Welcome: welcome,
+    Prices: pricePanel,
+    Tour: guided,
     Name: nameStep,
     Names: names,
     Setup: profile,
@@ -2933,11 +3408,17 @@ function render() {
   const nav = setup
     ? ""
     : "<nav>" +
-      map(tabs, (t) => btn(t, () => go(t), page === t ? "active" : "")) +
+      map(tabs, (t) =>
+        btn(
+          t,
+          t === "Prices" ? openPrices : () => go(t),
+          page === t ? "active" : "",
+        ),
+      ) +
       "</nav>";
   const blocked =
     !F?.plan &&
-    ["Menu", "Shop", "Insights", "Compare", "Market"].includes(page);
+    ["Menu", "Shop", "Insights", "Compare", "Market", "Prices"].includes(page);
   root.innerHTML =
     header +
     nav +
@@ -2947,6 +3428,7 @@ function render() {
     (blocked
       ? card(sub("No menu yet") + main("Plan a week", () => go("Week")))
       : layout[page]());
+  if ($("replay")) bindPrices();
   if ($("store")) bindStore();
   if ($("marketLimit")) bindMarket();
   if ($("shock")) {

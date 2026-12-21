@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .catalog import ALLERGENS, FIELDS, SEASONS, STOCK, catalog, store_items
 from .learning import scores
+from .outlook import MAPPING, outlook
 
 Cents = Annotated[int, Field(strict=True, ge=0, le=1000000)]
 Slot = Annotated[int, Field(ge=0, lt=21)]
@@ -61,8 +62,17 @@ class Week(Model):
     cap: int = Field(default=27, ge=1, le=27)
     budget: Cents | None = None
     strategy: Literal[
-        "balanced", "cost", "carbon", "time", "season", "rescue", "robust", "fair"
+        "balanced",
+        "cost",
+        "carbon",
+        "time",
+        "season",
+        "rescue",
+        "robust",
+        "fair",
+        "outlook",
     ] = "balanced"
+    replay: str = Field(default="next", max_length=7)
     shock_pct: int = Field(default=30, ge=0, le=100, strict=True)
     shock_count: int = Field(default=3, ge=0, le=27, strict=True)
     month: int | None = Field(default=None, ge=1, le=12)
@@ -88,10 +98,14 @@ class Week(Model):
                 "Reference must cover every occupied meal with known recipes"
             )
         if (
-            self.strategy in ("season", "rescue", "robust", "fair")
+            self.strategy in ("season", "rescue", "robust", "fair", "outlook")
             and not self.reference
         ):
             raise ValueError("Provide the original menu for a no-extra-spend search")
+        if self.replay != "next" and (
+            self.strategy != "outlook" or self.replay not in outlook()["dates"]
+        ):
+            raise ValueError("Choose a supported replay month")
         if self.strategy == "season" and self.month is None:
             raise ValueError("Choose a calendar month")
         if self.strategy == "rescue" and not self.use_by:
@@ -376,6 +390,19 @@ def plan(req: Week):
                     tol = 0.02 if f == "kcal" else 0.1
                     model.add(amount >= ceil(target * (1 - tol)))
                     model.add(amount <= int(target * (1 + tol)))
+    scenario = {}
+    if req.strategy == "outlook":
+        data = outlook()
+        rates = (
+            data["next"]
+            if req.replay == "next"
+            else data["annual"][data["dates"].index(req.replay)]
+        )
+        scenario = {
+            n: max(1, int(c * (1 + rates[MAPPING[n]] / 100) + 0.5))
+            for n, c in price.items()
+        }
+    projected = []
     checkout = []
     distinct = []
     increases = []
@@ -389,6 +416,8 @@ def plan(req: Week):
         model.add(packs >= buy)
         model.add(packs <= 1000 * buy)
         checkout.append(price[n] * packs)
+        if scenario:
+            projected.append(scenario[n] * packs)
         distinct.append(buy)
         if req.strategy == "robust":
             increases.append(((price[n] * req.shock_pct + 50) // 100) * packs)
@@ -417,7 +446,7 @@ def plan(req: Week):
     model.add(sum(changes) <= req.max_changes)
     targets = {"cost": sum(checkout), "carbon": sum(carbon), "time": sum(minutes)}
     market = req.strategy in ("season", "rescue")
-    if market or req.strategy in ("robust", "fair"):
+    if market or req.strategy in ("robust", "fair", "outlook"):
         benefit, original_cost = market_goal(
             model, req, choices, items, price, checkout, repeats
         )
@@ -431,6 +460,8 @@ def plan(req: Week):
             model.add(over >= increase - threshold)
             excess.append(over)
         targets["robust"] = sum(checkout) + req.shock_count * threshold + sum(excess)
+    if scenario:
+        targets["outlook"] = sum(projected)
     if market:
         model.maximize(22 * benefit - sum(changes))
     elif req.strategy == "fair":
@@ -523,6 +554,10 @@ def plan(req: Week):
     return {
         "rota": schedule(meals, people, book),
         "risk": risk,
+        "projected": sum(l["packs"] * scenario[l["name"]] for l in lines)
+        if scenario
+        else None,
+        "replay": req.replay if scenario else None,
         "strategy": req.strategy,
         "store": req.store,
         "market": {

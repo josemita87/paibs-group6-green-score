@@ -18,7 +18,9 @@ python -m pip install -r requirements-app.txt -r requirements-api.txt
 python -m uvicorn api.main:app
 ```
 
-Open [Flat Table](http://127.0.0.1:8000/flat/) and choose **Try a sample week**. See [API documentation](http://127.0.0.1:8000/docs) for the household endpoints. This local research demo uses assumed pack sizes and estimated prices. Check packaged ingredients independently.
+Open [Flat Table](http://127.0.0.1:8000/flat/) and choose **Guided demo** for a four-step walkthrough with two fictional diners. Choose **Explore this menu** at the end, replay the year to February 2023 in Prices, then allow one swap and select **Find a cheaper basket**. Export 480 historical predictions or run `python -m flat.outlook` to reproduce the [Eurostat evaluation](docs/FLAT.md#spanish-food-price-outlook).
+
+Choose **Try a sample week** for a full week with three diners. See [API documentation](http://127.0.0.1:8000/docs) for the household endpoints. This local research demo combines retailer snapshots with assumed packs and price estimates. Check packaged ingredients independently.
 
 ## Contributing
 

@@ -21,6 +21,67 @@ def breakfast(**kwargs):
 
 
 class HouseholdTests(unittest.TestCase):
+    def test_hicp_walk_forward(self):
+        from flat.outlook import DATA, MAPPING, forecast, outlook
+
+        levels = np.loadtxt(DATA.splitlines())
+        self.assertEqual(levels.shape, (371, 8))
+        self.assertTrue((levels > 0).all())
+        np.testing.assert_allclose(levels[-23:-11].mean(axis=0), 10000, atol=1)
+        self.assertEqual(MAPPING.keys(), catalog()["items"].keys())
+        d = outlook()
+        self.assertEqual(
+            (d["dates"][0], d["dates"][-1], d["target"]),
+            ("2021-12", "2026-11", "2026-12"),
+        )
+        np.testing.assert_allclose(d["model"][0], forecast(levels[:-60]))
+        np.testing.assert_allclose(d["model"][-1], forecast(levels[:-1]))
+        np.testing.assert_allclose(
+            d["seasonal"][0], 100 * (levels[-72] / levels[-73] - 1)
+        )
+        np.testing.assert_allclose(
+            d["annual"][-1], 100 * (levels[-1] / levels[-13] - 1)
+        )
+        np.testing.assert_allclose(
+            d["pooled"], [1.0090454, 1.3801006, 1.5799898], atol=1e-6
+        )
+        np.testing.assert_allclose(forecast(np.ones((48, 8))), 0)
+
+    def test_outlook_replay_and_caps(self):
+        from flat.outlook import DATA, MAPPING
+
+        levels = np.loadtxt(DATA.splitlines())
+        reference = {0: "toast", 1: "pulse", 2: "chilli"}
+        members = [Member(name=x, away=set(range(3, 21))) for x in "AB"]
+        args = {
+            "members": members,
+            "strategy": "outlook",
+            "reference": reference,
+            "replay": "2023-02",
+        }
+        i = 12 * (2023 - 1996) + 1
+        for changes, expected in [(0, 2413), (1, 2196)]:
+            p = plan(Week(**args, max_changes=changes))
+            self.assertLessEqual(p["total"], 1999)
+            self.assertLessEqual(p["changed"], changes)
+            self.assertEqual(p["projected"], expected)
+            self.assertEqual(p["lower_bound"], expected)
+            total = 0
+            for line in p["lines"]:
+                g = MAPPING[line["name"]]
+                total += line["packs"] * int(
+                    line["price"] * levels[i, g] / levels[i - 12, g] + 0.5
+                )
+            self.assertEqual(total, expected)
+        self.assertEqual(plan(Week(**args, locks=reference))["projected"], 2413)
+        for override in [
+            {"reference": {}},
+            {"replay": "2031-02"},
+            {"replay": "2023-13"},
+        ]:
+            with self.assertRaises(ValueError):
+                Week(**(args | override))
+
     def test_catalog(self):
         data = catalog()
         self.assertEqual(len(data["recipes"]), 28)
@@ -464,6 +525,11 @@ class FlatApiTests(unittest.TestCase):
         from api.main import app
 
         cls.client = TestClient(app)
+
+    def test_price_outlook_api(self):
+        d = self.client.get("/flat/outlook").json()
+        self.assertEqual(len(d["dates"]) * len(d["labels"]), 480)
+        self.assertEqual(len(d["next"]), 8)
 
     def test_routes(self):
         self.assertEqual(self.client.get("/flat/").status_code, 200)
