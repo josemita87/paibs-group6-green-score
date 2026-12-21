@@ -91,28 +91,38 @@ def compare(foods, before: list[dict], after: list[dict], draws: int = DRAWS, se
     return out
 
 
-def contributions(foods, before: list[dict], after: list[dict], draws: int = 2000, seed: int = 0) -> list[dict]:
-    """Which uncertainty groups drive the spread of the saving (first-order variance shares).
+DQR_LABEL = 'data quality (DQR)'
 
-    For each group, the saving is recomputed with only that group's commodity factor
-    random (everything else at its median); the variance of that partial saving over
-    the variance of the full saving approximates the group's share.
+
+def contributions(foods, before: list[dict], after: list[dict], draws: int = 2000, seed: int = 0) -> list[dict]:
+    """What drives the spread of the saving (first-order variance shares).
+
+    Each share recomputes the saving with one source random and everything else at
+    its median: one share per commodity group, and one for the per-food DQR draws.
+    The divisor is the variance of the full saving, the same spread ``compare``
+    reports, so the shares are comparable with it and sum to less than 1: the
+    interactions between sources are left out.
     """
     codes = {it['code'] for it in before} | {it['code'] for it in after}
     groups = sorted({foods.rows[c]['uncertainty_group'] for c in codes})
     rng = np.random.default_rng(seed)
     z = dict(zip(groups, rng.standard_normal((len(groups), draws))))
+    e = {code: rng.standard_normal(draws) for code in sorted(codes)}
 
-    def saving_with(active):
+    def saving_with(active, dqr):
         def factor(code):
             f = foods.rows[code]
-            return np.exp(f['sigma_db'] * z[f['uncertainty_group']]) if f['uncertainty_group'] in active else 1.0
+            power = f['sigma_db'] * z[f['uncertainty_group']] if f['uncertainty_group'] in active else 0.0
+            if dqr:
+                power = power + f['sigma_dqr'] * e[code]
+            return np.exp(power)
         s = 0.0
         for items, sign in ((before, 1), (after, -1)):
             for it in items:
                 s = s + sign * foods.rows[it['code']]['co2_kg'] * it['grams'] / 1000 * factor(it['code'])
         return np.asarray(s)
 
-    total = float(np.var(saving_with(set(groups)))) or 1e-12
-    shares = [{'group': g, 'share': float(np.var(saving_with({g}))) / total} for g in groups]
+    total = float(np.var(saving_with(set(groups), True))) or 1e-12
+    shares = [{'group': g, 'share': float(np.var(saving_with({g}, False))) / total} for g in groups]
+    shares.append({'group': DQR_LABEL, 'share': float(np.var(saving_with(set(), True))) / total})
     return sorted((s for s in shares if s['share'] > 0.005), key=lambda s: -s['share'])

@@ -411,7 +411,9 @@ with tabs[4]:
                 y=alt.Y('group:N', sort='-x', title=None), x=alt.X('share:Q', axis=alt.Axis(format='%'), title=None),
                 tooltip=['group', alt.Tooltip('share:Q', format='.0%')]).properties(height=260), width='stretch')
         st.caption('A commodity factor is shared by every food made from it: replacing beef with beef leaves the '
-                   'factor in both weeks; replacing beef with lentils exposes the saving to both.')
+                   'factor in both weeks; replacing beef with lentils exposes the saving to both. The DQR bar is '
+                   'the per-food data quality draw. Each bar varies one source alone, so the bars sum to less '
+                   'than 100 %: the rest is their interaction.')
     st.markdown('**Two life-cycle databases, one commodity.** Agribalyse (France) against Poore & Nemecek (2018, '
                 'global mean), on foods close to the farm commodity. The shared shift '
                 f"(exp({REPORT['database_disagreement']['_common_log_offset']:.2f}) = "

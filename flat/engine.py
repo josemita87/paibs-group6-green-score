@@ -11,6 +11,12 @@ from .catalog import ALLERGENS, FIELDS, SEASONS, STOCK, catalog, store_items
 from .learning import scores
 from .outlook import MAPPING, outlook
 
+# Deterministic search budgets, not wall-clock seconds: the same request must give
+# the same week on any machine. A wall-clock limit cuts the search wherever the load
+# of the moment happens to leave it, which makes the result irreproducible.
+SEARCH_BUDGET = 3.0
+ROTA_BUDGET = 0.4
+
 Cents = Annotated[int, Field(strict=True, ge=0, le=1000000)]
 Slot = Annotated[int, Field(ge=0, lt=21)]
 SHARES = (26, 37, 37)
@@ -298,7 +304,7 @@ def schedule(meals, people, book):
         model.add(sum(terms) <= peak)
     model.minimize(22 * peak + sum(switches))
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = 0.25
+    solver.parameters.max_deterministic_time = ROTA_BUDGET
     solver.parameters.num_search_workers = 1
     status = solver.solve(model)
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE) and solver.value(peak) < max(
@@ -472,12 +478,12 @@ def plan(req: Week):
         # Lexicographic minimisation: at most 21 changes, so one objective unit always wins.
         model.minimize(22 * targets[req.strategy] + sum(changes))
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = 2.5
-    solver.parameters.num_search_workers = 4
+    solver.parameters.max_deterministic_time = SEARCH_BUDGET
+    solver.parameters.num_search_workers = 1
     status = solver.solve(model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise ValueError(
-            "No feasible plan within the search time. Try again or review budgets, locks, product cap and nutrition."
+            "No feasible plan within the search budget. Review budgets, locks, product cap and nutrition; a repeat of the same request gives the same answer."
             if status == cp_model.UNKNOWN
             else "No plan meets the combined limits. Check budgets, locks, product cap and nutrition."
         )

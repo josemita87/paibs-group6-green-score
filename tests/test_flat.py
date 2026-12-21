@@ -433,6 +433,25 @@ class HouseholdTests(unittest.TestCase):
                     **opts,
                 )
 
+    def test_the_same_request_gives_the_same_week(self):
+        """The search budget is deterministic, so a repeat is identical, rota included."""
+        members = [
+            Member(name=str(i), away={5} if i == 0 else set(), off={1}) for i in range(3)
+        ]
+        runs = []
+        for _ in range(3):
+            r = plan(Week(members=members))
+            runs.append(
+                (
+                    r["total"],
+                    tuple(m["key"] for m in r["meals"]),
+                    tuple(m["cook"] for m in r["meals"]),
+                    tuple(r["rota"]["after"]),
+                    r["minutes"],
+                )
+            )
+        self.assertEqual(len(set(runs)), 1)
+
     def test_full_week(self):
         members = [
             Member(
