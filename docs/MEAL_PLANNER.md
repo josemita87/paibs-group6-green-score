@@ -167,7 +167,9 @@ every plan.
   `Z_commodity` is shared by every food made from the commodity in both weeks.
 - Common random numbers: the usual week and the plan use the same draws, so the
   output is the distribution of the *saving*.
-- A first-order variance attribution says which commodities drive the spread.
+- A first-order variance attribution says what drives the spread: one share per
+  commodity, and one for the per-food DQR draws, each over the variance of the
+  full saving. The shares sum to less than 1, since interactions are left out.
 
 The two spreads are modelling assumptions; the result says how robust a saving is to
 them, not the true error of Agribalyse.

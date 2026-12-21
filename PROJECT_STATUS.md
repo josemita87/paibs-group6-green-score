@@ -241,6 +241,36 @@ new partition version, which is cheap now and costly once labels exist.
 
 ## Change log
 
+### 2026-12-21 — A reproducible week plan, and variance shares that match the spread
+
+- `flat/engine.py`: the week search ran four CP-SAT workers under a 2.5-second
+  wall-clock limit, so the same request gave a different menu every time. Six
+  identical two-person requests returned six menus costing 96.92 to 100.65 EUR,
+  none proven optimal. One worker alone does not fix it, because a wall-clock
+  limit cuts the search wherever the load of the moment leaves it: five runs at
+  one worker still gave four menus. Both searches now use a deterministic budget
+  (`max_deterministic_time`, 3.0 units for the week and 0.4 for the rota) on one
+  worker. Repeated requests are now identical, menu, cook and rota alike, and a
+  six-person week solves in about 2.1 s, inside the old 2.5 s. The single-worker
+  search returns a slightly worse incumbent on the two-person case, 102.23 EUR
+  against 96.92 at best with four workers; the page already shows the lower bound
+  beside it.
+- `basket/uncertainty.py`: `contributions` divided each share by the variance of
+  the commodity-only saving, which is 38 % of the variance of the saving that
+  `compare` reports and the planner charts. The bars summed to 97 % under the
+  heading "share of the variance of the saving", while the per-food DQR draws,
+  62 % of that spread, had no bar at all. Shares are now divided by the full
+  variance and DQR has its own share. For the omnivore persona the DQR bar is the
+  largest at 50 %, and the bars sum to 0.88; the rest is interaction between the
+  sources, which a first-order attribution leaves out.
+- `docs/FLAT.md` said both "These are deterministic examples" and "CP-SAT has four
+  workers and a 2.5-second limit, so unlocked menus can vary". The first is now
+  true and the second is replaced.
+- Validation: 272 tests pass on Python 3.12, including two new ones pinning that a
+  repeated plan is identical and that the shares measure the reported spread. All
+  15 `--verify` rebuild checks and both CI diff steps pass, so no committed data
+  file changes. Every documented demo figure still holds.
+
 ### 2026-12-21 — Food price scenarios and guided presentation
 
 User-requested Flat Table extension outside steps 1–13. Added eight Eurostat

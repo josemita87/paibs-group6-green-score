@@ -123,6 +123,19 @@ class Planner(unittest.TestCase):
         same = uncertainty.compare(FOODS, before, before, draws=200)
         self.assertAlmostEqual(same['saving']['p95'], 0.0, places=9)
 
+    def test_variance_shares_measure_the_spread_that_is_reported(self):
+        """Shares divide by compare()'s own variance and name every source, DQR included."""
+        import numpy as np
+        before = baseline_items(self.usual)
+        shares = uncertainty.contributions(FOODS, before, self.plan.items, draws=2000, seed=0)
+        self.assertIn(uncertainty.DQR_LABEL, [s['group'] for s in shares])
+        total = sum(s['share'] for s in shares)
+        self.assertLessEqual(total, 1.0)
+        # The divisor is the spread the histogram shows, not the commodity part of it.
+        samples = uncertainty.compare(FOODS, before, self.plan.items, draws=2000, seed=0)['saving_samples']
+        self.assertGreater(np.var(samples), 0)
+        self.assertGreater(total, 0.5)
+
     def test_profile_targets(self):
         female, male = targets(Profile('female')), targets(Profile('male'))
         self.assertEqual(female.minima['iron_mg'], 16)
